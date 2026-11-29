@@ -41,9 +41,9 @@ services:
       - traefik.http.middlewares.umami_collector_headers.headers.customresponseheaders.Cross-Origin-Resource-Policy=cross-origin
       - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolalloworiginlist=https://me.${FQDN:?FQDN Not defined}
       - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolallowmethods=GET,POST,OPTIONS
-      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolallowheaders=Content-Type,X-Umami-Cache
       - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolmaxage=86400
       - traefik.http.middlewares.umami_collector_headers.headers.addvaryheader=true
+      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolallowheaders=Content-Type,X-Umami-Cache,X-Umami-Hostname
       # Public Stealth Collector Router (analytics.${FQDN})
       - traefik.http.routers.umami_collector_http.service=umami_web
       - "traefik.http.routers.umami_collector_http.rule=Host(`analytics.${FQDN:?FQDN Not defined}`) && (Path(`/${UMAMI_TRACKER_SCRIPT_NAME:-pulse.js}`) || Path(`${UMAMI_COLLECT_API_ENDPOINT:-/api/collect}`))"
