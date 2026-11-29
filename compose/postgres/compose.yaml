@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     container_name: postgres
     hostname: 205hlab-pgdb
+    command: ["postgres", "-c", "max_connections=205"]
     deploy:
       resources:
         limits:
