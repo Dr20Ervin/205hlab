@@ -52,6 +52,7 @@
 - Used by the static portfolio (`me.205hlab.com`) via `<script defer src="https://analytics.205hlab.com/pulse.js" ...>` to capture pageviews, screen sizes, session duration, and custom click events (`data-umami-event`).
 - **Renamed Tracker & Endpoint:** Uses `TRACKER_SCRIPT_NAME=pulse.js` and `COLLECT_API_ENDPOINT=/api/collect` instead of the default `/script.js` and `/api/send` paths to reduce false-positive blocks from generic filter lists.
 - **Stealth Path Whitelist:** The public Traefik router (`umami_collector_https`) matches **only** `Path('/pulse.js') || Path('/api/collect')` (matching the configured `UMAMI_TRACKER_SCRIPT_NAME` and `UMAMI_COLLECT_API_ENDPOINT`) and enforces per-IP rate limiting (`30 req/s` average, `60` burst keyed by `CF-Connecting-IP`). Any probe to `/login`, `/dashboard`, or `/api/auth` returns a dead-end `404` without revealing or redirecting to the internal admin hostname.
+- **Strict CORS & CORP Policy (`umami_collector_headers@docker`):** `umami_collector_https` chains `umami_collector_headers@docker` to set `Cross-Origin-Resource-Policy: cross-origin`, `Vary: Origin`, and strict `Access-Control-Allow-Origin: https://me.205hlab.com` (`GET,POST,OPTIONS`, allowing `Content-Type,X-Umami-Cache` with `max-age=86400`). This satisfies `whoami`'s strict `Cross-Origin-Resource-Policy: same-origin` / `default-src 'none'` CSP while preventing duplicate `Access-Control-Allow-Origin` headers.
 
 ### 2. Server-Side Traefik Middleware (`traefik-umami-feeder`)
 - For other homelab services (`uptime.205hlab.com`, etc.), [`github.com/astappiev/traefik-umami-feeder`](https://github.com/astappiev/traefik-umami-feeder) forwards request metadata directly over the internal `traefik_network` to `http://umami:3000` (`/api/send` / `/api/batch`) without modifying container HTML or relaxing upstream CSP headers.
@@ -110,8 +111,8 @@
    ```
 2. **Initialize PostgreSQL 18 (`umami` DB)**:
    Execute [`db-init.sql`](db-init.sql) (after replacing the placeholder password) or the generated `create_umami_db.sql` against the default `postgres` database (`docker exec -i postgres psql -U postgres_admin -d postgres < create_umami_db.sql`, or via Adminer). Because `CREATE DATABASE umami OWNER umami_app;` assigns database ownership to `umami_app` (`pg_database_owner` on PostgreSQL 15–18), `umami_app` owns `umami`'s `public` schema automatically so Umami's Prisma migrations run out of the box. Remove `create_umami_db.sql` afterward.
-3. **Configure DNS**:
-   - **Cloudflare (Public):** Proxied record for `analytics.205hlab.com` (do **not** publish `umami.internal.205hlab.com`).
+3. **Configure DNS & Cloudflare Cache Rules**:
+   - **Cloudflare (Public):** Proxied record for `analytics.205hlab.com` (do **not** publish `umami.internal.205hlab.com`). Add Cloudflare Cache Rules so `https://analytics.205hlab.com/pulse.js` is edge-cached (e.g., 1 day TTL) and `https://analytics.205hlab.com/api/collect` is set to **Bypass cache**.
    - **Technitium (Split-Horizon LAN):** Ensure `analytics.205hlab.com` and `umami.internal.205hlab.com` resolve to Traefik's LAN IP.
 4. **Deploy via Dockhand (or Manual Fallback)**:
    ```bash

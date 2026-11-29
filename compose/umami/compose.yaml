@@ -37,6 +37,13 @@ services:
       - traefik.http.middlewares.umami_collector_ratelimit.ratelimit.burst=60
       - traefik.http.middlewares.umami_collector_ratelimit.ratelimit.period=1s
       - traefik.http.middlewares.umami_collector_ratelimit.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP
+      # Allow cross-origin telemetry from me.${FQDN} only (prevents duplicate ACAO and serves CORP cross-origin)
+      - traefik.http.middlewares.umami_collector_headers.headers.customresponseheaders.Cross-Origin-Resource-Policy=cross-origin
+      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolalloworiginlist=https://me.${FQDN:?FQDN Not defined}
+      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolallowmethods=GET,POST,OPTIONS
+      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolallowheaders=Content-Type,X-Umami-Cache
+      - traefik.http.middlewares.umami_collector_headers.headers.accesscontrolmaxage=86400
+      - traefik.http.middlewares.umami_collector_headers.headers.addvaryheader=true
       # Public Stealth Collector Router (analytics.${FQDN})
       - traefik.http.routers.umami_collector_http.service=umami_web
       - "traefik.http.routers.umami_collector_http.rule=Host(`analytics.${FQDN:?FQDN Not defined}`) && (Path(`/${UMAMI_TRACKER_SCRIPT_NAME:-pulse.js}`) || Path(`${UMAMI_COLLECT_API_ENDPOINT:-/api/collect}`))"
@@ -46,7 +53,7 @@ services:
       - traefik.http.routers.umami_collector_https.entrypoints=websecure
       - traefik.http.routers.umami_collector_https.tls=true
       - traefik.http.routers.umami_collector_https.tls.certresolver=cloudflare
-      - traefik.http.routers.umami_collector_https.middlewares=umami_collector_ratelimit@docker
+      - traefik.http.routers.umami_collector_https.middlewares=umami_collector_ratelimit@docker,umami_collector_headers@docker
       # Protected LAN-Only Admin Dashboard (umami.internal.${FQDN})
       - traefik.http.routers.umami_admin_http.service=umami_web
       - traefik.http.routers.umami_admin_http.rule=Host(`umami.internal.${FQDN:?FQDN Not defined}`)

@@ -17,6 +17,9 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=16m,uid=101,gid=101,mode=0700
     environment:
       - TZ=${TZ:-UTC}
+      - UMAMI_WEBSITE_ID=${UMAMI_WEBSITE_ID:?UMAMI_WEBSITE_ID Not defined}
+      - UMAMI_DOMAINS=me.${FQDN:?FQDN Not defined}
+      - UMAMI_SCRIPT_SRC=https://analytics.${FQDN:?FQDN Not defined}/pulse.js
     deploy:
       resources:
         limits:

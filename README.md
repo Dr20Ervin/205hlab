@@ -166,7 +166,7 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md)** | Decoupled HAOS Appliance (ASUS X540SA) | Isolates Zigbee, UPS monitoring (NUT), and backup DNS onto low-power battery-backed hardware so server maintenance doesn't impact the house. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-006](docs/adr/ADR-006-dual-instance-uptime-kuma-monitoring.md)** | Dual-Instance Uptime Kuma + MariaDB | Pairs primary Uptime Kuma v2 (MariaDB 11.6) with a decoupled HAOS watchdog on the ASUS X540SA for out-of-band outage alerts and a slug-restricted public status page. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-007](docs/adr/ADR-007-replace-flaresolverr-with-byparr.md)** | Replace FlareSolverr with Byparr (Camoufox) | Swaps Chromium/Selenium FlareSolverr for stateless Camoufox-based Byparr (`http://byparr:8191`) to restore reliable Cloudflare Turnstile bypass for Prowlarr indexers. | [**`stack-upgrade-and-rollback.md`**](docs/runbooks/stack-upgrade-and-rollback.md) |
-| **[ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)** | Self-Hosted Public Portfolio (`whoami`) | Hosts the zero-JS portfolio (`me.205hlab.com`) in a read-only `101:101` Nginx container with Traefik HSTS/rate-limiting as a bounded exception to ADR-002. | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
+| **[ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)** | Self-Hosted Public Portfolio (`whoami`) | Hosts the zero-app-JS portfolio (`me.205hlab.com`) in a read-only `101:101` Nginx container with Traefik HSTS/rate-limiting as a bounded exception to ADR-002. | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
 
 ---
 
@@ -235,7 +235,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | [`changedetection`](compose/changedetection/) | **ChangeDetection.io** + **SockpuppetBrowser** (Playwright Chrome) — Web page change & price monitor. | `changedetection.internal.205hlab.com` | LAN-only |
 | [`web-tools`](compose/web-tools/) | **IT-Tools**, **Omni-Tools**, **Draw.io**, **BentoPDF** — Client-side browser/WASM utilities running on read-only root filesystems. | `it-tools` · `omni` · `draw` · `pdf`<br>`(.205hlab.com)` | ForwardAuth |
 | [`wyoming`](compose/wyoming/) | **Wyoming Whisper** (`base-int8` STT on `:10300`) + **Wyoming Piper** (`jarvis-medium` TTS on `:10200`) + **openWakeWord** (`hey_jarvis` on `:10400`) — Local CPU Jarvis voice pipeline offloaded from the HAOS appliance. | `${MNGT_IP}:10300`<br>`${MNGT_IP}:10200`<br>`${MNGT_IP}:10400` | MNGT VLAN TCP Only |
-| [`whoami`](compose/whoami/) | **whoami** — Hardened, zero-JS static personal portfolio (`nginx-unprivileged`, `read_only: true`, UID `101:101`). | `me.205hlab.com` | Public ([ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)) |
+| [`whoami`](compose/whoami/) | **whoami** — Hardened, zero-app-JS static personal portfolio (`nginx-unprivileged`, `read_only: true`, UID `101:101`, stealth Umami telemetry). | `me.205hlab.com` | Public ([ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)) |
 
 #### 🎬 Media Automation & Delivery
 
