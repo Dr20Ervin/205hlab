@@ -1,0 +1,70 @@
+---
+services:
+  whoami:
+    image: ghcr.io/dr20ervin/whoami:latest
+    restart: unless-stopped
+    container_name: whoami
+    user: "101:101"
+    read_only: true
+    init: false
+    stop_signal: SIGQUIT
+    stop_grace_period: 15s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,uid=101,gid=101,mode=0700
+    environment:
+      - TZ=${TZ:-UTC}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 64M
+          pids: 64
+        reservations:
+          cpus: "0.05"
+          memory: 16M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+    networks:
+      - traefik_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.services.whoami_web.loadBalancer.server.port=8080
+      # HSTS owned at Traefik websecure edge (security-headers.conf inside container owns CSP/XFO/etc.)
+      - traefik.http.middlewares.whoami_hsts.headers.stsSeconds=31536000
+      - traefik.http.middlewares.whoami_hsts.headers.stsIncludeSubdomains=false
+      - traefik.http.middlewares.whoami_hsts.headers.stsPreload=false
+      - traefik.http.middlewares.whoami_hsts.headers.forceSTSHeader=true
+      # Rate-limit public portfolio traffic per real visitor IP (Cloudflare edge header)
+      - traefik.http.middlewares.whoami_ratelimit.ratelimit.average=50
+      - traefik.http.middlewares.whoami_ratelimit.ratelimit.burst=100
+      - traefik.http.middlewares.whoami_ratelimit.ratelimit.period=1s
+      - traefik.http.middlewares.whoami_ratelimit.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP
+      # Public Ingress Routers (ADR-008: no Authentik SSO, no umami-feeder@file)
+      - traefik.http.routers.whoami_http.service=whoami_web
+      - "traefik.http.routers.whoami_http.rule=Host(`me.${FQDN:?FQDN Not defined}`)"
+      - traefik.http.routers.whoami_http.entrypoints=web
+      - traefik.http.routers.whoami_https.service=whoami_web
+      - "traefik.http.routers.whoami_https.rule=Host(`me.${FQDN:?FQDN Not defined}`)"
+      - traefik.http.routers.whoami_https.entrypoints=websecure
+      - traefik.http.routers.whoami_https.tls=true
+      - traefik.http.routers.whoami_https.tls.certresolver=cloudflare
+      - traefik.http.routers.whoami_https.middlewares=whoami_hsts@docker,whoami_ratelimit@docker
+
+networks:
+  traefik_network:
+    external: true

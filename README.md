@@ -127,6 +127,10 @@ flowchart TD
             IntGroup["Adminer · Databasus · Dockhand\nPrometheus · Technitium UI\nChangeDetection · OpenSpeedTest · MyIP"]
         end
 
+        subgraph PublicApps["🌍 Public Static — me.205hlab.com"]
+            PublicGroup["whoami (Nginx 101:101 · Read-Only · ADR-008)"]
+        end
+
         subgraph ExternalApps["🌐 Productivity & Monitoring — *.205hlab.com"]
             ExtGroup["Paperless-ngx · Mealie · FreshRSS\nReactive Resume · Vikunja · SearXNG\nGrafana 13 · Speedtest Tracker · Web Tools"]
         end
@@ -140,6 +144,7 @@ flowchart TD
     Traefik <-->|ForwardAuth| Authentik
     Authentik -->|Protected| ExternalApps
     Authentik -->|Protected| Media
+    Traefik -->|Public| PublicApps
     Traefik --> InternalApps
     Traefik --> DNS
     ExternalApps --> PG & VLK
@@ -161,6 +166,7 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md)** | Decoupled HAOS Appliance (ASUS X540SA) | Isolates Zigbee, UPS monitoring (NUT), and backup DNS onto low-power battery-backed hardware so server maintenance doesn't impact the house. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-006](docs/adr/ADR-006-dual-instance-uptime-kuma-monitoring.md)** | Dual-Instance Uptime Kuma + MariaDB | Pairs primary Uptime Kuma v2 (MariaDB 11.6) with a decoupled HAOS watchdog on the ASUS X540SA for out-of-band outage alerts and a slug-restricted public status page. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-007](docs/adr/ADR-007-replace-flaresolverr-with-byparr.md)** | Replace FlareSolverr with Byparr (Camoufox) | Swaps Chromium/Selenium FlareSolverr for stateless Camoufox-based Byparr (`http://byparr:8191`) to restore reliable Cloudflare Turnstile bypass for Prowlarr indexers. | [**`stack-upgrade-and-rollback.md`**](docs/runbooks/stack-upgrade-and-rollback.md) |
+| **[ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)** | Self-Hosted Public Portfolio (`whoami`) | Hosts the zero-JS portfolio (`me.205hlab.com`) in a read-only `101:101` Nginx container with Traefik HSTS/rate-limiting as a bounded exception to ADR-002. | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
 
 ---
 
@@ -179,7 +185,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (25 Compose Stacks)
+### Service Catalog (26 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -222,13 +228,14 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :--- | :--- | :--- |
 | [`paperless`](compose/paperless/) | **Paperless-ngx** + **Gotenberg 9** + **Apache Tika** + **Valkey 9** — OCR document archive stored on `BinPool`. | `paperless.205hlab.com` | OIDC |
 | [`mealie`](compose/mealie/) | **Mealie** — Household recipe manager and meal planner backed by PostgreSQL 18. | `mealie.205hlab.com` | OIDC |
-| [`freshrss`](compose/freshrss/) | **FreshRSS 1.30** — News reader + **Release Sentinel** tracking GitHub releases for all 25 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
+| [`freshrss`](compose/freshrss/) | **FreshRSS 1.30** — News reader + **Release Sentinel** tracking GitHub releases for all 26 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
 | [`reactive-resume`](compose/reactive-resume/) | **Reactive Resume v6** + **Valkey 9** — Self-hosted CV builder backed by PostgreSQL 18. | `resume.205hlab.com` | OIDC |
 | [`vikunja`](compose/vikunja/) | **Vikunja** — Task manager & recurring homelab maintenance reminders (CalDAV sync, PG18 backend). | `vikunja.205hlab.com` | OIDC |
 | [`searxng`](compose/searxng/) | **SearXNG** + **Gluetun (WireGuard/AirVPN)** + **Valkey 9** — Privacy metasearch routing outbound queries over VPN to avoid ISP rate limits. | `search.205hlab.com` | ForwardAuth |
 | [`changedetection`](compose/changedetection/) | **ChangeDetection.io** + **SockpuppetBrowser** (Playwright Chrome) — Web page change & price monitor. | `changedetection.internal.205hlab.com` | LAN-only |
 | [`web-tools`](compose/web-tools/) | **IT-Tools**, **Omni-Tools**, **Draw.io**, **BentoPDF** — Client-side browser/WASM utilities running on read-only root filesystems. | `it-tools` · `omni` · `draw` · `pdf`<br>`(.205hlab.com)` | ForwardAuth |
 | [`wyoming`](compose/wyoming/) | **Wyoming Whisper** (`base-int8` STT on `:10300`) + **Wyoming Piper** (`jarvis-medium` TTS on `:10200`) + **openWakeWord** (`hey_jarvis` on `:10400`) — Local CPU Jarvis voice pipeline offloaded from the HAOS appliance. | `${MNGT_IP}:10300`<br>`${MNGT_IP}:10200`<br>`${MNGT_IP}:10400` | MNGT VLAN TCP Only |
+| [`whoami`](compose/whoami/) | **whoami** — Hardened, zero-JS static personal portfolio (`nginx-unprivileged`, `read_only: true`, UID `101:101`). | `me.205hlab.com` | Public ([ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)) |
 
 #### 🎬 Media Automation & Delivery
 
@@ -262,7 +269,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 | :--- | :--- |
 | **Perimeter Firewall** | OpenWrt `iptables` and Ubuntu host rules drop all inbound WAN packets unless they originate from official **Cloudflare IP ranges**. Direct-to-IP scans on ports 80/443 are silently dropped. |
 | **Zero-Port-80 TLS** | Traefik obtains wildcard certificates via Let's Encrypt **DNS-01 ACME** (Cloudflare API token), avoiding HTTP-01 port 80 exposure. |
-| **Mandatory WAN SSO** | Every `*.205hlab.com` route requires **Authentik** authentication—either via native OIDC with JWT entitlement claims or Traefik's `authentik@docker` ForwardAuth middleware (with strict path-whitelisted public exceptions for `uptime.205hlab.com/status/public` and `analytics.205hlab.com`). |
+| **Mandatory WAN SSO** | Every `*.205hlab.com` route requires **Authentik** authentication—either via native OIDC with JWT entitlement claims or Traefik's `authentik@docker` ForwardAuth middleware (with strict bounded public exceptions for `me.205hlab.com` under [ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md), `uptime.205hlab.com/status/public`, and `analytics.205hlab.com`). |
 | **Decoupled HAOS Tunnel** | Remote access to the **Home Assistant Web UI** (and `uptime-kuma-aux`) uses a dedicated, isolated **Cloudflare Tunnel** on the ASUS X540SA appliance with native auth/2FA rather than routing through Traefik/Authentik on the primary server. |
 | **Network Microsegmentation** | Stacks communicate over scoped bridge networks (`traefik_network`, `postgres_network`, `monitoring_network`, `servarr_backend`). Database ports are never published to the host. |
 | **Container Hardening** | Containers run with `no-new-privileges:true`, non-root `PUID`/`PGID` mappings, read-only Docker sockets (`:ro`), and explicit CPU/RAM limits (`deploy.resources.limits`) so a runaway process cannot starve the host. |
@@ -279,9 +286,9 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 25 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 26 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
-│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-007)
+│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-008)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
 ├── grafana-dashboards/                   # 11 versioned JSON dashboards (core, hardware, saas)
 └── README.md
@@ -336,7 +343,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `databasus` → 4. `authentik` → 5. `technitium` → 6. `prometheus` & `prom-exporters` → 7. `grafana`, `uptime-kuma`, & `umami` → 8. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`).
+1. `traefik` → 2. `postgres` → 3. `databasus` → 4. `authentik` → 5. `technitium` → 6. `prometheus` & `prom-exporters` → 7. `grafana`, `uptime-kuma`, & `umami` → 8. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 
@@ -360,6 +367,7 @@ nano .env && docker compose up -d
 **Vajda Ervin-Olivér**  
 *Aspiring DevOps & Infrastructure Engineer · Telecommunications Engineering Student @ UTCN*
 
+[![Portfolio](https://img.shields.io/badge/Portfolio-me.205hlab.com-0d1117?style=for-the-badge&labelColor=238636&color=238636)](https://me.205hlab.com)
 [![GitHub](https://img.shields.io/badge/GitHub-Dr20Ervin-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Dr20Ervin)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-ervin--vajda-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ervin-vajda-970436152)
 [![Email](https://img.shields.io/badge/Email-dr20ervin%40outlook.com-0078D4?style=for-the-badge&logo=microsoftoutlook&logoColor=white)](mailto:dr20ervin@outlook.com)
