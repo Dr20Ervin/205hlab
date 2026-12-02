@@ -41,6 +41,7 @@ services:
       - POSTGRES_DB=${TRACEARR_DB_NAME:-tracearr-main}
     networks:
       - tracearr_backend
+      - db_backup
     volumes:
       - timescale_data:/home/postgres/pgdata/data
     healthcheck:
@@ -104,6 +105,8 @@ networks:
   servarr_backend:
     external: true
   traefik_network:
+    external: true
+  db_backup:
     external: true
 
 volumes:

@@ -16,11 +16,11 @@ services:
       - TZ=${TZ:-UTC}
     networks:
       - postgres_network
+      - db_backup
       - traefik_network
       - s3_network
     volumes:
       - databasus_data:/databasus-data
-      - ${DATABASUS_BACKUP:?DATABASUS_BACKUP Not defined}:/databasus-data/backups
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_network
@@ -86,6 +86,8 @@ services:
 
 networks:
   postgres_network:
+    external: true
+  db_backup:
     external: true
   traefik_network:
     external: true

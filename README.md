@@ -273,7 +273,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 | **Zero-Port-80 TLS** | Traefik obtains wildcard certificates via Let's Encrypt **DNS-01 ACME** (Cloudflare API token), avoiding HTTP-01 port 80 exposure. |
 | **Mandatory WAN SSO** | Every `*.205hlab.com` route requires **Authentik** authentication—either via native OIDC with JWT entitlement claims or Traefik's `authentik@docker` ForwardAuth middleware (with strict bounded public exceptions for `me.205hlab.com` under [ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md), `uptime.205hlab.com/status/public`, and `analytics.205hlab.com`). |
 | **Decoupled HAOS Tunnel** | Remote access to the **Home Assistant Web UI** (and `uptime-kuma-aux`) uses a dedicated, isolated **Cloudflare Tunnel** on the ASUS X540SA appliance with native auth/2FA rather than routing through Traefik/Authentik on the primary server. |
-| **Network Microsegmentation** | Stacks communicate over scoped bridge networks (`traefik_network`, `postgres_network`, `s3_network`, `monitoring_network`, `servarr_backend`). Database and S3 storage ports are never published to the host. |
+| **Network Microsegmentation** | Stacks communicate over scoped bridge networks (`traefik_network`, `postgres_network`, `db_backup`, `s3_network`, `monitoring_network`, `servarr_backend`). Database and S3 storage ports are never published to the host. |
 | **Container Hardening** | Containers run with `no-new-privileges:true`, non-root `PUID`/`PGID` mappings, read-only Docker sockets (`:ro`), and explicit CPU/RAM limits (`deploy.resources.limits`) so a runaway process cannot starve the host. |
 | **No Plaintext `.env` Files** | Production credentials live encrypted inside **Dockhand's** database and are injected into container memory at deploy time. No production `.env` files sit on the host SSD, and repository `example.env` files use strict `${VAR:?error}` validation guards with dummy placeholders. |
 
@@ -334,7 +334,7 @@ If bootstrapping from a fresh Ubuntu Server install without Dockhand:
 
 ```bash
 # 1. Create shared external Docker networks
-for net in traefik_network postgres_network s3_network monitoring_network servarr_backend; do
+for net in traefik_network postgres_network db_backup s3_network monitoring_network servarr_backend; do
   docker network create "$net"
 done
 

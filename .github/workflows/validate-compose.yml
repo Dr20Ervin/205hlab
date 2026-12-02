@@ -38,6 +38,7 @@ jobs:
           docker network create monitoring_network || true
           docker network create servarr_backend || true
           docker network create s3_network || true
+          docker network create db_backup || true
 
       - name: "Discover and Validate Compose Stacks"
         run: |
