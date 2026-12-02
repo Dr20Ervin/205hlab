@@ -72,10 +72,10 @@ The primary Ubuntu Server (`i7-3770`, 32 GB DDR3) operates a single **2× 4 TB O
 
 **Chosen Option:** **Option 1 — RustFS (`rustfs/rustfs:1.0.5`) in SNSD mode on `BinPool/rustfs`**
 
-1. **Storage Topology:** Dedicated OpenZFS dataset `BinPool/rustfs` (`atime=off`, `compression=zstd`, `recordsize=128k`, owned by `10001:10001`) mounted at `/data` (SNSD) and `/app/logs`.
+1. **Storage Topology:** Dedicated OpenZFS dataset `BinPool/rustfs` (`atime=off`, `compression=zstd`, `recordsize=128k`, owned by `10001:10001`) mounted at `/data` (SNSD) and `/logs` (`RUSTFS_OBS_LOG_DIRECTORY=/logs`).
 2. **Network Microsegmentation:** Introduced a new external Docker bridge network **`s3_network`** (mirroring `postgres_network`). Consumers such as `databasus` attach to `s3_network` and reach RustFS directly at `http://rustfs:9000`.
-3. **Split Routing & Bounded Auth Exception (ADR-002):**
-   - **Web Console (`https://s3-console.internal.205hlab.com` → `:9001`):** LAN-only via Technitium split-horizon DNS and protected by **Native Authentik OIDC (Method 1)**.
+3. **Split Routing, SSRF Egress Allowlist & Bounded Auth Exception (ADR-002):**
+   - **Web Console (`https://s3-console.internal.205hlab.com` → `:9001`):** LAN-only via Technitium split-horizon DNS and protected by **Native Authentik OIDC (Method 1)** using a dedicated `rustfs_policy` scope mapping (`policy` ID-token claim → `consoleAdmin` / `readonly`). Because Technitium split-horizon DNS resolves `authentik.205hlab.com` to a private LAN IP, `RUSTFS_OUTBOUND_ALLOW_ORIGINS` explicitly allowlists `https://authentik.205hlab.com:443` and `http://prometheus:9090` past RustFS's built-in SSRF egress filter.
    - **S3 API (`https://s3.internal.205hlab.com` → `:9000`):** LAN-only via Technitium split-horizon DNS and intentionally **exempt from Traefik `authentik@docker` ForwardAuth**, because programmatic S3 clients authenticate via AWS SigV4 per-bucket IAM keys rather than browser cookies.
 4. **Observability:** Enabled `--web.enable-otlp-receiver` on [`compose/prometheus/`](../../compose/prometheus/compose.yaml) so RustFS pushes OTLP metrics directly to `http://prometheus:9090/api/v1/otlp` over `monitoring_network`.
 

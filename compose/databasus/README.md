@@ -23,16 +23,15 @@ This stack deliberately decouples **Databasus** (the automated PostgreSQL backup
                               ▼
                    [ Databasus (:4005) ]
                      • Volume: databasus-data
-                     • Backups: ${DATABASUS_BACKUP} (BinPool dataset)
+                     • Backups: RustFS S3 (`http://rustfs:9000` -> `databasus-backups` over `s3_network`)
                      • Local Bind: 127.0.0.1:4005:4005 (Safe host loopback)
                               │
          ┌────────────────────┴────────────────────────┐
-         │ (postgres_network)                          │ (Host Loopback · 127.0.0.1)
+         │ (`postgres_network` + `db_backup`)          │ (Host Loopback · 127.0.0.1)
          ▼                                             ▼
-[ Primary PostgreSQL 18 ]                   [ databasus-verifier ]
-(compose/postgres/stack)                    • network_mode: host (shares host loopback)
-• Scheduled daily pg_dump                   • Reaches Databasus at http://127.0.0.1:4005
-• Remains independent of Databasus          • Launches ephemeral throwaway PG:18 container
+[ PG18 · MariaDB · TimescaleDB ]            [ databasus-verifier ]
+• compose/postgres (postgres_network)       • network_mode: host (shares host loopback)
+• uptime-kuma-db & tracearr-db (db_backup)  • Reaches Databasus at http://127.0.0.1:4005
                                             • Connects to 127.0.0.1:<random-port> without timeout
                                             • Restores backup -> counts per-table rows
                                             • Destroys throwaway container when finished
@@ -71,7 +70,6 @@ labels:
 | :--- | :--- | :--- |
 | `FQDN` | Base domain name | `205hlab.com` |
 | `TZ` | Container timezone | `UTC` |
-| `DATABASUS_BACKUP` | Host path containing PostgreSQL backup archives (ZFS `BinPool` dataset) | `/BinPool/backups/postgres` |
 | `DATABASUS_AGENT_ID` | Verification Agent UUID generated in Databasus UI | *(UI: Settings -> Verification agents)* |
 | `DATABASUS_AGENT_TOKEN` | One-time verification agent auth token | *(Injected via Dockhand encrypted vault)* |
 | `DATABASUS_MAX_CPU` | CPU budget advertised to Databasus across concurrent jobs | `2` |

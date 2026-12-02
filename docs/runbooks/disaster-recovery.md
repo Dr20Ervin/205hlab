@@ -24,11 +24,14 @@
 
 The homelab combines automated database snapshots, Git-tracked infrastructure, appliance exports, and manual multi-device redundancy across five distinct operational layers:
 
-### 1. Centralized Relational Tier (`BinPool` ZFS Datasets via Databasus)
-- **Engine & Schedule:** **Databasus** (`databasus.internal.205hlab.com`) coordinates automated **daily** `pg_dump` backups for all 13 tenant databases on `postgres:18.3` (`authentik`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, and the entire Servarr suite: `sonarr-main`, `radarr-main`, `lidarr-main`, `chaptarr-main`, `prowlarr-main`).
-- **Primary Storage Target:** Backups are written directly to a dedicated dataset on the OpenZFS mirror pool **`BinPool`** (`${DATABASUS_BACKUP}`, e.g., `/BinPool/backups/postgres`).
-- **Automated Verification:** The official containerized **`databasus-verifier`** agent automatically tests each backup archive into an ephemeral PostgreSQL 18 container, counts table rows against the live database, logs results in the **Restore verifications** tab, and tears down the container.
-- **Secondary Replication:** Backup archives stored on `BinPool` are manually copied to secondary external drives and workstations on the internal LAN for offline disaster readiness.
+### 1. Centralized Relational Tier (`RustFS S3` on `BinPool` via Databasus)
+- **Engine & Schedule:** **Databasus** (`databasus.internal.205hlab.com`) coordinates automated **daily** encrypted database dumps across all three database engines:
+  - **PostgreSQL 18 (`postgres_network`):** All tenant databases on `postgres:18.3` (`authentik`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, `umami`, and the Servarr suite).
+  - **MariaDB 11.6 (`db_backup`):** `uptime-kuma-db` (`uptime_kuma`).
+  - **TimescaleDB PG18 (`db_backup`):** `tracearr-db` (`tracearr-main`).
+- **Primary Storage Target:** Encrypted backups are written over the isolated `s3_network` directly to **RustFS** (`http://rustfs:9000`, versioned `databasus-backups` bucket backed by OpenZFS `BinPool/rustfs`), with 3-month retention.
+- **Automated Verification:** The official containerized **`databasus-verifier`** agent automatically tests PostgreSQL backup archives into an ephemeral PostgreSQL 18 container, validates schemas and table row counts, logs results in the **Restore verifications** tab, and tears down the container.
+- **Secondary Replication:** Buckets on `BinPool/rustfs` are staged for scheduled encrypted offsite replication (Backblaze B2 / Cloudflare R2) alongside secondary offline LAN copies.
 
 ### 2. Declarative Infrastructure & Observability (Git & Dashboards)
 - **Compose Stacks:** All 22 production Docker Compose stacks are version-controlled in GitHub (`Dr20Ervin/205hlab`). Any host can reconstruct the full container topography in minutes.
