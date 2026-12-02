@@ -334,7 +334,7 @@ If bootstrapping from a fresh Ubuntu Server install without Dockhand:
 
 ```bash
 # 1. Create shared external Docker networks
-for net in traefik_network postgres_network db_backup s3_network monitoring_network servarr_backend; do
+for net in traefik_network postgres_network s3_network monitoring_network servarr_backend; do
   docker network create "$net"
 done
 
