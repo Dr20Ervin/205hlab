@@ -17,6 +17,7 @@ services:
     networks:
       - postgres_network
       - traefik_network
+      - s3_network
     volumes:
       - databasus_data:/databasus-data
       - ${DATABASUS_BACKUP:?DATABASUS_BACKUP Not defined}:/databasus-data/backups
@@ -87,6 +88,8 @@ networks:
   postgres_network:
     external: true
   traefik_network:
+    external: true
+  s3_network:
     external: true
 
 volumes:

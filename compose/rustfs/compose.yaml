@@ -1,0 +1,80 @@
+---
+services:
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    restart: unless-stopped
+    container_name: rustfs
+    hostname: 205hlab-rustfs
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    environment:
+      - TZ=${TZ:-UTC}
+      - RUSTFS_VOLUMES=/data
+      - RUSTFS_ADDRESS=0.0.0.0:9000
+      - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001
+      - RUSTFS_CONSOLE_ENABLE=true
+      - RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS=https://s3-console.internal.${FQDN:?FQDN Not defined}
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY Not defined}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY Not defined}
+      # Native Authentik OIDC (Method 1 - ADR-002)
+      - RUSTFS_BROWSER_REDIRECT_URL=https://s3-console.internal.${FQDN:?FQDN Not defined}
+      - RUSTFS_IDENTITY_OPENID_ENABLE=${RUSTFS_IDENTITY_OPENID_ENABLE:-true}
+      - RUSTFS_IDENTITY_OPENID_CONFIG_URL=${RUSTFS_IDENTITY_OPENID_CONFIG_URL:?RUSTFS_IDENTITY_OPENID_CONFIG_URL Not defined}
+      - RUSTFS_IDENTITY_OPENID_CLIENT_ID=${RUSTFS_IDENTITY_OPENID_CLIENT_ID:?RUSTFS_IDENTITY_OPENID_CLIENT_ID Not defined}
+      - RUSTFS_IDENTITY_OPENID_CLIENT_SECRET=${RUSTFS_IDENTITY_OPENID_CLIENT_SECRET:?RUSTFS_IDENTITY_OPENID_CLIENT_SECRET Not defined}
+      - RUSTFS_IDENTITY_OPENID_SCOPES=${RUSTFS_IDENTITY_OPENID_SCOPES:-openid,profile,email}
+      - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=${RUSTFS_IDENTITY_OPENID_DISPLAY_NAME:-Authentik SSO}
+      # Observability -> Prometheus v3 native OTLP receiver
+      - RUSTFS_OBS_LOGGER_LEVEL=${RUSTFS_OBS_LOGGER_LEVEL:-info}
+      - RUSTFS_OBS_ENDPOINT=${RUSTFS_OBS_ENDPOINT:-http://prometheus:9090/api/v1/otlp}
+      - RUSTFS_OBS_METRICS_EXPORT_ENABLED=${RUSTFS_OBS_METRICS_EXPORT_ENABLED:-true}
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=rustfs,rustfs.cluster.id=205hlab-prod
+    volumes:
+      - ${RUSTFS_DATA_DIR:?RUSTFS_DATA_DIR Not defined}:/data
+      - ${RUSTFS_LOGS_DIR:?RUSTFS_LOGS_DIR Not defined}:/app/logs
+    networks:
+      - s3_network
+      - traefik_network
+      - monitoring_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health && curl -fsS http://127.0.0.1:9001/rustfs/console/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      # --- S3 API Endpoint (SigV4 Auth Only — NO ForwardAuth) ---
+      - traefik.http.services.rustfs_api.loadBalancer.server.port=9000
+      - traefik.http.routers.rustfs_api_http.service=rustfs_api
+      - traefik.http.routers.rustfs_api_http.rule=Host(`s3.internal.${FQDN}`)
+      - traefik.http.routers.rustfs_api_http.entrypoints=web
+      - traefik.http.routers.rustfs_api_https.service=rustfs_api
+      - traefik.http.routers.rustfs_api_https.rule=Host(`s3.internal.${FQDN}`)
+      - traefik.http.routers.rustfs_api_https.entrypoints=websecure
+      - traefik.http.routers.rustfs_api_https.tls=true
+      - traefik.http.routers.rustfs_api_https.tls.certresolver=cloudflare
+      # --- Web Management Console (Native Authentik OIDC) ---
+      - traefik.http.services.rustfs_console.loadBalancer.server.port=9001
+      - traefik.http.routers.rustfs_console_http.service=rustfs_console
+      - traefik.http.routers.rustfs_console_http.rule=Host(`s3-console.internal.${FQDN}`)
+      - traefik.http.routers.rustfs_console_http.entrypoints=web
+      - traefik.http.routers.rustfs_console_https.service=rustfs_console
+      - traefik.http.routers.rustfs_console_https.rule=Host(`s3-console.internal.${FQDN}`)
+      - traefik.http.routers.rustfs_console_https.entrypoints=websecure
+      - traefik.http.routers.rustfs_console_https.tls=true
+      - traefik.http.routers.rustfs_console_https.tls.certresolver=cloudflare
+
+networks:
+  s3_network:
+    external: true
+  traefik_network:
+    external: true
+  monitoring_network:
+    external: true

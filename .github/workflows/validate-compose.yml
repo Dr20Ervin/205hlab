@@ -37,6 +37,7 @@ jobs:
           docker network create postgres_network || true
           docker network create monitoring_network || true
           docker network create servarr_backend || true
+          docker network create s3_network || true
 
       - name: "Discover and Validate Compose Stacks"
         run: |

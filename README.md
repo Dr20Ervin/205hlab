@@ -167,6 +167,7 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-006](docs/adr/ADR-006-dual-instance-uptime-kuma-monitoring.md)** | Dual-Instance Uptime Kuma + MariaDB | Pairs primary Uptime Kuma v2 (MariaDB 11.6) with a decoupled HAOS watchdog on the ASUS X540SA for out-of-band outage alerts and a slug-restricted public status page. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-007](docs/adr/ADR-007-replace-flaresolverr-with-byparr.md)** | Replace FlareSolverr with Byparr (Camoufox) | Swaps Chromium/Selenium FlareSolverr for stateless Camoufox-based Byparr (`http://byparr:8191`) to restore reliable Cloudflare Turnstile bypass for Prowlarr indexers. | [**`stack-upgrade-and-rollback.md`**](docs/runbooks/stack-upgrade-and-rollback.md) |
 | **[ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)** | Self-Hosted Public Portfolio (`whoami`) | Hosts the zero-app-JS portfolio (`me.205hlab.com`) in a read-only `101:101` Nginx container with Traefik HSTS/rate-limiting as a bounded exception to ADR-002. | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
+| **[ADR-009](docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)** | Centralized RustFS S3 Object Storage | Deploys RustFS (SNSD on `BinPool/rustfs`) with isolated `s3_network`, LAN-only OIDC console, SigV4 S3 API, and native Prometheus OTLP metrics for Databasus & Dockhand backups. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
 
 ---
 
@@ -185,7 +186,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (26 Compose Stacks)
+### Service Catalog (27 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -198,6 +199,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | [`technitium`](compose/technitium/) | **Technitium DNS 15.6** — Primary split-horizon resolver, DNSSEC, Catalog sync to HAOS `technitium-aux`. | `technitium.internal.205hlab.com` | LAN-only (`:5380` mngt) |
 | [`postgres`](compose/postgres/) | **PostgreSQL 18.3** (`--data-checksums`, per-app DBs provisioned via `db-init.sql`) + **Adminer** web UI. | `adminer.internal.205hlab.com` | LAN-only |
 | [`databasus`](compose/databasus/) | **Databasus** + **`databasus-verifier`** — Nightly `pg_dump` backups with automated test restores into ephemeral PG18 containers. | `databasus.internal.205hlab.com` | LAN + ForwardAuth |
+| [`rustfs`](compose/rustfs/) | **RustFS 1.0.5** — Centralized S3-compatible object storage (SNSD on OpenZFS `BinPool/rustfs`) for Databasus, Dockhand Restic, and future app backups. | `s3-console.internal.205hlab.com`<br>`s3.internal.205hlab.com` | LAN + OIDC<br>LAN + SigV4 |
 | — (Host) | **Dockhand** — GitOps engine on Ubuntu Server + remote **Hawser agent (v0.2.52)** observing HAOS containers. | `dockhand.internal.205hlab.com` | LAN + ForwardAuth |
 
 #### 📊 Observability & Network Diagnostics
@@ -271,7 +273,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 | **Zero-Port-80 TLS** | Traefik obtains wildcard certificates via Let's Encrypt **DNS-01 ACME** (Cloudflare API token), avoiding HTTP-01 port 80 exposure. |
 | **Mandatory WAN SSO** | Every `*.205hlab.com` route requires **Authentik** authentication—either via native OIDC with JWT entitlement claims or Traefik's `authentik@docker` ForwardAuth middleware (with strict bounded public exceptions for `me.205hlab.com` under [ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md), `uptime.205hlab.com/status/public`, and `analytics.205hlab.com`). |
 | **Decoupled HAOS Tunnel** | Remote access to the **Home Assistant Web UI** (and `uptime-kuma-aux`) uses a dedicated, isolated **Cloudflare Tunnel** on the ASUS X540SA appliance with native auth/2FA rather than routing through Traefik/Authentik on the primary server. |
-| **Network Microsegmentation** | Stacks communicate over scoped bridge networks (`traefik_network`, `postgres_network`, `monitoring_network`, `servarr_backend`). Database ports are never published to the host. |
+| **Network Microsegmentation** | Stacks communicate over scoped bridge networks (`traefik_network`, `postgres_network`, `s3_network`, `monitoring_network`, `servarr_backend`). Database and S3 storage ports are never published to the host. |
 | **Container Hardening** | Containers run with `no-new-privileges:true`, non-root `PUID`/`PGID` mappings, read-only Docker sockets (`:ro`), and explicit CPU/RAM limits (`deploy.resources.limits`) so a runaway process cannot starve the host. |
 | **No Plaintext `.env` Files** | Production credentials live encrypted inside **Dockhand's** database and are injected into container memory at deploy time. No production `.env` files sit on the host SSD, and repository `example.env` files use strict `${VAR:?error}` validation guards with dummy placeholders. |
 
@@ -286,9 +288,9 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 26 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 27 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
-│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-008)
+│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-009)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
 ├── grafana-dashboards/                   # 11 versioned JSON dashboards (core, hardware, saas)
 └── README.md
@@ -332,7 +334,7 @@ If bootstrapping from a fresh Ubuntu Server install without Dockhand:
 
 ```bash
 # 1. Create shared external Docker networks
-for net in traefik_network postgres_network monitoring_network servarr_backend; do
+for net in traefik_network postgres_network s3_network monitoring_network servarr_backend; do
   docker network create "$net"
 done
 
@@ -343,7 +345,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `databasus` → 4. `authentik` → 5. `technitium` → 6. `prometheus` & `prom-exporters` → 7. `grafana`, `uptime-kuma`, & `umami` → 8. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` → 7. `prometheus` & `prom-exporters` → 8. `grafana`, `uptime-kuma`, & `umami` → 9. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 

@@ -12,6 +12,7 @@ services:
       - --storage.tsdb.retention.size=${RETENTION_SIZE:-50GB}
       - --web.external-url=https://prometheus.internal.${FQDN:?FQDN Not defined}
       - --web.enable-lifecycle
+      - --web.enable-otlp-receiver
     deploy:
       resources:
         limits:

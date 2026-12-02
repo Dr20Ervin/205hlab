@@ -40,12 +40,20 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 - **Home Assistant OS Appliance (ASUS X540SA):** Full HAOS `.tar` backup created before OS or add-on upgrades and copied off-device. Preserves Home Assistant Core, the SONOFF Zigbee 3.0 coordinator network/pairing state, NUT Server configuration, and `technitium-aux`. Backups are archived in `/BinPool/backup-manual/haos/`.
 - **Technitium DNS Settings (`technitium` + `technitium-aux`):** While authoritative zone records continuously replicate via the RFC Catalog Zone (`cluster-catalog.dns.205hlab.com`), full settings archives (`.zip`) are periodically exported via `Administration → Backup & Restore` to preserve ad-blocklist subscriptions, upstream DNS-over-HTTPS forwarders, TSIG keys, and Authentik OIDC configurations. Backups are stored in `/BinPool/backup-manual/technitium/`.
 
-### 4. Dockhand GitOps Engine & Credentials Vault
-- **Data Volume (`dockhand_data`):** Dockhand stores its internal SQLite database, Git repository connections, sync schedules, and encrypted secret provider vault inside `/app/data`.
-- **Backup Procedure:** The `dockhand_data` volume is periodically archived to `/BinPool/backup-manual/dockhand/`, while Dockhand's master encryption key is kept securely inside a personal password manager (iCloud Passwords).
-- **Built-in Restic Engine:** Dockhand's built-in volume snapshot engine (`FEAT_BACKUPS_ENABLED=true`) can additionally snapshot stateful non-database volumes.
+### 4. Centralized Local S3 Object Storage (`BinPool/rustfs` via RustFS)
+- **Engine & Storage Topology:** **RustFS** (`compose/rustfs/`, [ADR-009](../adr/ADR-009-centralized-rustfs-s3-object-storage.md)) runs in SNSD mode on a dedicated OpenZFS dataset (`BinPool/rustfs`, `compression=zstd`, `atime=off`, owned by `10001:10001`).
+- **Bucket Isolation:** Each backup producer writes to its own least-privilege bucket over the isolated `s3_network` (`http://rustfs:9000`) or LAN-only HTTPS (`https://s3.internal.205hlab.com`):
+  - `databasus-backups` — Versioned S3 mirror/target for Databasus PostgreSQL 18 dumps.
+  - `dockhand-backups` — Encrypted Restic repository for Dockhand volume snapshots (`FEAT_BACKUPS_ENABLED=true`).
+  - `immich-backups` *(planned)* — Future Restic/Rclone backup repository for photo/media libraries.
+- **3-2-1 Failure Domain Note:** Because `BinPool/rustfs` resides on the primary server's OpenZFS mirror, local S3 provides IAM isolation, versioning, and an S3-native interface — **not** an offsite copy. True 3-2-1 resilience still requires secondary offline LAN copies and scheduled encrypted replication (`rclone`) from RustFS buckets to offsite cloud object storage (Backblaze B2 / Cloudflare R2).
 
-### 5. Media, File Assets & Servarr Non-DB State
+### 5. Dockhand GitOps Engine & Credentials Vault
+- **Data Volume (`dockhand_data`):** Dockhand stores its internal SQLite database, Git repository connections, sync schedules, and encrypted secret provider vault inside `/app/data`.
+- **Backup Procedure:** The `dockhand_data` volume is periodically archived to `/BinPool/backup-manual/dockhand/` (and snapshotted to RustFS `dockhand-backups` via Restic), while Dockhand's master encryption key is kept securely inside a personal password manager (iCloud Passwords).
+- **Built-in Restic Engine:** Dockhand's built-in volume snapshot engine (`FEAT_BACKUPS_ENABLED=true`) targets the `dockhand-backups` bucket on RustFS to snapshot stateful non-database volumes.
+
+### 6. Media, File Assets & Servarr Non-DB State
 - **Servarr Configuration:** Because all indexers, download clients, quality definitions, series, and movies live inside PostgreSQL 18, database recovery restores 99% of `*arr` state. The only non-database state consists of:
   - `<ApiKey>` strings in `/config/config.xml` (stored in personal password manager).
   - **Bazarr** subtitles database, which uses SQLite (`bazarr_data:/config` in [`compose/servarr/compose.yaml`](../../compose/servarr/compose.yaml)) and has automated weekly `.zip` backups enabled in its settings.
