@@ -65,6 +65,7 @@ Add internal `A` (or `CNAME`) records in the `internal.205hlab.com` zone pointin
    - **Scopes:** `openid`, `profile`, `email`
    - **Access Policy:** Bind to your admin group (e.g., `rustfs_admins` / `homelab_admins`).
 2. Copy the **Client ID** and **Client Secret** into Dockhand's encrypted vault.
+3. Because Technitium split-horizon DNS resolves `authentik.205hlab.com` to a private LAN IP, `RUSTFS_OUTBOUND_ALLOW_ORIGINS` is preconfigured in `compose.yaml` to allow `https://authentik.205hlab.com:443` and `http://prometheus:9090` past RustFS's built-in SSRF egress filter.
 
 ### 5. Generate Root Credentials
 

@@ -22,6 +22,8 @@ services:
       - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY Not defined}
       - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY Not defined}
       # Native Authentik OIDC (Method 1 - ADR-002)
+      # Allowlist internal split-horizon IdP & Prometheus origins past RustFS SSRF egress filter
+      - RUSTFS_OUTBOUND_ALLOW_ORIGINS=${RUSTFS_OUTBOUND_ALLOW_ORIGINS:?RUSTFS_OUTBOUND_ALLOW_ORIGINS Not defined}
       - RUSTFS_BROWSER_REDIRECT_URL=https://s3-console.internal.${FQDN:?FQDN Not defined}
       - RUSTFS_IDENTITY_OPENID_ENABLE=${RUSTFS_IDENTITY_OPENID_ENABLE:-true}
       - RUSTFS_IDENTITY_OPENID_CONFIG_URL=${RUSTFS_IDENTITY_OPENID_CONFIG_URL:?RUSTFS_IDENTITY_OPENID_CONFIG_URL Not defined}
@@ -31,12 +33,13 @@ services:
       - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=${RUSTFS_IDENTITY_OPENID_DISPLAY_NAME:-Authentik SSO}
       # Observability -> Prometheus v3 native OTLP receiver
       - RUSTFS_OBS_LOGGER_LEVEL=${RUSTFS_OBS_LOGGER_LEVEL:-info}
+      - RUSTFS_OBS_LOG_DIRECTORY=/logs
       - RUSTFS_OBS_ENDPOINT=${RUSTFS_OBS_ENDPOINT:-http://prometheus:9090/api/v1/otlp}
       - RUSTFS_OBS_METRICS_EXPORT_ENABLED=${RUSTFS_OBS_METRICS_EXPORT_ENABLED:-true}
       - OTEL_RESOURCE_ATTRIBUTES=service.name=rustfs,rustfs.cluster.id=205hlab-prod
     volumes:
       - ${RUSTFS_DATA_DIR:?RUSTFS_DATA_DIR Not defined}:/data
-      - ${RUSTFS_LOGS_DIR:?RUSTFS_LOGS_DIR Not defined}:/app/logs
+      - ${RUSTFS_LOGS_DIR:?RUSTFS_LOGS_DIR Not defined}:/logs
     networks:
       - s3_network
       - traefik_network
