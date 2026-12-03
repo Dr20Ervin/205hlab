@@ -2,14 +2,14 @@
 
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
-[![Stacks](https://img.shields.io/badge/Production%20Stacks-27%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
+[![Stacks](https://img.shields.io/badge/Production%20Stacks-28%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
 [![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#-network-topology--microsegmentation)
 [![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#-production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
 [![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--009-blue?style=for-the-badge)](../docs/adr/README.md)
 [![Runbooks](https://img.shields.io/badge/Operations-5%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory houses the **27 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
+This directory houses the **28 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
 
 ---
 
@@ -23,6 +23,7 @@ This directory houses the **27 production Docker Compose stacks** powering the `
 | **[`postgres`](postgres/)** | Relational Data Tier | `https://adminer.internal.205hlab.com` | Method 2 (ForwardAuth) | PostgreSQL 18 (`--data-checksums`), Adminer | [Runbook](postgres/README.md) |
 | **[`databasus`](databasus/)** | Backup & Verification | `https://databasus.internal.205hlab.com` | Method 2 (ForwardAuth) | Automated `pg_dump`, `databasus-verifier` Agent | [Runbook](databasus/README.md) |
 | **[`rustfs`](rustfs/)** | S3 Object Storage | `https://s3-console.internal.205hlab.com`<br>`https://s3.internal.205hlab.com` | Method 1 (Native OIDC)<br>AWS SigV4 (LAN-only) | OpenZFS `BinPool/rustfs` (SNSD, `10001:10001`), OTLP Metrics | [Runbook](rustfs/README.md) |
+| **[`vaultwarden`](vaultwarden/)** | Password & API Vault | `https://vault.internal.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18 (`vaultwarden`), `vaultwarden-data` | [Runbook](vaultwarden/README.md) |
 | **[`prometheus`](prometheus/)** | Metrics TSDB | `https://prometheus.internal.205hlab.com` | Internal LAN Only | 30d TSDB Retention (50 GB cap) | [Runbook](prometheus/README.md) |
 | **[`prom-exporters`](prom-exporters/)** | Telemetry Scrapers | *(Internal Scrape Targets)* | Internal Scrape Network | Host `/proc`, `/sys`, `/dev/zfs`, S.M.A.R.T. | [Runbook](prom-exporters/README.md) |
 | **[`grafana`](grafana/)** | Observability UI | `https://grafana.205hlab.com` | Method 1 (Native OIDC) | Provisioned Dashboards, SQLite | [Runbook](grafana/README.md) |
@@ -63,9 +64,11 @@ flowchart TD
         Postgres["postgres (18.3)\nCentralized DB with Checksums"]
         Databasus["databasus (v3.65.0)\nBackups & databasus-verifier Agent"]
         RustFS["rustfs (1.0.5)\nCentralized S3 Object Storage (BinPool)"]
+        Vaultwarden["vaultwarden (1.37.5)\nInternal Password & API Vault"]
         Timescale["tracearr-timescaledb\nTimescaleDB HA Cluster"]
         Postgres -.->|Daily Backups| Databasus
         Databasus -.->|S3 Backups| RustFS
+        Vaultwarden -->|App DB| Postgres
     end
 
     subgraph Layer2["Tier 2: Observability & Telemetry"]
@@ -157,7 +160,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 | Network Name | Driver | External | Purpose & Connected Workloads |
 | :--- | :--- | :--- | :--- |
 | **`traefik_network`** | `bridge` | `true` | Ingress gateway. Connects Traefik to all HTTP-serving containers. Direct inter-container communication across apps is blocked. |
-| **`postgres_network`** | `bridge` | `true` | Isolated database tier. Connects central PostgreSQL 18 and Adminer only to database consumers (Authentik, Mealie, Paperless, FreshRSS, Servarr, qui, Reactive Resume, Speedtest, Umami, Vikunja). Port 5432 is never exposed to the host LAN. |
+| **`postgres_network`** | `bridge` | `true` | Isolated database tier. Connects central PostgreSQL 18 and Adminer only to database consumers (Authentik, Vaultwarden, Mealie, Paperless, FreshRSS, Servarr, qui, Reactive Resume, Speedtest, Umami, Vikunja). Port 5432 is never exposed to the host LAN. |
 | **`s3_network`** | `bridge` | `true` | Isolated S3 object storage tier. Connects RustFS (`http://rustfs:9000`) directly to internal backup and storage consumers (Databasus, Dockhand, and future S3 workloads). |
 | **`db_backup`** | `bridge` | `false` *(owned by `databasus`)* | Dedicated backup plane automatically created by `databasus` and joined externally by non-centralized database engines (`uptime-kuma-db` MariaDB, `tracearr-db` TimescaleDB). |
 | **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Prometheus scraping of cAdvisor, Node Exporter, PostgreSQL Exporter, Technitium Exporter, and Traefik metrics. |
@@ -168,7 +171,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 
 ## 🛡️ Production Engineering Standards
 
-All 27 compose stacks enforce standardized operational rules:
+All 28 compose stacks enforce standardized operational rules:
 
 1. **Strict Resource Constraints**:  
    Every container defines explicit cgroup limits preventing rogue processes or memory leaks from destabilizing the host:

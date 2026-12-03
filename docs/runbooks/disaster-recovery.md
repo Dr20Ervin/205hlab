@@ -13,7 +13,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 0: Split-Horizon DNS** | Technitium DNS (`internal.205hlab.com`, LAN DNS) | Real-time RFC Catalog Zone replication to `technitium-aux` on HAOS ([ADR-003](../adr/ADR-003-split-horizon-technitium-dns.md)) | **~0 min** *(AXFR/IXFR)* | **0 min** *(Automatic LAN failover to ASUS X540SA)* |
 | **Tier 1: Compose & Stateless Ingress** | All 22 `compose.yaml` templates, Traefik, SearXNG, Web Tools | GitHub (`Dr20Ervin/205hlab`) + Dockhand Encrypted Vault ([ADR-004](../adr/ADR-004-dockhand-gitops-continuous-deployment.md)) | **0 min** *(Git-tracked)* | **< 10 min** *(Git sync / clone + `docker compose up -d`)* |
-| **Tier 2: Central Relational Tier** | PostgreSQL 18 (`authentik`, `paperless`, `mealie`, `freshrss`, `*arr`, `qui`, `resume`, `speedtest`, `vikunja`) | Automated **daily** scheduled dumps to `BinPool` datasets + **After backup** restore verification via **Databasus** (`databasus-verifier`) | **24 hours** *(Daily schedule)* | **< 15 min** *(Single DB rollback)* / **< 30 min** *(Full PG18 cluster rebuild)* |
+| **Tier 2: Central Relational Tier** | PostgreSQL 18 (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `*arr`, `qui`, `resume`, `speedtest`, `vikunja`, `umami`) | Automated **daily** scheduled dumps to `BinPool` datasets + **After backup** restore verification via **Databasus** (`databasus-verifier`) | **24 hours** *(Daily schedule)* | **< 15 min** *(Single DB rollback)* / **< 30 min** *(Full PG18 cluster rebuild)* |
 | **Tier 3: Network & Appliance Configs** | OpenWrt router `.tar.gz`, HAOS `.tar`, Technitium `.zip`, Dockhand `/app/data` + master key | Manual LuCI exports, HAOS snapshots, Technitium admin backups, Dockhand volume archives | **Manual cadence** *(Weekly / monthly export)* | **< 15 min** *(Upload / restore archive)* |
 | **Tier 4: File Assets & Non-DB State** | Paperless-ngx source PDFs (`media/`), `*arr` `<ApiKey>` values, Bazarr SQLite config | OpenZFS `BinPool` storage datasets + manual multi-device copies + personal password manager | **Manual cadence** *(Multi-device sync)* | **15–30 min** *(File copy / key paste)* |
 | **Tier 5: Bulk Media & OpenZFS Pool** | Jellyfin / Servarr media libraries on `BinPool` | OpenZFS 2× 4 TB mirror (hardware redundancy against single-drive loss) | **0 min** *(Single drive fault)* | **30–60 min** *(Drive replacement & scrub)* |
@@ -26,7 +26,7 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 
 ### 1. Centralized Relational Tier (`RustFS S3` on `BinPool` via Databasus)
 - **Engine & Schedule:** **Databasus** (`databasus.internal.205hlab.com`) coordinates automated **daily** encrypted database dumps across all three database engines:
-  - **PostgreSQL 18 (`postgres_network`):** All tenant databases on `postgres:18.3` (`authentik`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, `umami`, and the Servarr suite).
+  - **PostgreSQL 18 (`postgres_network`):** All tenant databases on `postgres:18.3` (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, `umami`, and the Servarr suite).
   - **MariaDB 11.6 (`db_backup`):** `uptime-kuma-db` (`uptime_kuma`).
   - **TimescaleDB PG18 (`db_backup`):** `tracearr-db` (`tracearr-main`).
 - **Primary Storage Target:** Encrypted backups are written over the isolated `s3_network` directly to **RustFS** (`http://rustfs:9000`, versioned `databasus-backups` bucket backed by OpenZFS `BinPool/rustfs`), with 3-month retention.
@@ -54,7 +54,8 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 ### 5. Dockhand GitOps Engine & Credentials Vault
 - **Data Volume (`dockhand_data`):** Dockhand stores its internal SQLite database, Git repository connections, sync schedules, and encrypted secret provider vault inside `/app/data`.
 - **Backup Procedure:** The `dockhand_data` volume is periodically archived to `/BinPool/backup-manual/dockhand/` (and snapshotted to RustFS `dockhand-backups` via Restic), while Dockhand's master encryption key is kept securely inside a personal password manager (iCloud Passwords).
-- **Built-in Restic Engine:** Dockhand's built-in volume snapshot engine (`FEAT_BACKUPS_ENABLED=true`) targets the `dockhand-backups` bucket on RustFS to snapshot stateful non-database volumes.
+- **Built-in Restic Engine:** Dockhand's built-in volume snapshot engine (`FEAT_BACKUPS_ENABLED=true`) targets the `dockhand-backups` bucket on RustFS to snapshot stateful non-database volumes (including `vaultwarden-data` for encrypted attachments, `config.json`, and `rsa_key.pem`).
+- **Vaultwarden Break-Glass Rule:** Because Vaultwarden depends on PostgreSQL 18, Traefik, Authentik, and Dockhand, never store the sole copy of bootstrap recovery secrets inside Vaultwarden alone; retain an offline / iCloud Passwords break-glass copy of the Vaultwarden Master Password, Dockhand master key, and PostgreSQL/Authentik emergency credentials alongside periodic encrypted Bitwarden JSON exports.
 
 ### 6. Media, File Assets & Servarr Non-DB State
 - **Servarr Configuration:** Because all indexers, download clients, quality definitions, series, and movies live inside PostgreSQL 18, database recovery restores 99% of `*arr` state. The only non-database state consists of:

@@ -45,6 +45,7 @@ flowchart TD
         Technitium["Technitium DNS"]
         Dockhand["Dockhand"]
         Vikunja["Vikunja"]
+        Vaultwarden["Vaultwarden"]
     end
 
     subgraph ProxyAuth ["Tier 2: Traefik ForwardAuth (Proxy Providers)"]
@@ -102,6 +103,7 @@ Access to applications, administrative privileges, and internal role mappings ar
 | | `dockhand_admins` | Administrator access to Dockhand Docker container management UI |
 | | `technitium_admins` | Full administrator rights on primary and auxiliary Technitium DNS servers |
 | | `technitium_dns-admins` | DNS record management & zone editing rights on Technitium |
+| | `vaultwarden_users` | Access to internal Vaultwarden password & API key vault (`vault.internal.205hlab.com`) via OIDC |
 | **Observability** | `grafana_admins` | Mapped to Grafana **Admin** role via `entitlements` claim |
 | | `grafana_editors` | Mapped to Grafana **Editor** role (create/edit dashboards and alert rules) |
 | | `grafana_viewers` | Mapped to Grafana **Viewer** role (read-only telemetry viewing) |

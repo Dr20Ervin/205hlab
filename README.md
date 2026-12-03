@@ -124,7 +124,7 @@ flowchart TD
         end
 
         subgraph InternalApps["🔒 Internal Only — *.internal.205hlab.com"]
-            IntGroup["Adminer · Databasus · Dockhand\nPrometheus · Technitium UI\nChangeDetection · OpenSpeedTest · MyIP"]
+            IntGroup["Adminer · Databasus · Dockhand · Vaultwarden\nPrometheus · Technitium UI\nChangeDetection · OpenSpeedTest · MyIP"]
         end
 
         subgraph PublicApps["🌍 Public Static — me.205hlab.com"]
@@ -186,7 +186,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (27 Compose Stacks)
+### Service Catalog (28 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -200,6 +200,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | [`postgres`](compose/postgres/) | **PostgreSQL 18.3** (`--data-checksums`, per-app DBs provisioned via `db-init.sql`) + **Adminer** web UI. | `adminer.internal.205hlab.com` | LAN-only |
 | [`databasus`](compose/databasus/) | **Databasus** + **`databasus-verifier`** — Nightly `pg_dump` backups with automated test restores into ephemeral PG18 containers. | `databasus.internal.205hlab.com` | LAN + ForwardAuth |
 | [`rustfs`](compose/rustfs/) | **RustFS 1.0.5** — Centralized S3-compatible object storage (SNSD on OpenZFS `BinPool/rustfs`) for Databasus, Dockhand Restic, and future app backups. | `s3-console.internal.205hlab.com`<br>`s3.internal.205hlab.com` | LAN + OIDC<br>LAN + SigV4 |
+| [`vaultwarden`](compose/vaultwarden/) | **Vaultwarden 1.37.5** — Bitwarden-compatible internal password & API key vault backed by PostgreSQL 18. | `vault.internal.205hlab.com` | LAN + OIDC |
 | — (Host) | **Dockhand** — GitOps engine on Ubuntu Server + remote **Hawser agent (v0.2.52)** observing HAOS containers. | `dockhand.internal.205hlab.com` | LAN + ForwardAuth |
 
 #### 📊 Observability & Network Diagnostics
@@ -288,7 +289,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 27 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 28 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-009)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
@@ -345,7 +346,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` → 7. `prometheus` & `prom-exporters` → 8. `grafana`, `uptime-kuma`, & `umami` → 9. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` → 7. `vaultwarden` → 8. `prometheus` & `prom-exporters` → 9. `grafana`, `uptime-kuma`, & `umami` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 
@@ -356,7 +357,7 @@ nano .env && docker compose up -d
 > Step-by-step restore commands and RPO/RTO targets are maintained in [**`docs/runbooks/disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) and [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md).
 
 - **Automated Database Backups & Restore Verification (`24h RPO`):** **Databasus** runs nightly encrypted backups across **PostgreSQL 18** (`postgres_network`), **MariaDB 11.6** (`uptime-kuma-db`), and **TimescaleDB** (`tracearr-db`, via the `db_backup` plane), writing directly to the versioned `databasus-backups` bucket on **RustFS** (`BinPool/rustfs` over `s3_network`). Immediately after each PostgreSQL dump, the **`databasus-verifier`** agent spins up a temporary PostgreSQL 18 container, restores the backup, and verifies schemas and row counts.
-- **Automated Volume & State Backups (Dockhand Restic → RustFS S3):** **18 scheduled, encrypted Restic backup jobs** (`Keep 7d/4w/6m`, staggered 03:30–05:10 AM with monthly prune and integrity checks) snapshot critical non-database state — including `dockhand-data`, `paperless` PDF originals (`/media`), `mealie`, `vikunja`, `authentik`, `technitium`, `databasus`, `kavita`, `seerr`, `grafana`, and `uptime-kuma` — into the isolated `dockhand-backups` bucket on **RustFS** ([ADR-009](docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)).
+- **Automated Volume & State Backups (Dockhand Restic → RustFS S3):** **19 scheduled, encrypted Restic backup jobs** (`Keep 7d/4w/6m`, staggered 03:30–05:15 AM with monthly prune and integrity checks) snapshot critical non-database state — including `dockhand-data`, `vaultwarden-data`, `paperless` PDF originals (`/media`), `mealie`, `vikunja`, `authentik`, `technitium`, `databasus`, `kavita`, `seerr`, `grafana`, and `uptime-kuma` — into the isolated `dockhand-backups` bucket on **RustFS** ([ADR-009](docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)).
 - **Appliance Exports & UPS Graceful Shutdown (NUT):** OpenWrt `.tar.gz` configs, HAOS `.tar` snapshots, and Technitium `.zip` exports are archived alongside offline copies. The **APC Back-UPS XS 950U** is monitored by the NUT server on the ASUS X540SA laptop; if battery charge drops below 65% (or runtime below 5 minutes) during a blackout, the Ubuntu Server NUT client cleanly stops Docker containers, checkpoints PostgreSQL, and exports `BinPool` before power loss, while the laptop's internal battery keeps HAOS and secondary DNS alive.
 - **Roadmap to Full 3-2-1 Backups:** With all database and stateful volume backups now standardized onto encrypted **RustFS S3** buckets on `BinPool`, the final step to full 3-2-1 resilience is adding scheduled offsite bucket replication (`rclone` / RustFS Bucket Replication) to immutable cloud object storage (Backblaze B2 / Cloudflare R2).
 

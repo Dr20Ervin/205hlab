@@ -1,0 +1,79 @@
+---
+services:
+  vaultwarden:
+    image: ghcr.io/dani-garcia/vaultwarden:1.37.5
+    restart: unless-stopped
+    container_name: vaultwarden
+    hostname: 205hlab-vaultwarden
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    environment:
+      - TZ=${TZ:-UTC}
+      - DOMAIN=https://vault.internal.${FQDN:?FQDN Not defined}
+      # --- Centralized PostgreSQL 18 (ADR-001) ---
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-vaultwarden_app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD Not defined}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-vaultwarden}
+      - ENABLE_DB_WAL=false
+      # --- Registration & Admin Hardening ---
+      - SIGNUPS_ALLOWED=${VW_SIGNUPS_ALLOWED:-false}
+      - INVITATIONS_ALLOWED=${VW_INVITATIONS_ALLOWED:-true}
+      - SHOW_PASSWORD_HINT=false
+      - ADMIN_TOKEN=${VW_ADMIN_TOKEN:?VW_ADMIN_TOKEN Not defined}
+      - EXTENDED_LOGGING=true
+      - LOG_LEVEL=${VW_LOG_LEVEL:-info}
+      # --- Native Authentik OIDC (Method 1 - ADR-002) ---
+      - SSO_ENABLED=${VW_SSO_ENABLED:-true}
+      - SSO_AUTHORITY=https://authentik.${FQDN:?FQDN Not defined}/application/o/vaultwarden/
+      - SSO_CLIENT_ID=${VW_SSO_CLIENT_ID:?VW_SSO_CLIENT_ID Not defined}
+      - SSO_CLIENT_SECRET=${VW_SSO_CLIENT_SECRET:?VW_SSO_CLIENT_SECRET Not defined}
+      - SSO_SCOPES=${VW_SSO_SCOPES:-email profile offline_access}
+      - SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION=${VW_SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION:-false}
+      - SSO_CLIENT_CACHE_EXPIRATION=${VW_SSO_CLIENT_CACHE_EXPIRATION:-0}
+      - SSO_ONLY=${VW_SSO_ONLY:-false}
+      - SSO_SIGNUPS_MATCH_EMAIL=${VW_SSO_SIGNUPS_MATCH_EMAIL:-true}
+      # --- Optional SMTP (Emergency Access / Invites) ---
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURITY=${SMTP_SECURITY:-starttls}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+    volumes:
+      - vaultwarden_data:/data
+    networks:
+      - traefik_network
+      - postgres_network
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.services.vaultwarden_web.loadBalancer.server.port=80
+      # --- Main Vault Ingress (LAN-Only, Native Authentik OIDC) ---
+      - traefik.http.routers.vaultwarden_http.service=vaultwarden_web
+      - traefik.http.routers.vaultwarden_http.rule=Host(`vault.internal.${FQDN}`)
+      - traefik.http.routers.vaultwarden_http.entrypoints=web
+      - traefik.http.routers.vaultwarden_https.service=vaultwarden_web
+      - traefik.http.routers.vaultwarden_https.rule=Host(`vault.internal.${FQDN}`)
+      - traefik.http.routers.vaultwarden_https.entrypoints=websecure
+      - traefik.http.routers.vaultwarden_https.tls=true
+      - traefik.http.routers.vaultwarden_https.tls.certresolver=cloudflare
+
+networks:
+  traefik_network:
+    external: true
+  postgres_network:
+    external: true
+
+volumes:
+  vaultwarden_data:
+    name: vaultwarden-data
+    driver: local
