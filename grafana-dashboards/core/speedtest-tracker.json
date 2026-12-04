@@ -2,36 +2,29 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "g7usvhZVk2",
-    "generation": 2,
-    "creationTimestamp": "2026-11-12T14:14:35Z",
-    "labels": {},
-    "annotations": {}
+    "name": "g7usvhZVk2"
   },
   "spec": {
     "annotations": [
       {
         "kind": "AnnotationQuery",
         "spec": {
+          "builtIn": true,
+          "enable": true,
+          "hide": false,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations \u0026 Alerts",
           "query": {
-            "kind": "DataQuery",
             "group": "grafana",
-            "version": "v0",
+            "kind": "DataQuery",
             "spec": {
               "limit": 100,
               "matchAny": false,
               "tags": [],
               "type": "dashboard"
             },
-            "labels": {
-              "grafana.app/export-label": "grafana-1"
-            }
-          },
-          "enable": true,
-          "hide": false,
-          "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations & Alerts",
-          "builtIn": true
+            "version": "v0"
+          }
         }
       }
     ],
@@ -42,10 +35,6 @@
       "panel-104": {
         "kind": "Panel",
         "spec": {
-          "id": 104,
-          "title": "Speedtest Results",
-          "description": "Download speed - measures how quickly you can pull data from a server on the internet to your device.\n\nUpload speed - measures how quickly you send data from your device to the internet.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -53,10 +42,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
                         "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_(download|upload)_bits\"})",
@@ -64,64 +53,26 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "B",
-                    "hidden": false
+                    "refId": "B"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": []
             }
           },
+          "description": "Download speed - measures how quickly you can pull data from a server on the internet to your device.\n\nUpload speed - measures how quickly you send data from your device to the internet.",
+          "id": 104,
+          "links": [],
+          "title": "Speedtest Results",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "max",
-                    "mean"
-                  ],
-                  "displayMode": "table",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "maxHeight": 600,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -158,7 +109,22 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "bps"
                 },
                 "overrides": [
                   {
@@ -211,18 +177,38 @@
                     ]
                   }
                 ]
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "max",
+                    "mean"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-114": {
         "kind": "Panel",
         "spec": {
-          "id": 114,
-          "title": "Avg. Speed by Server",
-          "description": "Average speeds received by server",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -230,10 +216,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
                         "expr": "{__name__=~\"speedtest_tracker_(download_bits|upload_bits|download_jitter_ms|upload_jitter_ms|ping_ms|ping_jitter_ms|packet_loss_percent|download_latency_iqm_ms|upload_latency_iqm_ms)\"}",
@@ -241,33 +227,31 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "H",
-                    "hidden": false
+                    "refId": "H"
                   }
                 }
               ],
+              "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "Transformation",
                   "group": "labelsToFields",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {}
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {}
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "groupBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "fields": {
@@ -440,8 +424,8 @@
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "excludeByName": {},
@@ -482,8 +466,8 @@
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "filterFieldsByName",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": true,
                     "options": {
@@ -504,8 +488,8 @@
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "filterByValue",
+                  "kind": "Transformation",
                   "spec": {
                     "disabled": true,
                     "options": {
@@ -525,37 +509,19 @@
                     }
                   }
                 }
-              ],
-              "queryOptions": {}
+              ]
             }
           },
+          "description": "Average speeds received by server",
+          "id": 114,
+          "links": [],
+          "title": "Avg. Speed by Server",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "table",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "cellHeight": "sm",
-                "showHeader": true,
-                "sortBy": [
-                  {
-                    "desc": false,
-                    "displayName": "Packet Loss"
-                  }
-                ]
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "bps",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-blue"
-                      }
-                    ]
-                  },
                   "custom": {
                     "align": "center",
                     "cellOptions": {
@@ -568,7 +534,17 @@
                     },
                     "inspect": false
                   },
-                  "fieldMinMax": false
+                  "fieldMinMax": false,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-blue",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "bps"
                 },
                 "overrides": [
                   {
@@ -981,18 +957,26 @@
                     ]
                   }
                 ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": false,
+                    "displayName": "Packet Loss"
+                  }
+                ],
+                "zebraStriping": false
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-116": {
         "kind": "Panel",
         "spec": {
-          "id": 116,
-          "title": "Download Speed",
-          "description": "Download speed - measures how quickly you can pull data from a server on the internet to your device.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1000,10 +984,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "builder",
                         "expr": "avg(speedtest_tracker_download_bits)",
@@ -1011,26 +995,52 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
               "queryOptions": {
                 "timeFrom": "1d"
-              }
+              },
+              "transformations": []
             }
           },
+          "description": "Download speed - measures how quickly you can pull data from a server on the internet to your device.",
+          "id": 116,
+          "links": [],
+          "title": "Download Speed",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "stat",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "color": "dark-red",
+                        "value": 0
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 60
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  "unit": "bps"
+                },
+                "overrides": []
+              },
               "options": {
                 "colorMode": "value",
                 "graphMode": "area",
@@ -1048,44 +1058,15 @@
                 "text": {},
                 "textMode": "auto",
                 "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "bps",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-red"
-                      },
-                      {
-                        "value": 60,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 70,
-                        "color": "dark-green"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-117": {
         "kind": "Panel",
         "spec": {
-          "id": 117,
-          "title": "Upload Speed",
-          "description": "Upload speed - measures how quickly you send data from your device to the internet.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1093,10 +1074,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "builder",
                         "expr": "avg(speedtest_tracker_upload_bits)",
@@ -1104,26 +1085,52 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
               "queryOptions": {
                 "timeFrom": "1d"
-              }
+              },
+              "transformations": []
             }
           },
+          "description": "Upload speed - measures how quickly you send data from your device to the internet.",
+          "id": 117,
+          "links": [],
+          "title": "Upload Speed",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "stat",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "color": "dark-red",
+                        "value": 0
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 70
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "bps"
+                },
+                "overrides": []
+              },
               "options": {
                 "colorMode": "value",
                 "graphMode": "area",
@@ -1141,44 +1148,15 @@
                 "text": {},
                 "textMode": "auto",
                 "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "bps",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-red"
-                      },
-                      {
-                        "value": 70,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 90,
-                        "color": "dark-green"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-118": {
         "kind": "Panel",
         "spec": {
-          "id": 118,
-          "title": "Response Time",
-          "description": "Also called latency, ping is the reaction time of your connection - that is, how quickly your device gets a response after you've sent out a request.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1186,10 +1164,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "builder",
                         "expr": "avg(speedtest_tracker_ping_ms)",
@@ -1197,26 +1175,52 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
               "queryOptions": {
                 "timeFrom": "1d"
-              }
+              },
+              "transformations": []
             }
           },
+          "description": "Also called latency, ping is the reaction time of your connection - that is, how quickly your device gets a response after you've sent out a request.",
+          "id": 118,
+          "links": [],
+          "title": "Response Time",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "stat",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "color": "dark-green",
+                        "value": 0
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 50
+                      },
+                      {
+                        "color": "dark-red",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  "unit": "ms"
+                },
+                "overrides": []
+              },
               "options": {
                 "colorMode": "value",
                 "graphMode": "area",
@@ -1233,44 +1237,15 @@
                 "showPercentChange": true,
                 "textMode": "auto",
                 "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "ms",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-green"
-                      },
-                      {
-                        "value": 50,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 100,
-                        "color": "dark-red"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-119": {
         "kind": "Panel",
         "spec": {
-          "id": 119,
-          "title": "Ping",
-          "description": "Also called latency, ping is the reaction time of your connection - that is, how quickly your device gets a response after you've sent out a request.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1278,10 +1253,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
                         "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_ping_ms\"})",
@@ -1289,68 +1264,26 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": []
             }
           },
+          "description": "Also called latency, ping is the reaction time of your connection - that is, how quickly your device gets a response after you've sent out a request.",
+          "id": 119,
+          "links": [],
+          "title": "Ping",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "max",
-                    "mean"
-                  ],
-                  "displayMode": "table",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "maxHeight": 600,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ms",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 20,
-                        "color": "#EAB839"
-                      },
-                      {
-                        "value": 30,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -1387,7 +1320,26 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 30
+                      }
+                    ]
+                  },
+                  "unit": "ms"
                 },
                 "overrides": [
                   {
@@ -1410,18 +1362,38 @@
                     ]
                   }
                 ]
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "max",
+                    "mean"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-121": {
         "kind": "Panel",
         "spec": {
-          "id": 121,
-          "title": "All Tests",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1429,10 +1401,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
@@ -1441,19 +1413,17 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "J",
-                    "hidden": false
+                    "refId": "J"
                   }
                 }
               ],
+              "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "Transformation",
                   "group": "labelsToFields",
+                  "kind": "Transformation",
                   "spec": {
                     "filter": {
                       "id": "byRefId",
@@ -1465,15 +1435,15 @@
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {}
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "groupBy",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "fields": {
@@ -1609,8 +1579,8 @@
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "excludeByName": {
@@ -1694,38 +1664,19 @@
                     }
                   }
                 }
-              ],
-              "queryOptions": {}
+              ]
             }
           },
+          "description": "",
+          "id": 121,
+          "links": [],
+          "title": "All Tests",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "table",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "cellHeight": "sm",
-                "frameIndex": 1,
-                "showHeader": true,
-                "sortBy": []
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "thresholds"
                   },
@@ -1739,7 +1690,22 @@
                     },
                     "inspect": false,
                     "minWidth": 120
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
                 },
                 "overrides": [
                   {
@@ -1979,18 +1945,22 @@
                     ]
                   }
                 ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "frameIndex": 1,
+                "showHeader": true,
+                "sortBy": [],
+                "zebraStriping": false
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-122": {
         "kind": "Panel",
         "spec": {
-          "id": 122,
-          "title": "Jitter",
-          "description": "Also called Packet Delay Variation (PDV), jitter is a measure of the variability in ping over time.\nThis metric shows the average difference between consecutive latency measurements.",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -1998,10 +1968,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
                         "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_(download|ping|upload)_jitter_ms\"})",
@@ -2009,21 +1979,18 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 },
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "builder",
                         "expr": "",
@@ -2031,26 +1998,24 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "B",
-                    "hidden": false
+                    "refId": "B"
                   }
                 }
               ],
+              "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "Transformation",
                   "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {}
                   }
                 },
                 {
-                  "kind": "Transformation",
                   "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
                     "options": {
                       "excludeByName": {},
@@ -2063,59 +2028,19 @@
                     }
                   }
                 }
-              ],
-              "queryOptions": {}
+              ]
             }
           },
+          "description": "Also called Packet Delay Variation (PDV), jitter is a measure of the variability in ping over time.\nThis metric shows the average difference between consecutive latency measurements.",
+          "id": 122,
+          "links": [],
+          "title": "Jitter",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "max",
-                    "mean"
-                  ],
-                  "displayMode": "table",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "maxHeight": 600,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ms",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 20,
-                        "color": "#EAB839"
-                      },
-                      {
-                        "value": 30,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -2152,7 +2077,26 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 30
+                      }
+                    ]
+                  },
+                  "unit": "ms"
                 },
                 "overrides": [
                   {
@@ -2213,280 +2157,7 @@
                     ]
                   }
                 ]
-              }
-            }
-          }
-        }
-      },
-      "panel-123": {
-        "kind": "Panel",
-        "spec": {
-          "id": 123,
-          "title": "Packet Loss",
-          "description": "Packet loss occurs when a packet of data being sent over the internet is not received or is incomplete. This is described in the percentage of packets lost compared to packets sent.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "builder",
-                        "expr": "avg(speedtest_tracker_packet_loss_percent)",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "range": true
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [
-                {
-                  "kind": "Transformation",
-                  "group": "merge",
-                  "spec": {
-                    "options": {}
-                  }
-                },
-                {
-                  "kind": "Transformation",
-                  "group": "organize",
-                  "spec": {
-                    "options": {
-                      "excludeByName": {},
-                      "indexByName": {},
-                      "renameByName": {
-                        "packet_loss": "Packet Loss %"
-                      }
-                    }
-                  }
-                }
-              ],
-              "queryOptions": {
-                "timeFrom": "1d"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.0.1",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": true,
-                "textMode": "auto",
-                "wideLayout": true
               },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-green"
-                      },
-                      {
-                        "value": 2,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 5,
-                        "color": "dark-red"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-124": {
-        "kind": "Panel",
-        "spec": {
-          "id": 124,
-          "title": "Ping Jitter",
-          "description": "Also called Packet Delay Variation (PDV), jitter is a measure of the variability in ping over time.\nThis metric shows the average difference between consecutive latency measurements.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "builder",
-                        "expr": "avg(speedtest_tracker_ping_jitter_ms)",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "range": true
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [
-                {
-                  "kind": "Transformation",
-                  "group": "merge",
-                  "spec": {
-                    "options": {}
-                  }
-                },
-                {
-                  "kind": "Transformation",
-                  "group": "organize",
-                  "spec": {
-                    "options": {
-                      "excludeByName": {},
-                      "indexByName": {},
-                      "renameByName": {
-                        "ping_jitter": "Ping Jitter"
-                      }
-                    }
-                  }
-                }
-              ],
-              "queryOptions": {
-                "timeFrom": "1d"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.0.1",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": true,
-                "textMode": "auto",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "ms",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-green"
-                      },
-                      {
-                        "value": 50,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 100,
-                        "color": "dark-red"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-125": {
-        "kind": "Panel",
-        "spec": {
-          "id": 125,
-          "title": "Upload Latency",
-          "description": "Low - Minimum Latency (formerly, Latency) measures the best case latency for the user at the time they decide to take a Speedtest.\n\nAvg - Primary-Server Latency is the interquartile mean (IQM or midmean) of the idle latency tests taken prior to the download portion of a Speedtest.\n\nHigh - Multi-server latency measures latency to multiple connections and then takes an average.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_upload_latency_(high|low|iqm)_ms\"})",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "range": true
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.0.1",
-            "spec": {
               "options": {
                 "annotations": {
                   "clustering": -1,
@@ -2509,28 +2180,273 @@
                   "mode": "multi",
                   "sort": "none"
                 }
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-123": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "builder",
+                        "expr": "avg(speedtest_tracker_packet_loss_percent)",
+                        "instant": false,
+                        "legendFormat": "__auto",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "timeFrom": "1d"
               },
+              "transformations": [
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "packet_loss": "Packet Loss %"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Packet loss occurs when a packet of data being sent over the internet is not received or is incomplete. This is described in the percentage of packets lost compared to packets sent.",
+          "id": 123,
+          "links": [],
+          "title": "Packet Loss",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ms",
                   "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
                   "thresholds": {
-                    "mode": "absolute",
+                    "mode": "percentage",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "green"
+                        "color": "dark-green",
+                        "value": 0
                       },
                       {
-                        "value": 20,
-                        "color": "#EAB839"
+                        "color": "dark-yellow",
+                        "value": 2
                       },
                       {
-                        "value": 30,
-                        "color": "red"
+                        "color": "dark-red",
+                        "value": 5
                       }
                     ]
                   },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "mean"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": true,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-124": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "builder",
+                        "expr": "avg(speedtest_tracker_ping_jitter_ms)",
+                        "instant": false,
+                        "legendFormat": "__auto",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "timeFrom": "1d"
+              },
+              "transformations": [
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "ping_jitter": "Ping Jitter"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Also called Packet Delay Variation (PDV), jitter is a measure of the variability in ping over time.\nThis metric shows the average difference between consecutive latency measurements.",
+          "id": 124,
+          "links": [],
+          "title": "Ping Jitter",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "color": "dark-green",
+                        "value": 0
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 50
+                      },
+                      {
+                        "color": "dark-red",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  "unit": "ms"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "mean"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": true,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-125": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_upload_latency_(high|low|iqm)_ms\"})",
+                        "instant": false,
+                        "legendFormat": "__auto",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Low - Minimum Latency (formerly, Latency) measures the best case latency for the user at the time they decide to take a Speedtest.\n\nAvg - Primary-Server Latency is the interquartile mean (IQM or midmean) of the idle latency tests taken prior to the download portion of a Speedtest.\n\nHigh - Multi-server latency measures latency to multiple connections and then takes an average.",
+          "id": 125,
+          "links": [],
+          "title": "Upload Latency",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -2567,7 +2483,26 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 30
+                      }
+                    ]
+                  },
+                  "unit": "ms"
                 },
                 "overrides": [
                   {
@@ -2628,54 +2563,7 @@
                     ]
                   }
                 ]
-              }
-            }
-          }
-        }
-      },
-      "panel-126": {
-        "kind": "Panel",
-        "spec": {
-          "id": 126,
-          "title": "Download Latency",
-          "description": "Low - Minimum Latency (formerly, Latency) measures the best case latency for the user at the time they decide to take a Speedtest.\n\nAvg - Primary-Server Latency is the interquartile mean (IQM or midmean) of the idle latency tests taken prior to the download portion of a Speedtest.\n\nHigh - Multi-server latency measures latency to multiple connections and then takes an average.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_download_latency_(high|low|iqm)_ms\"})",
-                        "instant": false,
-                        "legendFormat": "__auto",
-                        "range": true
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.0.1",
-            "spec": {
+              },
               "options": {
                 "annotations": {
                   "clustering": -1,
@@ -2698,28 +2586,53 @@
                   "mode": "multi",
                   "sort": "none"
                 }
-              },
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-126": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (__name__) ({__name__=~\"speedtest_tracker_download_latency_(high|low|iqm)_ms\"})",
+                        "instant": false,
+                        "legendFormat": "__auto",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Low - Minimum Latency (formerly, Latency) measures the best case latency for the user at the time they decide to take a Speedtest.\n\nAvg - Primary-Server Latency is the interquartile mean (IQM or midmean) of the idle latency tests taken prior to the download portion of a Speedtest.\n\nHigh - Multi-server latency measures latency to multiple connections and then takes an average.",
+          "id": 126,
+          "links": [],
+          "title": "Download Latency",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ms",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 20,
-                        "color": "#EAB839"
-                      },
-                      {
-                        "value": 30,
-                        "color": "red"
-                      }
-                    ]
-                  },
                   "color": {
                     "mode": "palette-classic"
                   },
@@ -2756,7 +2669,26 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "#EAB839",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 30
+                      }
+                    ]
+                  },
+                  "unit": "ms"
                 },
                 "overrides": [
                   {
@@ -2817,18 +2749,38 @@
                     ]
                   }
                 ]
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "max",
+                    "mean"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "maxHeight": 600,
+                  "mode": "multi",
+                  "sort": "none"
+                }
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       },
       "panel-130": {
         "kind": "Panel",
         "spec": {
-          "id": 130,
-          "title": "Latest result",
-          "description": "",
-          "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
@@ -2836,10 +2788,10 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
+                    "hidden": false,
                     "query": {
-                      "kind": "DataQuery",
                       "group": "prometheus",
-                      "version": "v0",
+                      "kind": "DataQuery",
                       "spec": {
                         "editorMode": "builder",
                         "expr": "avg(last_over_time(speedtest_tracker_download_bits[$__interval]))",
@@ -2847,24 +2799,50 @@
                         "legendFormat": "__auto",
                         "range": true
                       },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
+                      "version": "v0"
                     },
-                    "refId": "A",
-                    "hidden": false
+                    "refId": "A"
                   }
                 }
               ],
-              "transformations": [],
-              "queryOptions": {}
+              "queryOptions": {},
+              "transformations": []
             }
           },
+          "description": "",
+          "id": 130,
+          "links": [],
+          "title": "Latest result",
           "vizConfig": {
-            "kind": "VizConfig",
             "group": "stat",
-            "version": "13.0.1",
+            "kind": "VizConfig",
             "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "fieldMinMax": true,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-red",
+                        "value": 0
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 60
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  "unit": "bps"
+                },
+                "overrides": []
+              },
               "options": {
                 "colorMode": "value",
                 "graphMode": "area",
@@ -2882,34 +2860,9 @@
                 "text": {},
                 "textMode": "auto",
                 "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "bps",
-                  "decimals": 1,
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-red"
-                      },
-                      {
-                        "value": 60,
-                        "color": "dark-yellow"
-                      },
-                      {
-                        "value": 70,
-                        "color": "dark-green"
-                      }
-                    ]
-                  },
-                  "fieldMinMax": true
-                },
-                "overrides": []
               }
-            }
+            },
+            "version": "13.3.2"
           }
         }
       }
@@ -2921,7 +2874,6 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Quick Speed Info",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
@@ -2930,90 +2882,90 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-116"
-                        }
+                        },
+                        "height": 8,
+                        "width": 6,
+                        "x": 0,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 6,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-117"
-                        }
+                        },
+                        "height": 8,
+                        "width": 6,
+                        "x": 6,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 6,
-                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-118"
-                        }
+                        },
+                        "height": 4,
+                        "width": 6,
+                        "x": 12,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 18,
-                        "y": 0,
-                        "width": 6,
-                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-123"
-                        }
+                        },
+                        "height": 4,
+                        "width": 6,
+                        "x": 18,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 4,
-                        "width": 6,
-                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-124"
-                        }
+                        },
+                        "height": 4,
+                        "width": 6,
+                        "x": 12,
+                        "y": 4
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 18,
-                        "y": 4,
-                        "width": 6,
-                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-130"
-                        }
+                        },
+                        "height": 4,
+                        "width": 6,
+                        "x": 18,
+                        "y": 4
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Quick Speed Info"
             }
           },
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Basic Speed Info",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
@@ -3022,77 +2974,77 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 10,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-104"
-                        }
+                        },
+                        "height": 10,
+                        "width": 24,
+                        "x": 0,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 10,
-                        "width": 24,
-                        "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-119"
-                        }
+                        },
+                        "height": 8,
+                        "width": 24,
+                        "x": 0,
+                        "y": 10
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 18,
-                        "width": 24,
-                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-122"
-                        }
+                        },
+                        "height": 9,
+                        "width": 24,
+                        "x": 0,
+                        "y": 18
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 27,
-                        "width": 24,
-                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-126"
-                        }
+                        },
+                        "height": 9,
+                        "width": 24,
+                        "x": 0,
+                        "y": 27
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 36,
-                        "width": 24,
-                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-125"
-                        }
+                        },
+                        "height": 9,
+                        "width": 24,
+                        "x": 0,
+                        "y": 36
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Basic Speed Info"
             }
           },
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Advanced Speed Info",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
@@ -3101,32 +3053,33 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 24,
-                        "height": 7,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-114"
-                        }
+                        },
+                        "height": 7,
+                        "width": 24,
+                        "x": 0,
+                        "y": 0
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 0,
-                        "y": 7,
-                        "width": 24,
-                        "height": 7,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-121"
-                        }
+                        },
+                        "height": 7,
+                        "width": 24,
+                        "x": 0,
+                        "y": 7
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Advanced Speed Info"
             }
           }
         ]
@@ -3134,77 +3087,25 @@
     },
     "links": [
       {
-        "title": "Speedtest Tracker v2 GitHub",
-        "type": "link",
-        "icon": "external link",
-        "tooltip": "Speedtest Tracker Repo",
-        "url": "https://github.com/alexjustesen/speedtest-tracker",
-        "tags": [],
         "asDropdown": false,
-        "targetBlank": true,
-        "includeVars": false,
-        "keepTime": false
-      },
-      {
-        "title": "Documentation",
-        "type": "link",
         "icon": "external link",
-        "tooltip": "",
-        "url": "https://docs.speedtest-tracker.dev/settings/data-platforms/prometheus",
-        "tags": [],
-        "asDropdown": false,
-        "targetBlank": true,
         "includeVars": false,
-        "keepTime": false
-      },
-      {
-        "title": "GitHub",
-        "type": "link",
-        "icon": "external link",
-        "tooltip": "",
-        "url": "https://github.com/CrazyWolf13/Speedtest-Tracker-Prometheus",
+        "keepTime": false,
         "tags": [],
-        "asDropdown": false,
         "targetBlank": true,
-        "includeVars": false,
-        "keepTime": false
-      },
-      {
         "title": "Grafana",
-        "type": "link",
-        "icon": "external link",
         "tooltip": "",
-        "url": "https://grafana.com/grafana/dashboards/24608-speedtest-tracker/",
-        "tags": [],
-        "asDropdown": false,
-        "targetBlank": true,
-        "includeVars": false,
-        "keepTime": false
-      },
-      {
-        "title": "Ookla guide",
         "type": "link",
-        "icon": "doc",
-        "tooltip": "ookla Performance metrics",
-        "url": "https://www.ookla.com/resources/guides/speedtest-methodology#performance-metrics",
-        "tags": [],
-        "asDropdown": false,
-        "targetBlank": true,
-        "includeVars": false,
-        "keepTime": false
+        "url": "https://grafana.com/grafana/dashboards/24608-speedtest-tracker/"
       }
     ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "speedtest tracker",
       "speedtest",
-      "Prometheus"
+      "prometheus"
     ],
     "timeSettings": {
-      "timezone": "browser",
-      "from": "now-30d",
-      "to": "now",
       "autoRefresh": "5m",
       "autoRefreshIntervals": [
         "5s",
@@ -3219,10 +3120,13 @@
         "2h",
         "1d"
       ],
+      "fiscalYearStartMonth": 0,
+      "from": "now-30d",
       "hideTimepicker": false,
-      "fiscalYearStartMonth": 0
+      "timezone": "browser",
+      "to": "now"
     },
-    "title": "Speedtest Tracker",
+    "title": "speedtest-tracker",
     "variables": []
   }
 }
