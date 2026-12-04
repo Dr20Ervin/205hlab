@@ -23,6 +23,7 @@ flowchart TD
     Traefik -->|"Authenticated HTTPS"| PeaNUT["PeaNUT (latest)\nPort 8080 · 0.5 CPU / 512M RAM"]
     PeaNUT -->|"TCP :3493 (upsd)"| HAOS["ASUS X540SA (HAOS Appliance)\nNUT Server (apc-950va)\nAPC Back-UPS XS 950U (USB HID)"]
     PeaNUT -->|"Local Volume"| Vol["peanut-config (/config)\nsettings.yml"]
+    Prom["Prometheus v3\n(monitoring_network)"] -->|"Scrape /api/v1/metrics"| PeaNUT
 ```
 
 - **Direct Raw Telemetry:** Reads directly from `upsd` on port `3493`, bypassing Home Assistant entity polling/caching so raw `upsc` variables, input voltage, load, and battery state are always visible in real time.
@@ -58,6 +59,7 @@ Configure the Proxy Provider on `https://authentik.205hlab.com`:
 | `NUT_PORT` | NUT server TCP port | `3493` |
 | `NUT_USERNAME` | NUT user with `instcmds` permissions *(Dockhand vault)* | *(Optional for read-only; required for test buttons)* |
 | `NUT_PASSWORD` | NUT user password *(Dockhand vault)* | *(Optional for read-only; required for test buttons)* |
+| `PEANUT_AUTH_DISABLED` | Disable built-in Basic Auth (Traefik/Authentik handles edge auth; enables internal Prometheus `/api/v1/metrics` scraping) | `true` |
 | `PEANUT_DEBUG` | Enable verbose debug logging | `false` |
 
 > [!TIP]

@@ -99,4 +99,11 @@ scrape_configs:
     static_configs:
       - targets: ['smartctl-exporter:9633']
 
+  - job_name: 'peanut'
+    scrape_interval: 30s
+    scrape_timeout: 10s
+    metrics_path: /api/v1/metrics
+    static_configs:
+      - targets: ['peanut:8080']
+
 

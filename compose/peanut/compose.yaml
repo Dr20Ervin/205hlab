@@ -20,11 +20,13 @@ services:
       - NUT_PORT=${NUT_PORT:-3493}
       - USERNAME=${NUT_USERNAME:-}
       - PASSWORD=${NUT_PASSWORD:-}
+      - AUTH_DISABLED=${PEANUT_AUTH_DISABLED:-true}
       - DEBUG=${PEANUT_DEBUG:-false}
     volumes:
       - peanut_config:/config
     networks:
       - traefik_network
+      - monitoring_network
     healthcheck:
       test: ["CMD", "node", "healthcheck.mjs"]
       interval: 30s
@@ -47,6 +49,8 @@ services:
 
 networks:
   traefik_network:
+    external: true
+  monitoring_network:
     external: true
 
 volumes:

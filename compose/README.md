@@ -81,6 +81,7 @@ flowchart TD
         PeaNUT["peanut (latest)\nReal-Time NUT UPS UI"]
         Exporters -->|Scrape| Prometheus
         UptimeKuma -.->|Metrics| Prometheus
+        PeaNUT -.->|Metrics| Prometheus
         Prometheus -->|Data Source| Grafana
     end
 
