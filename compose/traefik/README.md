@@ -5,10 +5,11 @@
 [![Cloudflare](https://img.shields.io/badge/DNS-Cloudflare%20API-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
 [![Observability](https://img.shields.io/badge/Metrics-Prometheus%20Export-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io)
 
-> **Public Ingress Ports:** `80:80` (HTTP → HTTPS Redirect), `443:443` (HTTPS)  
-> **Management Dashboard:** `${MNGT_IP}:8080` *(Management VLAN only)*  
-> **Metrics Port:** `:9090` *(Internal monitoring_network)*  
-> **Health Probe:** `:8082` (`/ping`)  
+> **Public Ingress Ports:** `80:80` (HTTP → HTTPS Redirect), `443:443` (HTTPS)
+> **Management Dashboard:** `${MNGT_IP}:8080` *(Management VLAN only)*
+> **Internal API Entrypoint:** `:8081` *(BasicAuth, `traefik_network` only — not published to host)*
+> **Metrics Port:** `:9090` *(Internal monitoring_network)*
+> **Health Probe:** `:8082` (`/ping`)
 > **Category:** Core Ingress & Edge Security
 
 Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastructure. It handles all inbound HTTP/HTTPS traffic, terminates TLS with automated Let's Encrypt wildcard certificates via Cloudflare DNS-01 ACME challenges, chains security and ForwardAuth middlewares, routes internal and public subdomains dynamically from Docker labels, and exports live traffic telemetry into Prometheus and Grafana.
@@ -41,6 +42,8 @@ Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastruc
 
 - **Zero Direct Exposure:** Docker services are hidden by default (`--providers.docker.exposedByDefault=false`). Containers must explicitly declare `traefik.enable=true` to receive traffic.
 - **Dynamic Configuration:** Supports file-based dynamic routing from `${DYNAMIC_PATH}` (`/etc/traefik/dynamic`) with hot-reloading (`--providers.file.watch=true`).
+- **Header-Alias Spoofing Protection:** Enables `--global.aliasHeadersStrategy=delete` to strip non-standard header aliases (such as underscore or dot variants) before requests reach `authentik@docker` ForwardAuth backends.
+- **Internal API Entrypoint (`:8081`):** Serves `api@internal` exclusively on the internal `api` entrypoint (never published in `ports:`) behind `traefik_api_auth@docker` BasicAuth (`TRAEFIK_API_BASICAUTH`) for [`traefik-manager`](../traefik-manager/), keeping `--api.insecure=false`.
 - **Security Hardening:** Launched with `security_opt: no-new-privileges:true` and read-only Docker socket binding (`/var/run/docker.sock:ro`).
 
 ---
@@ -72,8 +75,10 @@ Traefik trusts forwarded headers strictly from verified Cloudflare IP blocks and
 | `ACME_EMAIL` | Let's Encrypt registration email | `admin@205hlab.com` |
 | `CF_DNS_API_TOKEN` | Cloudflare API token (`Zone:DNS:Edit`) | *(secret Cloudflare token)* |
 | `DYNAMIC_PATH` | Host path for dynamic file configs | `/srv/traefik/dynamic` |
+| `TRAEFIK_LOGS_DIR` | Host path for JSON access logs | `/srv/logs/traefik` |
 | `TRAEFIK_TRUSTED_IPS`| Cloudflare CIDRs + LAN subnets | `173.245.48.0/20,10.0.0.0/8...` |
 | `TRAEFIK_API_INSECURE`| Enable insecure dashboard (leave false) | `false` |
+| `TRAEFIK_API_BASICAUTH` | BasicAuth credential pair (`<user>:<bcrypt-hash>`) for internal `:8081` API | *(generated via `traefik-manager/setup_secrets.sh`)* |
 
 ---
 
@@ -132,7 +137,28 @@ Traefik loads [`github.com/astappiev/traefik-umami-feeder`](https://github.com/a
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## 🩺 Healthcheck, Access Logging & Monitoring
 
 - **Ping Healthcheck:** Evaluated every 30s via `wget --spider -q http://127.0.0.1:8082/ping`.
 - **Prometheus Telemetry:** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend response latencies are exported on `:9090` and graphed in the [Traefik Grafana Dashboard](../../grafana-dashboards/core/traefik.json).
+
+### JSON Access Logging & SSD-Friendly Log Rotation
+
+Traefik writes structured JSON access logs to `/var/traefik/logs/access.log` (bind-mounted from `${TRAEFIK_LOGS_DIR}`) with `--accesslog.bufferingSize=100` to batch disk writes and reduce SSD wear, consumed read-only by [`traefik-manager`](../traefik-manager/).
+
+Because Traefik v3 does not support native `maxSize` rotation on `accessLog`, install `/etc/logrotate.d/traefik-access` on the Ubuntu Server to keep retention short and bounded:
+
+```text
+/srv/logs/traefik/access.log {
+    daily
+    rotate 3
+    maxsize 10M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    postrotate
+        docker kill --signal=USR1 traefik >/dev/null 2>&1 || true
+    endscript
+}
+```
