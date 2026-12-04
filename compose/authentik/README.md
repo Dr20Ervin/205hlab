@@ -6,7 +6,7 @@
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 
 > **Identity & Access Management (IAM) Hub** for the `205hlab` production homelab.  
-> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **all 36 homelab services**.  
+> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **all 37 homelab services**.
 > **Architecture Decision Record:** See [**ADR-002: Enforce Unified Zero-Trust IAM with Authentik (Native OIDC & Traefik ForwardAuth)**](../../docs/adr/ADR-002-authentik-unified-iam.md) for the security rationale behind this stack.
 
 ---
@@ -43,6 +43,7 @@ flowchart TD
         Qui["qui"]
         Profilarr["Profilarr"]
         Technitium["Technitium DNS"]
+        TraefikManager["Traefik Manager"]
         Dockhand["Dockhand"]
         Vikunja["Vikunja"]
         Vaultwarden["Vaultwarden"]
@@ -60,7 +61,7 @@ flowchart TD
     NativeOIDC <-->|3. Token & UserInfo Exchange<br/>/application/o/token/| Server
 ```
 
-1. **Tier 1 — Native OAuth2 / OIDC (12 Services)**: For applications with built-in SSO capabilities (e.g. Mealie, Grafana, Paperless-ngx, Kavita, Jellyfin, Vikunja). The user authenticates against Authentik directly via OIDC flows, and permissions are mapped using tokens, scopes, and group claims.
+1. **Tier 1 — Native OAuth2 / OIDC (13 Services)**: For applications with built-in SSO capabilities (e.g. Mealie, Grafana, Paperless-ngx, Kavita, Jellyfin, Vikunja, Traefik Manager). The user authenticates against Authentik directly via OIDC flows, and permissions are mapped using tokens, scopes, and group claims.
 2. **Tier 2 — Traefik ForwardAuth / Proxy Providers (24 Services)**: For applications without native OIDC or where uniform pre-authentication is required (e.g. Sonarr, Radarr, IT-Tools, Adminer). Traefik intercepts incoming HTTP/S requests and checks session validity with Authentik's embedded outpost before proxying the request to the upstream container.
 
 ---
@@ -103,6 +104,7 @@ Access to applications, administrative privileges, and internal role mappings ar
 | | `dockhand_admins` | Administrator access to Dockhand Docker container management UI |
 | | `technitium_admins` | Full administrator rights on primary and auxiliary Technitium DNS servers |
 | | `technitium_dns-admins` | DNS record management & zone editing rights on Technitium |
+| | `traefik_admins` | Administrator access to Traefik Manager UI (`traefik.internal.205hlab.com`) via Native OIDC |
 | | `vaultwarden_users` | Access to internal Vaultwarden password & API key vault (`vault.internal.205hlab.com`) via OIDC |
 | **Observability** | `grafana_admins` | Mapped to Grafana **Admin** role via `entitlements` claim |
 | | `grafana_editors` | Mapped to Grafana **Editor** role (create/edit dashboards and alert rules) |
@@ -133,7 +135,7 @@ Access to applications, administrative privileges, and internal role mappings ar
 
 ---
 
-## 📑 Master Integration Matrix (All 36 Services)
+## 📑 Master Integration Matrix (All 37 Services)
 
 ### 1. Native OAuth2 / OpenID Connect (OIDC) Applications
 
@@ -152,6 +154,7 @@ These services use native OIDC authentication flows against Authentik's OAuth2 e
 | **Qui** | `qui.205hlab.com` | OAuth2 / OIDC | `qui_users` | [`compose/downloaderr/`](../downloaderr/) |
 | **Reactive Resume**| `resume.205hlab.com` | OAuth2 / OIDC | `reactive-resume_users` | [`compose/reactive-resume/`](../reactive-resume/) |
 | **Technitium DNS**| `technitium.internal.205hlab.com`| OAuth2 / OIDC | `technitium_admins` | [`compose/technitium/`](../technitium/) |
+| **Traefik Manager**| `traefik.internal.205hlab.com`| OAuth2 / OIDC | `traefik_admins` | [`compose/traefik-manager/`](../traefik-manager/) |
 | **Vikunja** | `vikunja.205hlab.com` | OAuth2 / OIDC | `vikunja_users` | [`compose/vikunja/`](../vikunja/) |
 
 ### 2. Traefik ForwardAuth (Proxy Providers)
