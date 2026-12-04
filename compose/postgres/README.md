@@ -45,6 +45,7 @@ This stack provides high-performance, centralized relational persistence for the
 - **Network Segregation:** Attached to `postgres_network`. Database port `5432` is **never exposed or published** to the host network interfaces, preventing rogue port scanning on the local LAN.
 - **Resource Constraints:** Governed with `limits: cpus: '2.0'`, `memory: 4G`.
 - **Integrity Guarantee:** Initialized with `POSTGRES_INITDB_ARGS=--data-checksums` to enable online page verification against storage degradation.
+- **Observability Tuning:** Launched with `shared_preload_libraries=pg_stat_statements`, `pg_stat_statements.track=all`, `pg_stat_statements.max=10000`, and `track_io_timing=on` to feed query performance and `pg_stat_io` latency telemetry into `nbari/pg_exporter`.
 
 ---
 
@@ -140,4 +141,4 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 - **PostgreSQL Health**: Continuously probed every 10s via `pg_isready -U ${POSTGRES_USER}`.
 - **Adminer Health**: Probed every 30s via `wget --spider http://localhost:8080/`.
-- **Prometheus Telemetry**: Scraped by `postgres-exporter` on port `:9187` with database auto-discovery enabled, visualized in the pre-configured [PostgreSQL Grafana Dashboard](../../grafana-dashboards/core/postgresql-dashboard.json).
+- **Prometheus Telemetry**: Scraped by `nbari/pg_exporter` (`postgres-exporter` on port `:9187`) with `pg_stat_statements`, `pg_stat_io`, checksum-failure canary, and lock/vacuum/SLRU/sequence collectors enabled, visualized in the [PostgreSQL Monitoring Dashboard](../../grafana-dashboards/core/postgresql-dashboard.json).

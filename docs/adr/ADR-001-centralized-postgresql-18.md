@@ -83,7 +83,7 @@ The core data tier is standardized on a single `docker.io/library/postgres:18.3`
 - **Low Memory Footprint:** Keeps the entire 12-app relational data tier comfortably within a `4G` container memory limit on the 32 GB host.
 - **High Write Reliability:** Completely eliminates SQLite database lock errors across the Servarr automation pipeline and Paperless-ngx.
 - **Automated Backup Coverage:** Adding a new PostgreSQL-backed app requires adding one database connection in **Databasus** rather than building new backup scripts.
-- **Observable Performance:** `postgres-exporter` surfaces transaction rates, lock waits, and cache hit ratios for all tenant databases in one Grafana dashboard.
+- **Observable Performance:** `nbari/pg_exporter` (`postgres-exporter` on `:9187`) surfaces `--data-checksums` failure canaries, `pg_stat_io` backend I/O, `pg_stat_statements` query performance, idle connection age buckets, lock waits, and cache hit ratios for all tenant databases in one Grafana dashboard.
 
 ### Negative Consequences & Mitigations
 - **Trade-off (Single Point of Restart / Upgrade Coupling):** Maintenance on the `postgres` container affects all 12 dependent applications simultaneously.  

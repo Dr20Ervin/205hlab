@@ -63,7 +63,7 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 | Grafana Folder | Dashboard Name (in UI) | File Path | Provenance | Telemetry Source | Key Indicators |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`205hlab - Core`** | **authentik** | [`core/authentik.json`](core/authentik.json) | Community (Tuned) | Authentik `/metrics` | Task errors, worker throughput, stage execution latency, active logins |
-| **`205hlab - Core`** | **PostgreSQL Database** | [`core/postgresql-dashboard.json`](core/postgresql-dashboard.json) | Custom / Modified | `postgres_exporter` | Transaction rates, buffer cache hit ratio, active locks, connection pool stats |
+| **`205hlab - Core`** | **PostgreSQL Database** | [`core/postgresql-dashboard.json`](core/postgresql-dashboard.json) | Community (`nbari/pg_exporter`) | `nbari/pg_exporter` (`:9187`) | Data checksums canary, `pg_stat_io`, `pg_stat_statements` top queries, idle connection age, checkpoints, WAL, vacuum horizon |
 | **`205hlab - Core`** | **Speedtest Tracker** | [`core/speedtest-tracker.json`](core/speedtest-tracker.json) | Custom / Modified | `speedtest-tracker` | WAN download/upload trends, ping latency, jitter, historical test runs |
 | **`205hlab - Core`** | **Technitium DNS Exporter** | [`core/technitium-dns-dashboard.json`](core/technitium-dns-dashboard.json) | Community (Tuned) | `technitium-exporter` | Total query throughput, blocked malware/ad domains, cache hits, upstream latency |
 | **`205hlab - Core`** | **Traefik Standalone Dashboard** | [`core/traefik.json`](core/traefik.json) | Official (Modified) | Traefik v3 (:9090) | Total HTTP requests, status codes (2xx/4xx/5xx), router latencies, config reloads |
@@ -81,7 +81,7 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 ### 1. `205hlab - Core` (Core Infrastructure & Application Services)
 
 - **`authentik`**: Identity provider operational telemetry. Monitors background worker task queues, certificate expiration alerts, authentication flow durations, and token issuance.
-- **`PostgreSQL Database`**: Central relational database health. Monitors connection pools across the 12+ application databases sharing the central PostgreSQL 18 instance, alerting to table bloat, slow queries, and cache misses.
+- **`PostgreSQL Database`**: Central relational database health powered by `nbari/pg_exporter`. Monitors connection pools and idle age buckets across the 12+ application databases sharing the central PostgreSQL 18 instance, page-level `--data-checksums` failures, `pg_stat_io` backend I/O, checkpoints/WAL, vacuum horizon blockers, and `pg_stat_statements` slow queries.
 - **`Speedtest Tracker`**: Audits 24/7 ISP performance. Visualizes automated Speedtest CLI runs scheduled every 3 hours (`23 */3 * * *`), isolating residential bandwidth degradation from internal streaming consumption.
 - **`Technitium DNS Exporter`**: Dual-instance DNS telemetry across primary (Ubuntu Server) and auxiliary (HAOS) resolvers. Monitors query rates, DNSSEC validation, blocklist efficiency, and upstream forwarder response times.
 - **`Traefik Standalone Dashboard`**: Edge reverse proxy analytics. Tracks TLS handshake performance, ForwardAuth middleware latency, Cloudflare proxy IP headers, and per-service request distribution.

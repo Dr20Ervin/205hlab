@@ -5,7 +5,18 @@ services:
     restart: unless-stopped
     container_name: postgres
     hostname: 205hlab-pgdb
-    command: ["postgres", "-c", "max_connections=205"]
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=205"
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "pg_stat_statements.track=all"
+      - "-c"
+      - "pg_stat_statements.max=10000"
+      - "-c"
+      - "track_io_timing=on"
     deploy:
       resources:
         limits:

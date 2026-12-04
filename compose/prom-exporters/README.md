@@ -4,7 +4,7 @@
 [![cAdvisor](https://img.shields.io/badge/Collector-cAdvisor-green?style=for-the-badge&logo=google&logoColor=white)](https://github.com/google/cadvisor)
 [![ZFS Exporter](https://img.shields.io/badge/Collector-OpenZFS%20Exporter-005C8A?style=for-the-badge)](https://github.com/pdf/zfs_exporter)
 [![Smartctl](https://img.shields.io/badge/Collector-smartctl--exporter-orange?style=for-the-badge)](https://github.com/prometheus-community/smartctl_exporter)
-[![PostgreSQL](https://img.shields.io/badge/Collector-Postgres%20Exporter-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/prometheus-community/postgres_exporter)
+[![PostgreSQL](https://img.shields.io/badge/Collector-pg__exporter%20(Rust)-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/nbari/pg_exporter)
 
 > **Network Scope:** Operates on isolated `monitoring_network` and `postgres_network`.  
 > **Category:** Infrastructure Telemetry Collection
@@ -63,8 +63,9 @@ All exporters communicate over the isolated `monitoring_network` and expose stan
 - **Scope:** Query throughput, blocked malware/ad domains, cache hit ratios, and upstream resolver latencies across both primary and auxiliary Technitium instances.
 
 ### 6. `postgres-exporter` (Port: `:9187`)
-- **Image:** `quay.io/prometheuscommunity/postgres-exporter:latest`
-- **Scope:** Active connections, table locks, buffer cache hit rates, deadlocks, and transactions per second with `PG_EXPORTER_AUTO_DISCOVER_DATABASES=true`.
+- **Image:** `ghcr.io/nbari/pg_exporter:latest` (Rust-based PostgreSQL Prometheus exporter)
+- **Scope:** PostgreSQL 18 cluster telemetry via `PG_EXPORTER_DSN` listening on `:9187` (`--port 9187`), including active/idle connection age buckets, page-level `--data-checksums` failure canary, checkpoints, WAL, vacuum horizon blockers, locks, table/index stats, `pg_stat_io` backend I/O, SLRU cache, sequence exhaustion, `pg_stat_statements` query performance, and exporter self-monitoring.
+- **Enabled Collectors:** `--collector.locks`, `--collector.database`, `--collector.stat`, `--collector.index`, `--collector.statements`, `--collector.stat_io`, `--collector.sequences`, `--collector.slru`, `--collector.exporter` (`--collector.replication` is omitted for the standalone primary instance).
 
 ---
 
@@ -72,7 +73,7 @@ All exporters communicate over the isolated `monitoring_network` and expose stan
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `POSTGRES_HOST` | Database host | `postgres` |
+| `POSTGRES_HOST` | Database host | `205hlab-pgdb` |
 | `POSTGRES_PORT` | Database port | `5432` |
 | `POSTGRES_EXPORTER_USER` | Dedicated read-only exporter user | `postgres_exporter` |
 | `POSTGRES_EXPORTER_PASSWORD` | Password for exporter user | *(generated via `setup_secrets.sh`)* |
@@ -89,11 +90,13 @@ All exporters communicate over the isolated `monitoring_network` and expose stan
 > In daily operations, this stack is deployed and maintained via **Dockhand** on the Ubuntu Server. Commits pushed to this repository are pulled automatically on a scheduled interval by Dockhand, triggering zero-downtime stack updates. (The auxiliary ASUS X540SA node running Home Assistant OS is connected via a **Hawser agent standard v0.2.52** for health observation and troubleshooting only).
 
 
-1. **Provision Database Exporter User**:
-   Execute `db-init.sql` to grant `pg_monitor` rights to the exporter user:
+1. **Provision Database Exporter User & Query Statistics Extension**:
+   Ensure PostgreSQL 18 is running with `shared_preload_libraries=pg_stat_statements` and `track_io_timing=on` (configured in [`compose/postgres/compose.yaml`](../postgres/compose.yaml)), then execute `db-init.sql` in the `postgres` database to create the least-privilege `postgres_exporter` role and enable `pg_stat_statements`:
    ```sql
-   CREATE USER postgres_exporter WITH ENCRYPTED PASSWORD '...';
+   CREATE ROLE postgres_exporter LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 5 PASSWORD '...';
    GRANT pg_monitor TO postgres_exporter;
+   GRANT CONNECT ON DATABASE postgres TO postgres_exporter;
+   CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
    ```
 
 2. **Initialize Secrets & Environment**:
@@ -113,5 +116,6 @@ All exporters communicate over the isolated `monitoring_network` and expose stan
 
 ## 🩺 Healthcheck & Monitoring
 
-- Every exporter implements built-in HTTP healthchecks via `wget` (e.g. `http://localhost:9100/`, `http://localhost:9187/`, `http://localhost:9633/metrics`).
-- Prometheus continuously scrapes all exporters on 15s intervals.
+- Host and hardware exporters (`node-exporter`, `cadvisor`, `smartctl-exporter`) implement built-in HTTP healthchecks via `wget` (e.g. `http://localhost:9100/`, `http://localhost:9633/metrics`).
+- `postgres-exporter` (`ghcr.io/nbari/pg_exporter`) intentionally omits a container `wget` healthcheck due to its minimal Rust runtime image; its liveness and database connectivity are monitored directly by Prometheus via `up{job="postgres-exporter"}`, `pg_up`, and `--collector.exporter` self-monitoring metrics.
+- Prometheus scrapes `postgres-exporter` every 30s (`scrape_timeout: 10s`) and continuously scrapes all other exporters according to [`compose/prometheus/config/prometheus.yaml`](../prometheus/config/prometheus.yaml).

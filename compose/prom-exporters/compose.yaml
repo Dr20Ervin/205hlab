@@ -80,26 +80,31 @@ services:
       - monitoring_network
 
   postgres-exporter:
-    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    image: ghcr.io/nbari/pg_exporter:latest
     restart: unless-stopped
     container_name: postgres-exporter
+    command:
+      - --port
+      - "9187"
+      - --collector.locks
+      - --collector.database
+      - --collector.stat
+      - --collector.index
+      - --collector.statements
+      - --collector.stat_io
+      - --collector.sequences
+      - --collector.slru
+      - --collector.exporter
     deploy:
       resources:
         limits:
           cpus: '0.2'
           memory: 128M
     environment:
-      - DATA_SOURCE_NAME=postgresql://${POSTGRES_EXPORTER_USER:-postgres_exporter}:${POSTGRES_EXPORTER_PASSWORD:?POSTGRES_EXPORTER_PASSWORD Not defined}@${POSTGRES_HOST:-205hlab-pgdb}:${POSTGRES_PORT:-5432}/postgres?sslmode=disable
-      - PG_EXPORTER_AUTO_DISCOVER_DATABASES=true
+      - PG_EXPORTER_DSN=postgresql://${POSTGRES_EXPORTER_USER:-postgres_exporter}:${POSTGRES_EXPORTER_PASSWORD:?POSTGRES_EXPORTER_PASSWORD Not defined}@${POSTGRES_HOST:-205hlab-pgdb}:${POSTGRES_PORT:-5432}/postgres?sslmode=disable
     networks:
       - monitoring_network
       - postgres_network
-    healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:9187/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
 
   zfs-exporter:
     image: ghcr.io/pdf/zfs_exporter:latest
