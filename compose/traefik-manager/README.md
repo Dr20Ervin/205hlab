@@ -37,19 +37,21 @@
   - **No `acme.json` mount:** TLS private keys inside `traefik-certs` remain completely inaccessible to the web UI (also avoids requiring `root` to read `0600` key material).
   - **No `traefik.yml` or Docker socket:** Static Traefik configuration remains declaratively version-controlled in [`compose/traefik/compose.yaml`](../traefik/compose.yaml) and deployed via Dockhand GitOps.
   - **Internal-Only API (`:8081`):** Traefik keeps `--api.insecure=false`; `api@internal` is reachable solely over `traefik_network` behind `traefik_api_auth@docker` BasicAuth and is never published in `ports:`.
-- **Separated State vs. Dynamic Config:** Application state (`manager.yml`, `.secret_key`, `.otp_key`) lives in `/app/config` (`TRAEFIK_MANAGER_CONFIG_DIR`), isolated from Traefik's live dynamic YAML directory mounted at `/app/traefik-dynamic` (`CONFIG_DIR`).
+- **Separated State vs. Dynamic Config:** Application state (`manager.yml`, `.secret_key`, `.otp_key`) lives in the `traefik-manager-config` named volume (`/app/config`), isolated from Traefik's live dynamic YAML directory bind-mounted at `/app/traefik-dynamic` (`CONFIG_DIR`).
 
 ---
 
 ## 🛠️ Prerequisites (Ubuntu Server)
 
-### 1. Host Directories & Ownership
+### 1. Host Directories, Named Volumes & Ownership
 
-Traefik Manager checks writability of `/app/config`, `/app/backups`, and `/app/traefik-dynamic` on startup as `PUID:PGID` (`1000:1000`):
+Traefik Manager checks writability of `/app/config`, `/app/backups`, and `/app/traefik-dynamic` on startup as `PUID:PGID` (`1000:1000`) and intentionally does not `chown` mounted volumes. Prepare the host bind mounts and initialize ownership on the two named volumes once before first start:
 
 ```bash
-sudo mkdir -p /srv/traefik-manager/config /srv/traefik-manager/backups /srv/logs/traefik
-sudo chown -R 1000:1000 /srv/traefik-manager /srv/traefik/dynamic
+sudo mkdir -p /srv/logs/traefik
+sudo chown -R 1000:1000 /srv/traefik/dynamic
+docker volume create traefik-manager-config && docker volume create traefik-manager-backups
+docker run --rm -v traefik-manager-config:/c -v traefik-manager-backups:/b alpine chown 1000:1000 /c /b
 ```
 
 > [!NOTE]
@@ -81,9 +83,7 @@ In Technitium DNS (`internal.205hlab.com` authoritative zone), add an `A` record
 | :--- | :--- | :--- |
 | `FQDN` | Primary homelab domain | `205hlab.com` |
 | `TZ` | Container timezone | `UTC` |
-| `PUID` / `PGID` | Non-root runtime UID/GID owning host dirs | `1000` |
-| `TRAEFIK_MANAGER_CONFIG_DIR` | Host path for `manager.yml` & Fernet keys | `/srv/traefik-manager/config` |
-| `TRAEFIK_MANAGER_BACKUPS_DIR` | Host path for dynamic YAML snapshots | `/srv/traefik-manager/backups` |
+| `PUID` / `PGID` | Non-root runtime UID/GID owning host dirs & named volumes | `1000` |
 | `DYNAMIC_PATH` | Shared host path to Traefik dynamic YAML files | `/srv/traefik/dynamic` |
 | `TRAEFIK_LOGS_DIR` | Host path to Traefik JSON access log directory | `/srv/logs/traefik` |
 | `INACTIVITY_TIMEOUT_MINUTES` | Idle session expiry in minutes | `120` |
@@ -124,4 +124,4 @@ In Technitium DNS (`internal.205hlab.com` authoritative zone), add an `A` record
 ## 💾 Backups & Healthcheck
 
 - **Healthcheck:** Evaluates `curl -fsS http://127.0.0.1:5000/api/health` every 30s.
-- **State Backups:** Include `/srv/traefik-manager/config` in Dockhand's encrypted Restic backup schedule to preserve `manager.yml`, `.secret_key`, and `.otp_key`. Dynamic YAML edits automatically snapshot into `/srv/traefik-manager/backups` (`BACKUP_KEEP_COUNT=20`).
+- **State Backups:** Include the `traefik-manager-config` named volume in Dockhand's encrypted Restic backup schedule to preserve `manager.yml`, `.secret_key`, and `.otp_key`. Dynamic YAML edits automatically snapshot into the `traefik-manager-backups` named volume (`BACKUP_KEEP_COUNT=20`).

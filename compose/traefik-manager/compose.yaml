@@ -47,8 +47,8 @@ services:
       - OIDC_AUTO_LOGIN=${OIDC_AUTO_LOGIN:-true}
       - OIDC_REDIRECT_URI=https://traefik.internal.${FQDN:?FQDN Not defined}/auth/oidc/callback
     volumes:
-      - ${TRAEFIK_MANAGER_CONFIG_DIR:?TRAEFIK_MANAGER_CONFIG_DIR Not defined}:/app/config:rw
-      - ${TRAEFIK_MANAGER_BACKUPS_DIR:?TRAEFIK_MANAGER_BACKUPS_DIR Not defined}:/app/backups:rw
+      - traefik_manager_config:/app/config:rw
+      - traefik_manager_backups:/app/backups:rw
       - ${DYNAMIC_PATH:?DYNAMIC_PATH Not defined}:/app/traefik-dynamic:rw
       - ${TRAEFIK_LOGS_DIR:?TRAEFIK_LOGS_DIR Not defined}:/app/logs:ro
     networks:
@@ -75,3 +75,11 @@ services:
 networks:
   traefik_network:
     external: true
+
+volumes:
+  traefik_manager_config:
+    name: traefik-manager-config
+    driver: local
+  traefik_manager_backups:
+    name: traefik-manager-backups
+    driver: local
