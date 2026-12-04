@@ -13,13 +13,19 @@ services:
     command:
       - "--global.checkNewVersion=true"
       - "--global.sendAnonymousUsage=false"
+      - "--global.aliasHeadersStrategy=delete"
       - "--log.level=info"
+      - "--accesslog=true"
+      - "--accesslog.filepath=/var/traefik/logs/access.log"
+      - "--accesslog.format=json"
+      - "--accesslog.bufferingSize=100"
       - "--ping=true"
       - "--ping.entryPoint=ping"
       - "--api.dashboard=true"
       - "--api.insecure=${TRAEFIK_API_INSECURE:-false}"
       - "--entrypoints.ping.address=:8082"
       - "--entrypoints.metrics.address=:9090"
+      - "--entrypoints.api.address=:8081"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.web.http.encodedCharacters.allowEncodedSlash=true"
       - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
@@ -57,6 +63,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${DYNAMIC_PATH:?DYNAMIC_PATH Not defined}:/etc/traefik/dynamic:ro
+      - ${TRAEFIK_LOGS_DIR:?TRAEFIK_LOGS_DIR Not defined}:/var/traefik/logs:rw
       - traefik_certs:/var/traefik/certs/:rw
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8082/ping"]
@@ -64,6 +71,14 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.middlewares.traefik_api_auth.basicauth.users=${TRAEFIK_API_BASICAUTH:?TRAEFIK_API_BASICAUTH Not defined}
+      - traefik.http.routers.traefik_api_internal.rule=PathPrefix(`/api`)
+      - traefik.http.routers.traefik_api_internal.entrypoints=api
+      - traefik.http.routers.traefik_api_internal.service=api@internal
+      - traefik.http.routers.traefik_api_internal.middlewares=traefik_api_auth@docker
 
 networks:
   traefik_network:
