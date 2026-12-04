@@ -26,8 +26,8 @@ flowchart TD
 
 ## 🔌 Procedure 1: Grid Power Event Response & Automated NUT Graceful Shutdown
 
-### 1. Real-Time UPS Telemetry (Home Assistant & Grafana)
-- Open Grafana **Hardware -> APC UPS Dashboard** ([`apc-ups.json`](../../grafana-dashboards/hardware/apc-ups.json)) or the Home Assistant UI to inspect:
+### 1. Real-Time UPS Telemetry (PeaNUT & Grafana)
+- Open **PeaNUT** (`https://nut.internal.205hlab.com`, [`compose/peanut/`](../../compose/peanut/)) for direct real-time `upsd` telemetry, raw `upsc` variable inspection, and instant UPS tests (`instcmds`), or Grafana **Hardware -> APC UPS Dashboard** ([`apc-ups.json`](../../grafana-dashboards/hardware/apc-ups.json)) for long-term historical trends:
   - Input line voltage (`V`)
   - UPS battery charge percentage (`%`) & estimated runtime remaining (`seconds` / `minutes`)
   - Real-time power load percentage (`%`)

@@ -124,7 +124,7 @@ flowchart TD
         end
 
         subgraph InternalApps["🔒 Internal Only — *.internal.205hlab.com"]
-            IntGroup["Adminer · Databasus · Dockhand · Vaultwarden\nPrometheus · Technitium UI\nChangeDetection · OpenSpeedTest · MyIP"]
+            IntGroup["Adminer · Databasus · Dockhand · Vaultwarden\nPrometheus · Technitium UI · PeaNUT\nChangeDetection · OpenSpeedTest · MyIP"]
         end
 
         subgraph PublicApps["🌍 Public Static — me.205hlab.com"]
@@ -186,7 +186,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (28 Compose Stacks)
+### Service Catalog (29 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -213,6 +213,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | [`network-mon`](compose/network-mon/) | **Speedtest Tracker** (3-hour WAN tests on PG18), **OpenSpeedTest** (LAN throughput on `:3000`), and **MyIP** (leak diagnostics on `:18966`). | `speedtest.205hlab.com`<br>`openspeed.internal.205hlab.com`<br>`myip.internal.205hlab.com` | ForwardAuth<br>LAN-only<br>LAN + ForwardAuth |
 | [`uptime-kuma`](compose/uptime-kuma/) | **Uptime Kuma v2** + **MariaDB 11.6** — Blackbox service sentinel, container healthchecks, and slug-whitelisted public status page. Probed out-of-band by HAOS watchdog. | `uptime.205hlab.com`<br>`uptime.205hlab.com/status/public` | ForwardAuth<br>Public (`/status/public`) |
 | [`umami`](compose/umami/) | **Umami v3** — Self-hosted, privacy-first web analytics backed by PostgreSQL 18 (stealth collector + Traefik `umami-feeder` plugin). | `umami.internal.205hlab.com`<br>`analytics.205hlab.com` | LAN + ForwardAuth<br>Public Stealth (`/pulse.js`, `/api/collect`) |
+| [`peanut`](compose/peanut/) | **PeaNUT** — Real-time Network UPS Tools (NUT) dashboard for live `apc-950va` telemetry and instant UPS test commands (`instcmds`). | `nut.internal.205hlab.com` | LAN + ForwardAuth |
 
 <details>
 <summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
@@ -289,7 +290,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 28 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 29 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-009)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
@@ -346,7 +347,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` → 7. `vaultwarden` → 8. `prometheus` & `prom-exporters` → 9. `grafana`, `uptime-kuma`, & `umami` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` → 7. `vaultwarden` → 8. `prometheus` & `prom-exporters` → 9. `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 

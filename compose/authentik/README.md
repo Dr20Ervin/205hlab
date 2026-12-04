@@ -6,7 +6,7 @@
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 
 > **Identity & Access Management (IAM) Hub** for the `205hlab` production homelab.  
-> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **all 35 homelab services**.  
+> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **all 36 homelab services**.  
 > **Architecture Decision Record:** See [**ADR-002: Enforce Unified Zero-Trust IAM with Authentik (Native OIDC & Traefik ForwardAuth)**](../../docs/adr/ADR-002-authentik-unified-iam.md) for the security rationale behind this stack.
 
 ---
@@ -52,7 +52,7 @@ flowchart TD
         Servarr["Sonarr · Radarr · Lidarr · Bazarr · Prowlarr · Chaptarr"]
         WebTools["IT-Tools · Omni-Tools · Draw.io · BentoPDF"]
         NetMon["Speedtest Tracker · MyIP"]
-        InternalOps["Adminer · Databasus · Prometheus · ChangeDetection · SearXNG · Seerr · Tracearr · Uptime Kuma · Umami"]
+        InternalOps["Adminer · Databasus · Prometheus · PeaNUT · ChangeDetection · SearXNG · Seerr · Tracearr · Uptime Kuma · Umami"]
     end
 
     Traefik -->|2a. Authenticated Header Injection| ProxyAuth
@@ -61,7 +61,7 @@ flowchart TD
 ```
 
 1. **Tier 1 — Native OAuth2 / OIDC (12 Services)**: For applications with built-in SSO capabilities (e.g. Mealie, Grafana, Paperless-ngx, Kavita, Jellyfin, Vikunja). The user authenticates against Authentik directly via OIDC flows, and permissions are mapped using tokens, scopes, and group claims.
-2. **Tier 2 — Traefik ForwardAuth / Proxy Providers (23 Services)**: For applications without native OIDC or where uniform pre-authentication is required (e.g. Sonarr, Radarr, IT-Tools, Adminer). Traefik intercepts incoming HTTP/S requests and checks session validity with Authentik's embedded outpost before proxying the request to the upstream container.
+2. **Tier 2 — Traefik ForwardAuth / Proxy Providers (24 Services)**: For applications without native OIDC or where uniform pre-authentication is required (e.g. Sonarr, Radarr, IT-Tools, Adminer). Traefik intercepts incoming HTTP/S requests and checks session validity with Authentik's embedded outpost before proxying the request to the upstream container.
 
 ---
 
@@ -133,7 +133,7 @@ Access to applications, administrative privileges, and internal role mappings ar
 
 ---
 
-## 📑 Master Integration Matrix (All 35 Services)
+## 📑 Master Integration Matrix (All 36 Services)
 
 ### 1. Native OAuth2 / OpenID Connect (OIDC) Applications
 
@@ -172,6 +172,7 @@ These services do not implement native OIDC or are hardened by enforcing zero-tr
 | **MeTube** | `metube.205hlab.com` | ForwardAuth | `metube_users` | [`compose/downloaderr/`](../downloaderr/) |
 | **MyIP** | `myip.internal.205hlab.com` | ForwardAuth | `myip_users` | [`compose/network-mon/`](../network-mon/) |
 | **Omni-Tools** | `omni.205hlab.com` | ForwardAuth | `web-tools_users` | [`compose/web-tools/`](../web-tools/) |
+| **PeaNUT** | `nut.internal.205hlab.com` | ForwardAuth | `grafana_admins` | [`compose/peanut/`](../peanut/) |
 | **Prometheus** | `prometheus.internal.205hlab.com` | ForwardAuth | `grafana_admins` | [`compose/prometheus/`](../prometheus/) |
 | **Prowlarr** | `prowlarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |
 | **qBittorrent** | *(internal / gluetun)* | ForwardAuth | `qui_users` | [`compose/downloaderr/`](../downloaderr/) |

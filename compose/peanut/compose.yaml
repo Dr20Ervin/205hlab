@@ -1,0 +1,55 @@
+---
+services:
+  peanut:
+    image: docker.io/brandawg93/peanut:latest
+    restart: unless-stopped
+    container_name: peanut
+    hostname: 205hlab-peanut
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    environment:
+      - TZ=${TZ:-UTC}
+      - WEB_HOST=0.0.0.0
+      - WEB_PORT=8080
+      - NUT_HOST=${NUT_HOST:?NUT_HOST Not defined}
+      - NUT_PORT=${NUT_PORT:-3493}
+      - USERNAME=${NUT_USERNAME:-}
+      - PASSWORD=${NUT_PASSWORD:-}
+      - DEBUG=${PEANUT_DEBUG:-false}
+    volumes:
+      - peanut_config:/config
+    networks:
+      - traefik_network
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.services.peanut_web.loadBalancer.server.port=8080
+      - traefik.http.routers.peanut_http.service=peanut_web
+      - traefik.http.routers.peanut_http.rule=Host(`nut.internal.${FQDN}`)
+      - traefik.http.routers.peanut_http.entrypoints=web
+      - traefik.http.routers.peanut_https.service=peanut_web
+      - traefik.http.routers.peanut_https.rule=Host(`nut.internal.${FQDN}`)
+      - traefik.http.routers.peanut_https.entrypoints=websecure
+      - traefik.http.routers.peanut_https.tls=true
+      - traefik.http.routers.peanut_https.tls.certresolver=cloudflare
+      - traefik.http.routers.peanut_https.middlewares=authentik@docker
+
+networks:
+  traefik_network:
+    external: true
+
+volumes:
+  peanut_config:
+    name: peanut-config
+    driver: local
