@@ -1,0 +1,77 @@
+---
+services:
+  traefik-manager:
+    image: ghcr.io/chr0nzz/traefik-manager:1.16.0
+    restart: unless-stopped
+    container_name: traefik-manager
+    hostname: 205hlab-traefik-manager
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    environment:
+      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      # Proxy & Session Hardening (LAN-only behind Traefik: 1 trusted hop)
+      - COOKIE_SECURE=true
+      - PROXY_FIX_HOPS=1
+      - INACTIVITY_TIMEOUT_MINUTES=${INACTIVITY_TIMEOUT_MINUTES:-120}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY Not defined}
+      - OTP_ENCRYPTION_KEY=${OTP_ENCRYPTION_KEY:?OTP_ENCRYPTION_KEY Not defined}
+      # Traefik Internal API (BasicAuth over internal :8081 entrypoint)
+      - TRAEFIK_API_URL=http://traefik:8081
+      - TRAEFIK_API_USER=${TRAEFIK_API_USER:?TRAEFIK_API_USER Not defined}
+      - TRAEFIK_API_PASSWORD=${TRAEFIK_API_PASSWORD:?TRAEFIK_API_PASSWORD Not defined}
+      - DOMAINS=${FQDN:?FQDN Not defined},internal.${FQDN:?FQDN Not defined}
+      - CERT_RESOLVER=cloudflare
+      # File Paths (Static config & acme.json intentionally omitted for GitOps & key isolation)
+      - SETTINGS_PATH=/app/config/manager.yml
+      - CONFIG_DIR=/app/traefik-dynamic
+      - BACKUP_DIR=/app/backups
+      - BACKUP_KEEP_COUNT=${BACKUP_KEEP_COUNT:-20}
+      - ACCESS_LOG_PATH=/app/logs/access.log
+      # Native Authentik OIDC (Method 1 - ADR-002; local password login disabled)
+      - AUTH_ENABLED=false
+      - OIDC_ENABLED=true
+      - OIDC_PROVIDER_URL=https://authentik.${FQDN:?FQDN Not defined}/application/o/${OIDC_SLUG:-traefik-manager}/
+      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID:?OIDC_CLIENT_ID Not defined}
+      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET Not defined}
+      - OIDC_DISPLAY_NAME=${OIDC_DISPLAY_NAME:-Authentik SSO}
+      - OIDC_GROUPS_CLAIM=${OIDC_GROUPS_CLAIM:-groups}
+      - OIDC_ALLOWED_GROUPS=${OIDC_ALLOWED_GROUPS:-traefik_admins}
+      - OIDC_ALLOW_ANY_AUTHENTICATED=false
+      - OIDC_AUTO_LOGIN=${OIDC_AUTO_LOGIN:-true}
+      - OIDC_REDIRECT_URI=https://traefik.internal.${FQDN:?FQDN Not defined}/auth/oidc/callback
+    volumes:
+      - ${TRAEFIK_MANAGER_CONFIG_DIR:?TRAEFIK_MANAGER_CONFIG_DIR Not defined}:/app/config:rw
+      - ${TRAEFIK_MANAGER_BACKUPS_DIR:?TRAEFIK_MANAGER_BACKUPS_DIR Not defined}:/app/backups:rw
+      - ${DYNAMIC_PATH:?DYNAMIC_PATH Not defined}:/app/traefik-dynamic:rw
+      - ${TRAEFIK_LOGS_DIR:?TRAEFIK_LOGS_DIR Not defined}:/app/logs:ro
+    networks:
+      - traefik_network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.services.traefik_manager_web.loadBalancer.server.port=5000
+      - traefik.http.routers.traefik_manager_http.service=traefik_manager_web
+      - traefik.http.routers.traefik_manager_http.rule=Host(`traefik.internal.${FQDN}`)
+      - traefik.http.routers.traefik_manager_http.entrypoints=web
+      - traefik.http.routers.traefik_manager_https.service=traefik_manager_web
+      - traefik.http.routers.traefik_manager_https.rule=Host(`traefik.internal.${FQDN}`)
+      - traefik.http.routers.traefik_manager_https.entrypoints=websecure
+      - traefik.http.routers.traefik_manager_https.tls=true
+      - traefik.http.routers.traefik_manager_https.tls.certresolver=cloudflare
+
+networks:
+  traefik_network:
+    external: true
