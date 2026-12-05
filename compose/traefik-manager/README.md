@@ -41,39 +41,109 @@
 
 ---
 
-## 🛠️ Prerequisites (Ubuntu Server)
+## 🚀 End-to-End Setup & Rebuild Runbook
 
-### 1. Host Directories, Named Volumes & Ownership
+Follow these steps in order when deploying from scratch or rebuilding on a fresh Ubuntu Server.
 
-Traefik Manager checks writability of `/app/config`, `/app/backups`, and `/app/traefik-dynamic` on startup as `PUID:PGID` (`1000:1000`) and intentionally does not `chown` mounted volumes. Prepare the host bind mounts and initialize ownership on the two named volumes once before first start:
+### Step 1 — Host Directories, Named Volumes & Logrotate
+
+Traefik Manager checks writability of `/app/config`, `/app/backups`, and `/app/traefik-dynamic` on startup as `PUID:PGID` (`1000:1000`) and intentionally does not `chown` mounted volumes.
+
+> [!IMPORTANT]
+> **Prevent Empty-Volume Ownership Reset:** Because `/app/config` already exists inside the container image as `root:root`, Docker's default volume copy-up overwrites ownership back to `root:root` if a brand-new named volume is completely empty. Creating `/c/cache` and `/b/.keep` before `chown` keeps both volumes non-empty so `1000:1000` ownership sticks across container recreates.
 
 ```bash
+# 1. Create log directory and make Traefik's dynamic YAML directory writable by 1000:1000
+#    (Adjust /srv/traefik/dynamic if your DYNAMIC_PATH uses another host path)
 sudo mkdir -p /srv/logs/traefik
 sudo chown -R 1000:1000 /srv/traefik/dynamic
-docker volume create traefik-manager-config && docker volume create traefik-manager-backups
-docker run --rm -v traefik-manager-config:/c -v traefik-manager-backups:/b alpine chown 1000:1000 /c /b
+
+# 2. Create named volumes and initialize non-empty 1000:1000 ownership
+docker volume create traefik-manager-config
+docker volume create traefik-manager-backups
+docker run --rm -v traefik-manager-config:/c -v traefik-manager-backups:/b alpine \
+  sh -c 'mkdir -p /c/cache && touch /b/.keep && chown -R 1000:1000 /c /b'
+
+# 3. Install SSD-friendly access log rotation (3 days max, 10M cap)
+sudo tee /etc/logrotate.d/traefik-access > /dev/null <<'EOF'
+/srv/logs/traefik/access.log {
+    daily
+    rotate 3
+    maxsize 10M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    postrotate
+        docker kill --signal=USR1 traefik >/dev/null 2>&1 || true
+    endscript
+}
+EOF
 ```
 
-> [!NOTE]
-> Adjust `/srv/traefik/dynamic` above if your `DYNAMIC_PATH` in `compose/traefik` points to a different host directory (for example `/mnt/storage/traefik/dynamic`). Also ensure `/etc/logrotate.d/traefik-access` is installed per [`compose/traefik/README.md`](../traefik/README.md#json-access-logging--ssd-friendly-log-rotation) to keep `/srv/logs/traefik/access.log` bounded on your SSD.
+### Step 2 — Generate Secrets (`setup_secrets.sh`)
 
-### 2. Technitium DNS Record
+Run from your local clone (`compose/traefik-manager/setup_secrets.sh`) or directly on the Ubuntu Server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/traefik-manager/setup_secrets.sh | bash
+```
+
+Keep the output for Steps 5 and 6:
+- Paste `TRAEFIK_API_BASICAUTH` **verbatim** (with single `$` signs — do **not** double-escape `$$` in Dockhand env vars) into **`traefik`**'s Dockhand vault.
+- Paste `SECRET_KEY`, `OTP_ENCRYPTION_KEY`, `TRAEFIK_API_USER`, and `TRAEFIK_API_PASSWORD` into **`traefik-manager`**'s Dockhand vault.
+
+### Step 3 — Technitium DNS Record
 
 In Technitium DNS (`internal.205hlab.com` authoritative zone), add an `A` record:
 - **Name:** `traefik` (`traefik.internal.205hlab.com`)
 - **IPv4 Address:** Ubuntu Server LAN IP *(automatically replicates to `technitium-aux` via Catalog Zone)*
 
-### 3. Authentik OIDC Provisioning
+### Step 4 — Authentik OIDC Provisioning
 
 1. **Create RBAC Group:** In Authentik (**Directory → Groups**), create `traefik_admins` and assign your administrator account(s).
 2. **Create OAuth2/OIDC Provider & Application:**
    - **Name:** `Traefik Manager` · **Slug:** `traefik-manager` · **Group:** `Ingress & Management`
    - **Launch URL:** `https://traefik.internal.205hlab.com`
-   - **Client Type:** `Confidential`
+   - **Provider Type:** `OAuth2/OpenID Provider` · **Client Type:** `Confidential`
    - **Signing Key:** Select your default Authentik signing certificate
    - **Redirect URI (`Strict`):** `https://traefik.internal.205hlab.com/auth/oidc/callback`
    - **Selected Scopes:** `openid`, `email`, `profile` *(plus group claim scope if customized; Authentik includes `groups` in `profile` / default claims)*
 3. **Policy / Group Bindings:** Bind `traefik_admins` to the `Traefik Manager` application.
+
+### Step 5 — Update & Redeploy `compose/traefik` First (Dockhand)
+
+In **Dockhand → `traefik` stack**:
+1. Add `TRAEFIK_LOGS_DIR=/srv/logs/traefik` and `TRAEFIK_API_BASICAUTH=<from Step 2>` to `traefik`'s encrypted vault.
+2. Redeploy `traefik` and verify the BasicAuth `$` characters survived intact and `:8081` is not exposed on the host:
+   ```bash
+   docker inspect traefik --format '{{index .Config.Labels "traefik.http.middlewares.traefik_api_auth.basicauth.users"}}' | cut -c1-24
+   ss -tulpn | grep 8081   # Expect empty output (internal Docker network only)
+   ```
+
+### Step 6 — Deploy `compose/traefik-manager` (Dockhand)
+
+In **Dockhand**, deploy `compose/traefik-manager/compose.yaml` with `FQDN`, `TZ`, `PUID=1000`, `PGID=1000`, `DYNAMIC_PATH`, `TRAEFIK_LOGS_DIR=/srv/logs/traefik`, the secrets from Step 2, and the Authentik `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` from Step 4 (or copy `example.env` to `.env` for manual CLI fallback).
+
+### Step 7 — Verify & Enable Logs Tab
+
+```bash
+# 1. Confirm container is healthy and running non-root (UID 1000)
+docker ps --filter name=traefik-manager
+docker exec traefik-manager ps -o user,comm
+
+# 2. Confirm internal :8081 API rejects unauthenticated calls (401) and accepts BasicAuth (200)
+docker exec traefik-manager curl -s -o /dev/null -w "%{http_code}\n" http://traefik:8081/api/overview
+docker exec traefik-manager sh -c 'curl -fsS -u "$TRAEFIK_API_USER:$TRAEFIK_API_PASSWORD" http://traefik:8081/api/version'
+
+# 3. Confirm internal FQDN does not exist in public DNS (expect empty/NXDOMAIN)
+dig @1.1.1.1 traefik.internal.205hlab.com +short
+```
+
+Open **`https://traefik.internal.205hlab.com`**:
+- Confirm automatic redirect to Authentik SSO and login as a member of `traefik_admins`.
+- **Docker**, **Dashboard**, and **Route Map** tabs enable automatically when Traefik Manager polls `http://traefik:8081/api/overview`.
+- Go to **Settings → System Monitoring** and toggle **Logs** on to activate the JSON access log analytics tab (`/app/logs/access.log`).
 
 ---
 
@@ -99,25 +169,6 @@ In Technitium DNS (`internal.205hlab.com` authoritative zone), add an `A` record
 | `OIDC_GROUPS_CLAIM` | Token claim carrying group membership | `groups` |
 | `OIDC_ALLOWED_GROUPS` | Comma-separated groups permitted to log in | `traefik_admins` |
 | `OIDC_AUTO_LOGIN` | Automatically redirect `/login` to Authentik | `true` |
-
----
-
-## 🚀 Deployment & Post-Deploy Steps
-
-> [!TIP]
-> **Production GitOps CI/CD via Dockhand:**
-> Generate credentials with `./setup_secrets.sh`, inject `SECRET_KEY`, `OTP_ENCRYPTION_KEY`, `TRAEFIK_API_USER`, `TRAEFIK_API_PASSWORD`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` into the `traefik-manager` Dockhand vault, and inject `TRAEFIK_LOGS_DIR` + `TRAEFIK_API_BASICAUTH` into the `traefik` Dockhand vault.
-
-1. **Generate Secrets:**
-   ```bash
-   cd compose/traefik-manager
-   chmod +x setup_secrets.sh && ./setup_secrets.sh
-   ```
-2. **Deploy / Sync via Dockhand** (or manually `docker compose up -d` after updating `compose/traefik`).
-3. **First Login & Enable Logs Tab:**
-   - Open `https://traefik.internal.205hlab.com` — it automatically redirects to Authentik SSO and signs in members of `traefik_admins`.
-   - The **Docker**, **Dashboard**, and **Route Map** tabs enable automatically when Traefik Manager polls `http://traefik:8081/api/overview`.
-   - Go to **Settings → System Monitoring** and toggle **Logs** on to activate the JSON access log analytics tab (`/app/logs/access.log`).
 
 ---
 
