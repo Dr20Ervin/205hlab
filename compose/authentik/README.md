@@ -79,6 +79,7 @@ labels:
   # ForwardAuth Middleware Definition
   - "traefik.http.middlewares.authentik.forwardauth.address=http://authentik-server:9000/outpost.goauthentik.io/auth/traefik"
   - "traefik.http.middlewares.authentik.forwardauth.trustForwardHeader=true"
+  - "traefik.http.middlewares.authentik.forwardauth.maxResponseBodySize=4194304"
   - "traefik.http.middlewares.authentik.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-entitlements,X-authentik-email,X-authentik-name,X-authentik-uid,X-authentik-jwt,X-authentik-meta-jwks,X-authentik-meta-outpost,X-authentik-meta-provider,X-authentik-meta-app,X-authentik-meta-version"
 ```
 
