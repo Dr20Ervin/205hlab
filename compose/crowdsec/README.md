@@ -34,7 +34,7 @@
 ### Design Guardrails
 
 - **Zero-Plaintext Secrets ([ADR-004](../../docs/adr/ADR-004-dockhand-gitops-continuous-deployment.md)):** `config.yaml.local` uses CrowdSec's native `${POSTGRES_*}` environment-variable expansion, and both bouncers (`TRAEFIK` and `TRAEFIK_MANAGER`) auto-register from Dockhand's vault via `BOUNCER_KEY_*`.
-- **No LAN Self-Banning:** `crowdsecurity/whitelists` prevents alerts on RFC1918/loopback IPs, while Traefik's bouncer sets indexed `forwardedHeadersTrustedIPs[0..14]` (Cloudflare IPv4 ranges for `CF-Connecting-IP`) and `clientTrustedIPs[0..2]` (`127.0.0.0/8`, `10.0.0.0/8`, `192.168.0.0/16`, deliberately excluding Docker bridge `172.16.0.0/12`).
+- **No LAN Self-Banning & Local GeoIP/ASN Enrichment:** `crowdsecurity/whitelists` prevents alerts on RFC1918/loopback IPs, `crowdsecurity/geoip-enrich` resolves `source.as_name` and Country locally for Traefik Manager's **Networks** card, and Traefik's bouncer sets indexed `forwardedHeadersTrustedIPs[0..14]` (Cloudflare IPv4 ranges for `CF-Connecting-IP`) and `clientTrustedIPs[0..2]` (`127.0.0.0/8`, `10.0.0.0/8`, `192.168.0.0/16`, deliberately excluding Docker bridge `172.16.0.0/12`).
 - **Instant Kill Switch:** Setting `CROWDSEC_ENABLED=false` in `compose/traefik`'s Dockhand vault disables enforcement without removing the middleware or breaking `websecure` routers.
 
 ---
@@ -56,6 +56,9 @@ GRANT ALL PRIVILEGES ON DATABASE crowdsec TO crowdsec_app;
 ALTER SCHEMA public OWNER TO crowdsec_app;
 EOF
 ```
+
+> [!NOTE]
+> **Using Adminer instead of `psql`?** `\c crowdsec` is a `psql`-only meta-command. Run the first 3 SQL statements, switch to the newly created `crowdsec` database in Adminer, and then run `ALTER SCHEMA public OWNER TO crowdsec_app;`.
 
 ### Step 2 — Provision Config Templates on Ubuntu Server (`/srv/crowdsec/config`)
 
@@ -118,6 +121,7 @@ In **Dockhand → `traefik` stack**, add to its encrypted vault and redeploy:
    ```bash
    curl -X POST http://127.0.0.1:9090/-/reload   # or restart prometheus via Dockhand
    ```
+   *(In Grafana, import Dashboard ID **`21419`** — **CrowdSec Metrics** — which reads CrowdSec's native `:6060/metrics` Prometheus scrape directly.)*
 
 ### Step 8 — Safe End-to-End Verification
 

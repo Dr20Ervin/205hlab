@@ -15,7 +15,7 @@ services:
     environment:
       - TZ=${TZ:-UTC}
       - COLLECTIONS=crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios
-      - PARSERS=crowdsecurity/whitelists
+      - PARSERS=crowdsecurity/whitelists crowdsecurity/geoip-enrich
       # Centralized PostgreSQL 18 (ADR-001; expanded natively inside config.yaml.local)
       - POSTGRES_HOST=${POSTGRES_HOST:-postgres}
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
