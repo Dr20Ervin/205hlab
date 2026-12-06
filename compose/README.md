@@ -2,14 +2,14 @@
 
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
-[![Stacks](https://img.shields.io/badge/Production%20Stacks-30%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
+[![Stacks](https://img.shields.io/badge/Production%20Stacks-31%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
 [![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#-network-topology--microsegmentation)
 [![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#-production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
 [![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--009-blue?style=for-the-badge)](../docs/adr/README.md)
 [![Runbooks](https://img.shields.io/badge/Operations-5%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory houses the **30 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
+This directory houses the **31 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
 
 ---
 
@@ -20,6 +20,7 @@ This directory houses the **30 production Docker Compose stacks** powering the `
 | **[`authentik`](authentik/)** | IAM & Security | `https://authentik.205hlab.com` | **IdP Core** | PostgreSQL 18 (DB & Worker Queue) | [Runbook](authentik/README.md) |
 | **[`traefik`](traefik/)** | Edge Routing & TLS | `https://*.205hlab.com` | **Edge Middleware** | Let's Encrypt DNS-01 (`acme.json`) | [Runbook](traefik/README.md) |
 | **[`traefik-manager`](traefik-manager/)** | Reverse Proxy Management UI | `https://traefik.internal.205hlab.com` | Method 1 (Native OIDC) | `manager.yml`, Dynamic YAML, JSON Access Logs | [Runbook](traefik-manager/README.md) |
+| **[`crowdsec`](crowdsec/)** | Behavioral IPS & LAPI | `http://crowdsec:8080` *(Internal)* | Bouncer API Key + Machine Auth | PostgreSQL 18 (`crowdsec`), JSON Access Logs | [Runbook](crowdsec/README.md) |
 | **[`technitium`](technitium/)** | DNS & Ad-Blocking | `https://technitium.internal.205hlab.com` | Method 1 (Native OIDC) | Authoritative Zones, Catalog Sync | [Runbook](technitium/README.md) |
 | **[`postgres`](postgres/)** | Relational Data Tier | `https://adminer.internal.205hlab.com` | Method 2 (ForwardAuth) | PostgreSQL 18 (`--data-checksums`), Adminer | [Runbook](postgres/README.md) |
 | **[`databasus`](databasus/)** | Backup & Verification | `https://databasus.internal.205hlab.com` | Method 2 (ForwardAuth) | Automated `pg_dump`, `databasus-verifier` Agent | [Runbook](databasus/README.md) |
@@ -59,8 +60,10 @@ flowchart TD
     subgraph Layer0["Tier 0: Edge Ingress & Network Hardening"]
         Traefik["traefik (v3.8.0)\nEdge Proxy & ACME TLS"]
         TraefikManager["traefik-manager (1.16.0)\nTraefik Web UI & Log Analytics"]
+        CrowdSec["crowdsec (v1.7.8)\nBehavioral IPS & LAPI"]
         Technitium["technitium (15.6.2)\nSplit-Horizon Authoritative DNS"]
         TraefikManager -->|Internal API :8081| Traefik
+        Traefik <-->|Stream Bouncer :8080| CrowdSec
     end
 
     subgraph Layer1["Tier 1: Identity & Centralized State"]
@@ -72,6 +75,7 @@ flowchart TD
         Timescale["tracearr-timescaledb\nTimescaleDB HA Cluster"]
         Postgres -.->|Daily Backups| Databasus
         Databasus -.->|S3 Backups| RustFS
+        CrowdSec -->|App DB| Postgres
         Vaultwarden -->|App DB| Postgres
     end
 
@@ -177,7 +181,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 
 ## 🛡️ Production Engineering Standards
 
-All 30 compose stacks enforce standardized operational rules:
+All 31 compose stacks enforce standardized operational rules:
 
 1. **Strict Resource Constraints**:  
    Every container defines explicit cgroup limits preventing rogue processes or memory leaks from destabilizing the host:

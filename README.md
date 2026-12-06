@@ -118,7 +118,7 @@ flowchart TD
         end
 
         subgraph Data["Data Tier"]
-            PG[("PostgreSQL 18\n--data-checksums\n9 Isolated App DBs")]
+            PG[("PostgreSQL 18\n--data-checksums\n10 Isolated App DBs")]
             TSB[("TimescaleDB pg18\nTracearr TSDB")]
             VLK[("Valkey 9\nIn-Memory Queues")]
         end
@@ -186,7 +186,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (30 Compose Stacks)
+### Service Catalog (31 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -196,6 +196,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :--- | :--- | :--- |
 | [`traefik`](compose/traefik/) | **Traefik v3.8** — Reverse proxy, Cloudflare DNS-01 ACME TLS, ForwardAuth chaining, Prometheus metrics (`:9090`). | — | Edge Ingress |
 | [`traefik-manager`](compose/traefik-manager/) | **Traefik Manager 1.16** — LAN-only Traefik web UI, route map, dynamic YAML editor, and JSON access log analytics. | `traefik.internal.205hlab.com` | LAN + OIDC |
+| [`crowdsec`](compose/crowdsec/) | **CrowdSec v1.7.8** — Behavioral IPS tailing Traefik JSON logs, PostgreSQL 18 (`pgx`), Traefik stream bouncer (`v1.8.2`), Prometheus metrics (`:6060`). | Internal LAPI (`:8080`) | Internal IPS / Bouncer |
 | [`authentik`](compose/authentik/) | **Authentik 2026.8** — Central IdP providing OIDC, OAuth2, Traefik ForwardAuth outpost, and group RBAC. | `authentik.205hlab.com` | IdP Root |
 | [`technitium`](compose/technitium/) | **Technitium DNS 15.6** — Primary split-horizon resolver, DNSSEC, Catalog sync to HAOS `technitium-aux`. | `technitium.internal.205hlab.com` | LAN-only (`:5380` mngt) |
 | [`postgres`](compose/postgres/) | **PostgreSQL 18.3** (`--data-checksums`, per-app DBs provisioned via `db-init.sql`) + **Adminer** web UI. | `adminer.internal.205hlab.com` | LAN-only |
@@ -291,7 +292,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 30 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 31 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-009)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
@@ -348,7 +349,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium` & `traefik-manager` → 7. `vaultwarden` → 8. `prometheus` & `prom-exporters` → 9. `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium`, `crowdsec`, & `traefik-manager` → 7. `vaultwarden` → 8. `prometheus` & `prom-exporters` → 9. `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 

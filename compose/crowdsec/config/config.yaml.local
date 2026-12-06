@@ -1,0 +1,19 @@
+db_config:
+  log_level: info
+  type: pgx
+  user: ${POSTGRES_USER}
+  password: "${POSTGRES_PASSWORD}"
+  db_name: ${POSTGRES_DB}
+  host: ${POSTGRES_HOST}
+  port: ${POSTGRES_PORT}
+  sslmode: disable
+  max_open_conns: 20
+  flush:
+    max_items: 5000
+    max_age: 7d
+
+prometheus:
+  enabled: true
+  level: full
+  listen_addr: 0.0.0.0
+  listen_port: 6060

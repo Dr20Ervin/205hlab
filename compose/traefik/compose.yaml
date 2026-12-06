@@ -34,6 +34,7 @@ services:
       - "--entrypoints.websecure.http.encodedCharacters.allowEncodedSlash=true"
       - "--entrypoints.web.forwardedHeaders.trustedIPs=${TRAEFIK_TRUSTED_IPS:?TRAEFIK_TRUSTED_IPS Not defined}"
       - "--entrypoints.websecure.forwardedHeaders.trustedIPs=${TRAEFIK_TRUSTED_IPS:?TRAEFIK_TRUSTED_IPS Not defined}"
+      - "--entrypoints.websecure.http.middlewares=crowdsec@docker"
       - "--metrics.prometheus=true"
       - "--metrics.prometheus.entryPoint=metrics"
       - "--metrics.prometheus.addRoutersLabels=true"
@@ -49,6 +50,8 @@ services:
       - "--providers.file.watch=true"
       - "--experimental.plugins.umami-feeder.moduleName=github.com/astappiev/traefik-umami-feeder"
       - "--experimental.plugins.umami-feeder.version=v1.5.0"
+      - "--experimental.plugins.crowdsec-bouncer.moduleName=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
+      - "--experimental.plugins.crowdsec-bouncer.version=v1.8.2"
     deploy:
       resources:
         limits:
@@ -79,6 +82,32 @@ services:
       - traefik.http.routers.traefik_api_internal.entrypoints=api
       - traefik.http.routers.traefik_api_internal.service=api@internal
       - traefik.http.routers.traefik_api_internal.middlewares=traefik_api_auth@docker
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.enabled=${CROWDSEC_ENABLED:-true}
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.crowdsecMode=stream
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.updateIntervalSeconds=60
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.httpTimeoutSeconds=10
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.crowdsecLapiScheme=http
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.crowdsecLapiHost=crowdsec:8080
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.crowdsecLapiKey=${CROWDSEC_BOUNCER_API_KEY:?CROWDSEC_BOUNCER_API_KEY Not defined}
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersCustomName=CF-Connecting-IP
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[0]=173.245.48.0/20
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[1]=103.21.244.0/22
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[2]=103.22.200.0/22
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[3]=103.31.4.0/22
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[4]=141.101.64.0/18
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[5]=108.162.192.0/18
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[6]=190.93.240.0/20
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[7]=188.114.96.0/20
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[8]=197.234.240.0/22
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[9]=198.41.128.0/17
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[10]=162.158.0.0/15
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[11]=104.16.0.0/13
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[12]=104.24.0.0/14
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[13]=172.64.0.0/13
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.forwardedHeadersTrustedIPs[14]=131.0.72.0/22
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[0]=127.0.0.0/8
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[1]=10.0.0.0/8
+      - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[2]=192.168.0.0/16
 
 networks:
   traefik_network:

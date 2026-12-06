@@ -144,6 +144,7 @@ Open **`https://traefik.internal.205hlab.com`**:
 - Confirm automatic redirect to Authentik SSO and login as a member of `traefik_admins`.
 - **Docker**, **Dashboard**, and **Route Map** tabs enable automatically when Traefik Manager polls `http://traefik:8081/api/overview`.
 - Go to **Settings → System Monitoring** and toggle **Logs** on to activate the JSON access log analytics tab (`/app/logs/access.log`).
+- Once [`compose/crowdsec/`](../crowdsec/README.md) is deployed and `CROWDSEC_API_KEY` / `CROWDSEC_MACHINE_*` are set in Dockhand, toggle **CrowdSec** on under **Settings → System Monitoring** to enable live decisions, alerts, and unbanning.
 
 ---
 
@@ -169,6 +170,10 @@ Open **`https://traefik.internal.205hlab.com`**:
 | `OIDC_GROUPS_CLAIM` | Token claim carrying group membership | `groups` |
 | `OIDC_ALLOWED_GROUPS` | Comma-separated groups permitted to log in | `traefik_admins` |
 | `OIDC_AUTO_LOGIN` | Automatically redirect `/login` to Authentik | `true` |
+| `CROWDSEC_LAPI_URL` | Optional CrowdSec LAPI endpoint (`crowdsec` stack) | `http://crowdsec:8080` |
+| `CROWDSEC_API_KEY` | Optional CrowdSec bouncer API key (`TRAEFIK_MANAGER`) | *(generated via `crowdsec/setup_secrets.sh`)* |
+| `CROWDSEC_MACHINE_ID` | Optional CrowdSec machine username (for alerts & unbanning) | `traefik-manager` |
+| `CROWDSEC_MACHINE_PASSWORD` | Optional CrowdSec machine password (`cscli machines add`) | *(generated via `crowdsec/setup_secrets.sh`)* |
 
 ---
 

@@ -79,6 +79,8 @@ Traefik trusts forwarded headers strictly from verified Cloudflare IP blocks and
 | `TRAEFIK_TRUSTED_IPS`| Cloudflare CIDRs + LAN subnets | `173.245.48.0/20,10.0.0.0/8...` |
 | `TRAEFIK_API_INSECURE`| Enable insecure dashboard (leave false) | `false` |
 | `TRAEFIK_API_BASICAUTH` | BasicAuth credential pair (`<user>:<bcrypt-hash>`) for internal `:8081` API | *(generated via `traefik-manager/setup_secrets.sh`)* |
+| `CROWDSEC_ENABLED` | Enable/disable `crowdsec@docker` entrypoint middleware (kill switch) | `true` |
+| `CROWDSEC_BOUNCER_API_KEY` | Bouncer API key registered in CrowdSec as `TRAEFIK` | *(generated via `crowdsec/setup_secrets.sh`)* |
 
 ---
 
@@ -134,6 +136,17 @@ Traefik loads [`github.com/astappiev/traefik-umami-feeder`](https://github.com/a
    - **Public apps (non-portfolio):** `traefik.http.routers.<service>_https.middlewares=umami-feeder@file` (e.g., `uptime_kuma_status_https` on `uptime.205hlab.com`).
    - **Authentik-protected apps:** Chain Authentik **first** (`authentik@docker,umami-feeder@file`) so unauthenticated probes bounced by SSO are never recorded.
    - **Exclusions (never attach):** Do not attach `umami-feeder@file` to `me.205hlab.com` (uses client-side `pulse.js` — avoids double-counting), `analytics.205hlab.com`, `umami.internal.205hlab.com`, or `authentik.205hlab.com`.
+
+---
+
+## 🛡️ CrowdSec Bouncer Plugin (`crowdsec-bouncer`)
+
+Traefik loads [`github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin`](https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin) (`v1.8.2`) and attaches `crowdsec@docker` globally to the `websecure` entrypoint (`--entrypoints.websecure.http.middlewares=crowdsec@docker`) in [`compose.yaml`](compose.yaml):
+
+- **Stream Mode (`60s` sync):** Caches active CrowdSec bans locally in RAM against `http://crowdsec:8080` (`crowdsec_network` / `traefik_network`) for zero per-request LAPI latency and fail-open resilience during CrowdSec restarts.
+- **Real Client IP Extraction:** Trusts `CF-Connecting-IP` exclusively from Cloudflare's IPv4 CIDR ranges (`forwardedHeadersTrustedIPs[0..14]`), ensuring Cloudflare edge IPs are never evaluated as attacker IPs.
+- **LAN Bypass (`clientTrustedIPs`):** Bypasses private LAN ranges (`clientTrustedIPs[0..2]`: `127.0.0.0/8`, `10.0.0.0/8`, `192.168.0.0/16`) so household devices and `*.internal.205hlab.com` traffic are never blocked. Indexed Docker labels are used so Traefik unmarshals `[]string` plugin fields cleanly without including Docker bridge ranges (`172.16.0.0/12`).
+- **Instant Kill Switch:** Set `CROWDSEC_ENABLED=false` in Dockhand and redeploy `traefik` to bypass CrowdSec enforcement immediately without altering routers. See [`../crowdsec/README.md`](../crowdsec/README.md) for full deployment steps.
 
 ---
 

@@ -34,6 +34,11 @@ services:
       - BACKUP_DIR=/app/backups
       - BACKUP_KEEP_COUNT=${BACKUP_KEEP_COUNT:-20}
       - ACCESS_LOG_PATH=/app/logs/access.log
+      # Optional CrowdSec LAPI Integration (CrowdSec tab: decisions, alerts & unbanning)
+      - CROWDSEC_LAPI_URL=${CROWDSEC_LAPI_URL:-http://crowdsec:8080}
+      - CROWDSEC_API_KEY=${CROWDSEC_API_KEY:-}
+      - CROWDSEC_MACHINE_ID=${CROWDSEC_MACHINE_ID:-}
+      - CROWDSEC_MACHINE_PASSWORD=${CROWDSEC_MACHINE_PASSWORD:-}
       # Native Authentik OIDC (Method 1 - ADR-002; local password login disabled)
       - AUTH_ENABLED=false
       - OIDC_ENABLED=true

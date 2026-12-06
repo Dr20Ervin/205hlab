@@ -1,0 +1,62 @@
+---
+services:
+  crowdsec:
+    image: docker.io/crowdsecurity/crowdsec:v1.7.8
+    restart: unless-stopped
+    container_name: crowdsec
+    hostname: 205hlab-crowdsec
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    environment:
+      - TZ=${TZ:-UTC}
+      - COLLECTIONS=crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios
+      - PARSERS=crowdsecurity/whitelists
+      # Centralized PostgreSQL 18 (ADR-001; expanded natively inside config.yaml.local)
+      - POSTGRES_HOST=${POSTGRES_HOST:-postgres}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - POSTGRES_USER=${POSTGRES_USER:-crowdsec_app}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD Not defined}
+      - POSTGRES_DB=${POSTGRES_DB:-crowdsec}
+      # Auto-registered LAPI Bouncers (injected from Dockhand encrypted vault)
+      - BOUNCER_KEY_TRAEFIK=${CROWDSEC_BOUNCER_API_KEY:?CROWDSEC_BOUNCER_API_KEY Not defined}
+      - BOUNCER_KEY_TRAEFIK_MANAGER=${CROWDSEC_TM_API_KEY:?CROWDSEC_TM_API_KEY Not defined}
+      # Optional CrowdSec Console enrollment (https://app.crowdsec.net)
+      - ENROLL_KEY=${CROWDSEC_ENROLL_KEY:-}
+      - ENROLL_INSTANCE_NAME=${CROWDSEC_ENROLL_NAME:-205hlab}
+    volumes:
+      - crowdsec_config:/etc/crowdsec
+      - crowdsec_data:/var/lib/crowdsec/data
+      - ${CROWDSEC_CONFIG_DIR:?CROWDSEC_CONFIG_DIR Not defined}/config.yaml.local:/etc/crowdsec/config.yaml.local:ro
+      - ${CROWDSEC_CONFIG_DIR:?CROWDSEC_CONFIG_DIR Not defined}/acquis.d/traefik.yaml:/etc/crowdsec/acquis.d/traefik.yaml:ro
+      - ${TRAEFIK_LOGS_DIR:?TRAEFIK_LOGS_DIR Not defined}:/var/log/traefik:ro
+    networks:
+      - traefik_network
+      - postgres_network
+      - monitoring_network
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  traefik_network:
+    external: true
+  postgres_network:
+    external: true
+  monitoring_network:
+    external: true
+
+volumes:
+  crowdsec_config:
+    name: crowdsec-config
+    driver: local
+  crowdsec_data:
+    name: crowdsec-data
+    driver: local
