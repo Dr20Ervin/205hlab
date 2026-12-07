@@ -1,13 +1,13 @@
 # Grafana Dashboards — Production Observability & Telemetry
 
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
-[![Dashboards](https://img.shields.io/badge/Dashboards-13%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
+[![Dashboards](https://img.shields.io/badge/Dashboards-14%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-4%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Prometheus%20v3-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../compose/prometheus/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory houses the version-controlled JSON exports of the **13 production Grafana dashboards** powering the observability stack for `205hlab`. 
+This directory houses the version-controlled JSON exports of the **14 production Grafana dashboards** powering the observability stack for `205hlab`.
 
 Dashboards in this homelab are managed and imported directly within the Grafana web interface. Some were built from scratch for custom homelab telemetry, while others are community-created dashboards modified, tuned, and tailored to match the specific Prometheus metrics, labels, and hardware layout of this server.
 
@@ -27,6 +27,7 @@ flowchart TD
         PGExp["postgres-exporter (:9187)\nDatabase Queries & Buffers"]
         TechExp["technitium-exporter (:9105)\nDNS Queries & Blocklist"]
         Traefik["traefik (:9090)\nHTTP Requests, TLS, Latency"]
+        CrowdSec["crowdsec (:6060)\nParser, Buckets, LAPI, Bouncers"]
         HA_UPS["Home Assistant (HAOS)\nAPC UPS Battery & Voltage"]
         OpenWrt["OpenWrt Router\nBandwidth & Wireless Stats"]
         Qui["qui / qBittorrent\nDownload/Upload Rates"]
@@ -40,7 +41,7 @@ flowchart TD
 
     subgraph Visualization["Grafana Visualization Engine (:3000)"]
         subgraph F1["📁 205hlab - Core"]
-            CoreD["authentik · PostgreSQL Database · Speedtest Tracker\nTechnitium DNS Exporter · Traefik Standalone · y0nei's cAdvisor"]
+            CoreD["authentik · CrowdSec Metrics · PostgreSQL Database · Speedtest Tracker\nTechnitium DNS Exporter · Traefik Standalone · y0nei's cAdvisor"]
         end
         subgraph F2["📁 205hlab - Hardware"]
             HardD["APC UPS Dashboard · Node Exporter Full\nOpenWRT · ZFS / Overview"]
@@ -72,6 +73,7 @@ In the Grafana interface, dashboards are organized into four dedicated folders: 
 | Grafana Folder | Dashboard Name (in UI) | File Path | Provenance | Telemetry Source | Key Indicators |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`205hlab - Core`** | **authentik** | [`core/authentik.json`](core/authentik.json) | Community (Tuned) | Authentik `/metrics` | Task errors, worker throughput, stage execution latency, active logins |
+| **`205hlab - Core`** | **CrowdSec Metrics** | [`core/crowdsec.json`](core/crowdsec.json) | Community (ID 21419, Tuned) | `crowdsec (:6060)` | Raw/parsed/whitelisted lines, bucket instantiations & overflows, LAPI bouncer & machine metrics, active decisions |
 | **`205hlab - Core`** | **PostgreSQL Database** | [`core/postgresql-dashboard.json`](core/postgresql-dashboard.json) | Community (`nbari/pg_exporter`) | `nbari/pg_exporter` (`:9187`) | Data checksums canary, `pg_stat_io`, `pg_stat_statements` top queries, idle connection age, checkpoints, WAL, vacuum horizon |
 | **`205hlab - Core`** | **Speedtest Tracker** | [`core/speedtest-tracker.json`](core/speedtest-tracker.json) | Custom / Modified | `speedtest-tracker` | WAN download/upload trends, ping latency, jitter, historical test runs |
 | **`205hlab - Core`** | **Technitium DNS Exporter** | [`core/technitium-dns-dashboard.json`](core/technitium-dns-dashboard.json) | Community (Tuned) | `technitium-exporter` | Total query throughput, blocked malware/ad domains, cache hits, upstream latency |
@@ -92,6 +94,7 @@ In the Grafana interface, dashboards are organized into four dedicated folders: 
 ### 1. `205hlab - Core` (Core Infrastructure & Application Services)
 
 - **`authentik`**: Identity provider operational telemetry. Monitors background worker task queues, certificate expiration alerts, authentication flow durations, and token issuance.
+- **`CrowdSec Metrics`**: Behavioral IPS & LAPI telemetry (`crowdsec:6060`). Tracks acquisition read/parse/whitelist throughput, leaky-bucket scenario instantiations (`cs_bucket_instantiation_total` for CrowdSec v1.7+) and overflows, bouncer/machine LAPI call patterns, and active remediation decisions.
 - **`PostgreSQL Database`**: Central relational database health powered by `nbari/pg_exporter`. Monitors connection pools and idle age buckets across the 12+ application databases sharing the central PostgreSQL 18 instance, page-level `--data-checksums` failures, `pg_stat_io` backend I/O, checkpoints/WAL, vacuum horizon blockers, and `pg_stat_statements` slow queries.
 - **`Speedtest Tracker`**: Audits 24/7 ISP performance. Visualizes automated Speedtest CLI runs scheduled every 3 hours (`23 */3 * * *`), isolating residential bandwidth degradation from internal streaming consumption.
 - **`Technitium DNS Exporter`**: Dual-instance DNS telemetry across primary (Ubuntu Server) and auxiliary (HAOS) resolvers. Monitors query rates, DNSSEC validation, blocklist efficiency, and upstream forwarder response times.

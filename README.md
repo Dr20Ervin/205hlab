@@ -224,8 +224,8 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 <summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
-13 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across four folders:
-- **`205hlab - Core`:** `authentik` · `PostgreSQL Database` · `Speedtest Tracker` · `Technitium DNS Exporter` · `Traefik Standalone Dashboard` · `cAdvisor`
+14 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across four folders:
+- **`205hlab - Core`:** `authentik` · `CrowdSec Metrics` · `PostgreSQL Database` · `Speedtest Tracker` · `Technitium DNS Exporter` · `Traefik Standalone Dashboard` · `cAdvisor`
 - **`205hlab - Hardware`:** `APC UPS Dashboard` · `Node Exporter Full` · `OpenWRT` · `ZFS / Overview`
 - **`205hlab - SaaS`:** `Qui overview`
 - **`205hlab - Logs`:** `Security & Ingress Logs` · `Platform & Host Logs`
@@ -300,7 +300,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-010)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
-├── grafana-dashboards/                   # 13 versioned JSON dashboards (core, hardware, saas, logs)
+├── grafana-dashboards/                   # 14 versioned JSON dashboards (core, hardware, saas, logs)
 └── README.md
 ```
 

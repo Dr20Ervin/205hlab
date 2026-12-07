@@ -456,7 +456,7 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "{job=\"docker\", service=\"crowdsec\", level=~\"$level\"} |~ \"$search\"",
+            "expr": "{job=\"docker\", service=\"crowdsec\", level=~\"$level\"} != \"/v1/heartbeat HTTP/1.1 200\" != \"/v1/watchers/login HTTP/1.1 200\" |~ \"$search\"",
             "queryType": "range",
             "refId": "A"
           }
@@ -492,7 +492,7 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "{job=\"docker\", container=~\"authentik-.*\", level=~\"$level\"} |~ \"$search\"",
+            "expr": "{job=\"docker\", container=~\"authentik-.*\", level=~\"$level\"} != `\"path\":\"/metrics\"` != `\"event\":\"/metrics\"` |~ \"$search\"",
             "queryType": "range",
             "refId": "A"
           }
