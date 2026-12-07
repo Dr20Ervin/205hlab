@@ -8,6 +8,7 @@
 > **Web UI (Component Graph):** `https://alloy.internal.205hlab.com` *(LAN-only + Authentik ForwardAuth)*  
 > **Internal Metrics Endpoint:** `http://alloy:12345/metrics` *(Docker `monitoring_network`)*  
 > **Loki Target:** `http://loki:3100/loki/api/v1/push` (`5s` / `1MiB` batching)  
+> **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana`](../grafana/README.md)
 
 **Grafana Alloy** replaces deprecated Promtail as the modular log pipeline collector for `205hlab`. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`), enforces a strict 5-label low-cardinality budget, and ships curated logs to [`compose/loki`](../loki/README.md).

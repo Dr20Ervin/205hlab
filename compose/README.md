@@ -2,14 +2,14 @@
 
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
-[![Stacks](https://img.shields.io/badge/Production%20Stacks-31%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
+[![Stacks](https://img.shields.io/badge/Production%20Stacks-33%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
 [![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#-network-topology--microsegmentation)
 [![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#-production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
-[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--009-blue?style=for-the-badge)](../docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--010-blue?style=for-the-badge)](../docs/adr/README.md)
 [![Runbooks](https://img.shields.io/badge/Operations-5%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory houses the **31 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
+This directory houses the **33 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
 
 ---
 
@@ -28,7 +28,9 @@ This directory houses the **31 production Docker Compose stacks** powering the `
 | **[`vaultwarden`](vaultwarden/)** | Password & API Vault | `https://vault.internal.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18 (`vaultwarden`), `vaultwarden-data` | [Runbook](vaultwarden/README.md) |
 | **[`prometheus`](prometheus/)** | Metrics TSDB | `https://prometheus.internal.205hlab.com` | Internal LAN Only | 30d TSDB Retention (50 GB cap) | [Runbook](prometheus/README.md) |
 | **[`prom-exporters`](prom-exporters/)** | Telemetry Scrapers | *(Internal Scrape Targets)* | Internal Scrape Network | Host `/proc`, `/sys`, `/dev/zfs`, S.M.A.R.T. | [Runbook](prom-exporters/README.md) |
-| **[`grafana`](grafana/)** | Observability UI | `https://grafana.205hlab.com` | Method 1 (Native OIDC) | Provisioned Dashboards, SQLite | [Runbook](grafana/README.md) |
+| **[`loki`](loki/)** | Centralized Log TSDB | `http://loki:3100` *(Internal)* | `monitoring_network` Only | SSD `loki-data` (14d), RAM `tmpfs` WAL | [Runbook](loki/README.md) |
+| **[`alloy`](alloy/)** | Curated Log Collector | `https://alloy.internal.205hlab.com` | Method 2 (ForwardAuth) | `alloy-data` Checkpoints, Opt-In `loki.enable=true` | [Runbook](alloy/README.md) |
+| **[`grafana`](grafana/)** | Observability UI | `https://grafana.205hlab.com` | Method 1 (Native OIDC) | Git-Synced Dashboards, SQLite | [Runbook](grafana/README.md) |
 | **[`paperless`](paperless/)** | Document OCR Archive | `https://paperless.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Valkey 9, Tika, Gotenberg | [Runbook](paperless/README.md) |
 | **[`mealie`](mealie/)** | Recipe & Meal Planner | `https://mealie.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Named Volume | [Runbook](mealie/README.md) |
 | **[`freshrss`](freshrss/)** | Release Sentinel / RSS | `https://freshrss.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Dynamic OPML Feeds | [Runbook](freshrss/README.md) |
@@ -82,14 +84,20 @@ flowchart TD
     subgraph Layer2["Tier 2: Observability & Telemetry"]
         Prometheus["prometheus (v3.11.3)\nCentral TSDB Engine"]
         Exporters["prom-exporters\n(Node, cAdvisor, ZFS, S.M.A.R.T.)"]
+        Loki["loki (3.7.11)\nSSD TSDB + RAM tmpfs WAL"]
+        Alloy["alloy (v1.22.0)\nOpt-In Docker, Traefik & Journald"]
         Grafana["grafana (13.3.2)\nTelemetry Dashboards"]
         UptimeKuma["uptime-kuma (v2)\nMariaDB & Ingress Sentinel"]
         Umami["umami (v3)\nPrivacy Analytics & Collector"]
         PeaNUT["peanut (latest)\nReal-Time NUT UPS UI"]
         Exporters -->|Scrape| Prometheus
+        Alloy -->|HTTP Push| Loki
+        Loki -->|Metrics| Prometheus
+        Alloy -->|Metrics| Prometheus
         UptimeKuma -.->|Metrics| Prometheus
         PeaNUT -.->|Metrics| Prometheus
         Prometheus -->|Data Source| Grafana
+        Loki -->|Data Source| Grafana
     end
 
     subgraph Layer3["Tier 3: Productivity & Household SaaS"]
@@ -173,7 +181,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 | **`postgres_network`** | `bridge` | `true` | Isolated database tier. Connects central PostgreSQL 18 and Adminer only to database consumers (Authentik, Vaultwarden, Mealie, Paperless, FreshRSS, Servarr, qui, Reactive Resume, Speedtest, Umami, Vikunja). Port 5432 is never exposed to the host LAN. |
 | **`s3_network`** | `bridge` | `true` | Isolated S3 object storage tier. Connects RustFS (`http://rustfs:9000`) directly to internal backup and storage consumers (Databasus, Dockhand, and future S3 workloads). |
 | **`db_backup`** | `bridge` | `false` *(owned by `databasus`)* | Dedicated backup plane automatically created by `databasus` and joined externally by non-centralized database engines (`uptime-kuma-db` MariaDB, `tracearr-db` TimescaleDB). |
-| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Prometheus scraping of cAdvisor, Node Exporter, PostgreSQL Exporter, Technitium Exporter, and Traefik metrics. |
+| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Prometheus scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `alloy`), Alloy-to-Loki log ingestion, and Grafana datasource queries. |
 | **`servarr_backend`** | `bridge` | `true` | Automation pipeline. Interconnects Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Bazarr, and the download clients (qBittorrent, qui). |
 | **Stack-Internal** | `bridge` | `false` | Private subnets declared within individual stacks (e.g., `paperless_internal`, `tracearr_internal`, `searxng_internal`, `wyoming_network`) for local worker-to-broker queues. |
 
@@ -181,7 +189,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 
 ## 🛡️ Production Engineering Standards
 
-All 31 compose stacks enforce standardized operational rules:
+All 33 compose stacks enforce standardized operational rules:
 
 1. **Strict Resource Constraints**:  
    Every container defines explicit cgroup limits preventing rogue processes or memory leaks from destabilizing the host:

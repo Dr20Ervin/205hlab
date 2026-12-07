@@ -8,6 +8,7 @@
 > **Internal Push / Query Endpoint:** `http://loki:3100` *(Docker `monitoring_network` only)*  
 > **Metrics Endpoint:** `http://loki:3100/metrics`  
 > **Storage Backend:** Local SSD Named Volume (`loki-data`) + RAM `tmpfs` WAL (`/wal`)  
+> **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/loki.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`Alloy Collector`](../alloy/README.md) · [`Grafana`](../grafana/README.md)
 
 **Grafana Loki** provides centralized, label-indexed log storage for `205hlab` without full-text indexing overhead. It runs in single-binary mode (`TSDB v13` filesystem store) on the ADATA SU630 SSD with its Write-Ahead Log (WAL) isolated in RAM `tmpfs` so the `BinPool` Hitachi enterprise HDDs remain completely silent and SSD write amplification stays minimal.
