@@ -1,0 +1,62 @@
+loki.relabel "journal_filter" {
+  forward_to = []
+
+  // Keep only security, container runtime, OpenZFS, UPS/NUT, and kernel events
+  rule {
+    source_labels = ["__journal__systemd_unit", "__journal_syslog_identifier", "__journal__transport"]
+    separator     = ";"
+    regex         = "(ssh(d)?\\.service|docker\\.service|containerd\\.service|zfs.*\\.service|zed\\.service|nut-.*\\.service|upsmon\\.service);.*|.*;(sshd|sudo|dockerd|zed|upsmon|upsd|nut-monitor|kernel);.*|.*;.*;kernel"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(.+?)(?:\\.service)?"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["service", "__journal_syslog_identifier"]
+    separator     = ";"
+    regex         = ";(.+)"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__journal__transport"]
+    regex         = "kernel"
+    replacement   = "kernel"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "raw_level"
+  }
+}
+
+loki.source.journal "host_journal" {
+  max_age       = "12h"
+  // NOTE: Explicit path is required inside containers (see https://github.com/grafana/alloy/issues/924)
+  path          = "/var/log/journal"
+  relabel_rules = loki.relabel.journal_filter.rules
+  labels        = {
+    job = "journald",
+  }
+  forward_to = [loki.process.journal_normalize.receiver]
+}
+
+loki.process "journal_normalize" {
+  stage.template {
+    source   = "level"
+    template = "{{ $l := lower .raw_level }}{{ if or (eq $l \"emerg\") (eq $l \"alert\") (eq $l \"crit\") (eq $l \"err\") (eq $l \"error\") }}error{{ else if eq $l \"warning\" }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}

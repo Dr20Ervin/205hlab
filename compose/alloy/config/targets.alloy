@@ -1,0 +1,11 @@
+loki.write "default" {
+  endpoint {
+    url        = "http://loki:3100/loki/api/v1/push"
+    batch_wait = "5s"
+    batch_size = "1MiB"
+  }
+
+  external_labels = {
+    host = constants.hostname,
+  }
+}
