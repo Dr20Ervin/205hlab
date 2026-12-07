@@ -87,7 +87,7 @@ Centralizing logs in an apartment homelab running salvaged bare-metal hardware i
      - **Ubuntu `journald`:** filtered strictly to `ssh`/`sshd`, `sudo`, `docker`/`containerd`, `zfs`/`zed`, `nut`/`upsmon`, and `kernel`.
 3. **Observability Integration:**
    - **Prometheus** scrapes `loki:3100/metrics` and `alloy:12345/metrics`.
-   - **Grafana** connects to Loki (`http://loki:3100` over `monitoring_network`, configured directly in Grafana UI without modifying `compose/grafana/`) and pulls the two versioned starter dashboards (`loki-security-ingress-logs.json`, `loki-platform-host-logs.json`) in [`grafana-dashboards/core/`](../../grafana-dashboards/core/) via Grafana 13 Git Sync (`dashboard.grafana.app/v1`).
+   - **Grafana** connects to Loki (`http://loki:3100` over `monitoring_network`, configured directly in Grafana UI without modifying `compose/grafana/`) and pulls the two versioned starter dashboards (`loki-security-ingress-logs.json`, `loki-platform-host-logs.json`) in [`grafana-dashboards/logs/`](../../grafana-dashboards/logs/) via Grafana 13 Git Sync (`dashboard.grafana.app/v1`).
 
 ## Consequences
 

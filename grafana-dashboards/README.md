@@ -2,7 +2,7 @@
 
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Dashboards](https://img.shields.io/badge/Dashboards-13%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
-[![Folders](https://img.shields.io/badge/Grafana%20Folders-3%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
+[![Folders](https://img.shields.io/badge/Grafana%20Folders-4%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Prometheus%20v3-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../compose/prometheus/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
@@ -40,13 +40,16 @@ flowchart TD
 
     subgraph Visualization["Grafana Visualization Engine (:3000)"]
         subgraph F1["📁 205hlab - Core"]
-            CoreD["authentik · PostgreSQL Database · Speedtest Tracker\nTechnitium DNS Exporter · Traefik Standalone · y0nei's cAdvisor\nSecurity & Ingress Logs · Platform & Host Logs"]
+            CoreD["authentik · PostgreSQL Database · Speedtest Tracker\nTechnitium DNS Exporter · Traefik Standalone · y0nei's cAdvisor"]
         end
         subgraph F2["📁 205hlab - Hardware"]
             HardD["APC UPS Dashboard · Node Exporter Full\nOpenWRT · ZFS / Overview"]
         end
         subgraph F3["📁 205hlab - SaaS"]
             SaasD["Qui overview"]
+        end
+        subgraph F4["📁 205hlab - Logs"]
+            LogsD["Security & Ingress Logs · Platform & Host Logs"]
         end
     end
 
@@ -57,13 +60,14 @@ flowchart TD
     Visualization --> F1
     Visualization --> F2
     Visualization --> F3
+    Visualization --> F4
 ```
 
 ---
 
 ## 📁 Grafana Folder Organization & Master Inventory
 
-In the Grafana interface, dashboards are organized into three dedicated folders: **`205hlab - Core`**, **`205hlab - Hardware`**, and **`205hlab - SaaS`**.
+In the Grafana interface, dashboards are organized into four dedicated folders: **`205hlab - Core`**, **`205hlab - Hardware`**, **`205hlab - SaaS`**, and **`205hlab - Logs`**.
 
 | Grafana Folder | Dashboard Name (in UI) | File Path | Provenance | Telemetry Source | Key Indicators |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -73,13 +77,13 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 | **`205hlab - Core`** | **Technitium DNS Exporter** | [`core/technitium-dns-dashboard.json`](core/technitium-dns-dashboard.json) | Community (Tuned) | `technitium-exporter` | Total query throughput, blocked malware/ad domains, cache hits, upstream latency |
 | **`205hlab - Core`** | **Traefik Standalone Dashboard** | [`core/traefik.json`](core/traefik.json) | Official (Modified) | Traefik v3 (:9090) | Total HTTP requests, status codes (2xx/4xx/5xx), router latencies, config reloads |
 | **`205hlab - Core`** | **y0nei's cAdvisor dashboard** | [`core/cadvisor-dashboard.json`](core/cadvisor-dashboard.json) | Community (Customized) | `cadvisor:latest` | Per-container CPU throttling, memory RSS/cache, network I/O, OOM killer events |
-| **`205hlab - Core`** | **Security & Ingress Logs** | [`core/loki-security-ingress-logs.json`](core/loki-security-ingress-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | Traefik JSON access logs (`4xx`/`5xx`, top routers/IPs), CrowdSec bans, Authentik auth/worker errors |
-| **`205hlab - Core`** | **Platform & Host Logs** | [`core/loki-platform-host-logs.json`](core/loki-platform-host-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | PostgreSQL 18 warnings/errors, Databasus + verifier backups, RustFS errors, Ubuntu `journald` |
 | **`205hlab - Hardware`** | **APC UPS Dashboard** | [`hardware/apc-ups.json`](hardware/apc-ups.json) | Custom (Homelab) | Home Assistant (HAOS) | Battery charge percentage, input line voltage, real-time power load, runtime remaining |
 | **`205hlab - Hardware`** | **Node Exporter Full** | [`hardware/node-exporter-full.json`](hardware/node-exporter-full.json) | Community (Tuned) | `node-exporter:v1.13.1` | Bare-metal host CPU states, RAM breakdown, disk IOPS, TCP socket states, network rx/tx |
 | **`205hlab - Hardware`** | **OpenWRT** | [`hardware/openwrt.json`](hardware/openwrt.json) | Community (Adapted) | OpenWrt router exporter | Router CPU/RAM load, WAN/LAN interface throughput, NAT connection tracking table |
 | **`205hlab - Hardware`** | **ZFS / Overview** | [`hardware/zfs.json`](hardware/zfs.json) | Community (Adapted) | `node-exporter` / `zfs_exporter` | OpenZFS pool health, ARC size and hit ratio, dataset compression, vdev error counts |
 | **`205hlab - SaaS`** | **Qui overview** | [`saas/qui-overview.json`](saas/qui-overview.json) | Custom / Modified | qui / qBittorrent | Active torrent counts, upload/download bandwidth, tracker status, session data |
+| **`205hlab - Logs`** | **Security & Ingress Logs** | [`logs/loki-security-ingress-logs.json`](logs/loki-security-ingress-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | Traefik JSON access logs (`4xx`/`5xx`, top routers/IPs), CrowdSec bans, Authentik auth/worker errors |
+| **`205hlab - Logs`** | **Platform & Host Logs** | [`logs/loki-platform-host-logs.json`](logs/loki-platform-host-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | PostgreSQL 18 warnings/errors, Databasus + verifier backups, RustFS errors, Ubuntu `journald` |
 
 ---
 
@@ -93,8 +97,6 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 - **`Technitium DNS Exporter`**: Dual-instance DNS telemetry across primary (Ubuntu Server) and auxiliary (HAOS) resolvers. Monitors query rates, DNSSEC validation, blocklist efficiency, and upstream forwarder response times.
 - **`Traefik Standalone Dashboard`**: Edge reverse proxy analytics. Tracks TLS handshake performance, ForwardAuth middleware latency, Cloudflare proxy IP headers, and per-service request distribution.
 - **`y0nei's cAdvisor dashboard`**: Granular visibility into Docker container behavior. Essential for verifying that containers stay within their configured cgroup memory limits (`deploy.resources.limits.memory`) without triggering kernel Out-Of-Memory (OOM) killer events.
-- **`Security & Ingress Logs`**: Centralized LogQL dashboard parsing Traefik JSON access logs at query time (`| json`) alongside CrowdSec behavioral IPS decisions and Authentik server/worker errors.
-- **`Platform & Host Logs`**: Centralized LogQL dashboard surfacing PostgreSQL 18 diagnostics, Databasus + `databasus-verifier` backup verification logs, filtered RustFS warnings/errors, and curated Ubuntu `journald` events (`ssh`/`sudo`/`docker`/`zfs`/`nut`/`kernel`).
 
 ### 2. `205hlab - Hardware` (Host, Power & Perimeter Devices)
 
@@ -107,6 +109,11 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 
 - **`Qui overview`**: BitTorrent client metrics. Tracks transfer rates for qBittorrent operating inside the Gluetun WireGuard tunnel, validating that network traffic strictly routes through the VPN interface without residential IP leakage.
 
+### 4. `205hlab - Logs` (Centralized Loki & Alloy Telemetry)
+
+- **`Security & Ingress Logs`**: Centralized LogQL dashboard parsing Traefik JSON access logs at query time (`| json`) alongside CrowdSec behavioral IPS decisions and Authentik server/worker errors.
+- **`Platform & Host Logs`**: Centralized LogQL dashboard surfacing PostgreSQL 18 diagnostics, Databasus + `databasus-verifier` backup verification logs, filtered RustFS warnings/errors, and curated Ubuntu `journald` events (`ssh`/`sudo`/`docker`/`zfs`/`nut`/`kernel`).
+
 ---
 
 ## 📥 Manual Dashboard Import & Disaster Recovery Workflow
@@ -114,16 +121,18 @@ In the Grafana interface, dashboards are organized into three dedicated folders:
 Dashboards are imported and managed manually via the Grafana web interface. If migrating to a new host or rebuilding Grafana:
 
 1. Log into Grafana at `https://grafana.205hlab.com`.
-2. Ensure the three folders exist in Grafana:
+2. Ensure the four folders exist in Grafana:
    - Go to **Dashboards** > click **New** > **New folder**:
      - Create `205hlab - Core`
      - Create `205hlab - Hardware`
      - Create `205hlab - SaaS`
+     - Create `205hlab - Logs`
 3. Click **New** > **Import**.
 4. Click **Upload dashboard JSON file** and select the desired `.json` file from this directory:
    - Files in `core/` $\rightarrow$ select folder **`205hlab - Core`**
    - Files in `hardware/` $\rightarrow$ select folder **`205hlab - Hardware`**
    - Files in `saas/` $\rightarrow$ select folder **`205hlab - SaaS`**
+   - Files in `logs/` $\rightarrow$ select folder **`205hlab - Logs`**
 5. Select the **Prometheus** (or **Loki** for `loki-*.json` dashboards) data source when prompted.
 6. Click **Import**.
 
