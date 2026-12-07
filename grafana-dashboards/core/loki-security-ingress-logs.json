@@ -48,15 +48,16 @@
                 },
                 {
                   "color": "orange",
-                  "value": 50
+                  "value": 1
                 },
                 {
                   "color": "red",
-                  "value": 250
+                  "value": 10
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -123,7 +124,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -182,7 +184,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -245,7 +248,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -379,7 +383,7 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "topk(10, sum by (RouterName) (count_over_time({job=\"traefik\"} | json | RouterName =~ \"$router\" [$__interval])))",
+            "expr": "topk(10, sum by (RouterName) (count_over_time({job=\"traefik\"} | json | RouterName != \"\", RouterName =~ \"$router\" [$__interval])))",
             "legendFormat": "{{RouterName}}",
             "queryType": "range",
             "refId": "A"

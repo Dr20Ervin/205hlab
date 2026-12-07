@@ -51,12 +51,12 @@ loki.process "docker_logs" {
 
   // Extract raw severity token from JSON, logfmt, PostgreSQL, or bracketed prefixes
   stage.regex {
-    expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<raw_level>[a-z]+)\"|\\b(?:level|lvl)=(?P<raw_level>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<raw_level>LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):|\\[(?P<raw_level>DEBUG|INFO|WARN|WARNING|ERROR|ERR|FATAL|CRIT|CRITICAL)\\])"
+    expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DEBUG|INFO|WARN|WARNING|ERROR|ERR|FATAL|CRIT|CRITICAL)\\])"
   }
 
   stage.template {
     source   = "level"
-    template = "{{ $l := lower .raw_level }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"warning\") }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
+    template = "{{ $l := lower (printf \"%s%s%s%s\" .l1 .l2 .l3 .l4) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"warning\") }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
   }
 
   stage.labels {

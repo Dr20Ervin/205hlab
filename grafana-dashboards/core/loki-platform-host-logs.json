@@ -56,7 +56,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -123,7 +124,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -190,7 +192,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -257,7 +260,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -341,7 +345,7 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum by (job, service) (count_over_time({service=~\"$service\", level=~\"$level\"}[$__interval]))",
+            "expr": "sum by (job, service) (count_over_time({job=~\".+\", service=~\"$service\", level=~\"$level\"}[$__interval]))",
             "legendFormat": "{{job}} / {{service}}",
             "queryType": "range",
             "refId": "A"

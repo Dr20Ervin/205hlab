@@ -29,9 +29,31 @@ loki.relabel "journal_filter" {
     target_label  = "service"
   }
 
+  // Normalize systemd priority keyword directly into low-cardinality `level`
+  rule {
+    replacement  = "info"
+    target_label = "level"
+  }
+
   rule {
     source_labels = ["__journal_priority_keyword"]
-    target_label  = "raw_level"
+    regex         = "emerg|alert|crit|err"
+    replacement   = "error"
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    regex         = "warning"
+    replacement   = "warn"
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    regex         = "debug"
+    replacement   = "debug"
+    target_label  = "level"
   }
 }
 
@@ -43,20 +65,5 @@ loki.source.journal "host_journal" {
   labels        = {
     job = "journald",
   }
-  forward_to = [loki.process.journal_normalize.receiver]
-}
-
-loki.process "journal_normalize" {
-  stage.template {
-    source   = "level"
-    template = "{{ $l := lower .raw_level }}{{ if or (eq $l \"emerg\") (eq $l \"alert\") (eq $l \"crit\") (eq $l \"err\") (eq $l \"error\") }}error{{ else if eq $l \"warning\" }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
-  }
-
-  stage.labels {
-    values = {
-      level = "",
-    }
-  }
-
   forward_to = [loki.write.default.receiver]
 }

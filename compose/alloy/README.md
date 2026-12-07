@@ -48,14 +48,14 @@
 
 ## 🚀 Host Prerequisites & Deployment
 
-### Step 1 — Provision Config Modules on Ubuntu Server (`/srv/alloy/config`)
+### Step 1 — Provision Config Modules on Ubuntu Server (`/srv/config/alloy`)
 
 ```bash
-sudo mkdir -p /srv/alloy/config
+sudo mkdir -p /srv/config/alloy
 for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy; do
-  sudo curl -fsSL "https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/config/${f}" -o "/srv/alloy/config/${f}"
+  sudo curl -fsSL "https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/config/${f}" -o "/srv/config/alloy/${f}"
 done
-sudo chmod 0644 /srv/alloy/config/*.alloy
+sudo chmod 0644 /srv/config/alloy/*.alloy
 ```
 
 ### Step 2 — Add Split-Horizon DNS & Authentik ForwardAuth
@@ -68,7 +68,7 @@ sudo chmod 0644 /srv/alloy/config/*.alloy
 Ensure [`compose/loki`](../loki/README.md) is healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
 - `FQDN=205hlab.com`
 - `TZ=UTC`
-- `ALLOY_CONFIG_DIR=/srv/alloy/config`
+- `ALLOY_CONFIG_DIR=/srv/config/alloy`
 - `TRAEFIK_LOGS_DIR=/srv/logs/traefik`
 
 ### Step 4 — Verify Readiness & Component Graph
@@ -115,5 +115,5 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 | :--- | :--- | :--- |
 | `FQDN` | Base domain for Traefik ForwardAuth router (`alloy.internal.<FQDN>`) | `205hlab.com` |
 | `TZ` | Container timezone (UTC) | `UTC` |
-| `ALLOY_CONFIG_DIR` | Host directory holding modular `*.alloy` pipeline files | `/srv/alloy/config` |
+| `ALLOY_CONFIG_DIR` | Host directory holding modular `*.alloy` pipeline files | `/srv/config/alloy` |
 | `TRAEFIK_LOGS_DIR` | Host directory containing Traefik `access.log` | `/srv/logs/traefik` |

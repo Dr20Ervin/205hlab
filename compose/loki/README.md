@@ -42,22 +42,22 @@
 
 ## 🚀 Host Prerequisites & Deployment
 
-### Step 1 — Provision Config on Ubuntu Server (`/srv/loki/config`)
+### Step 1 — Provision Config on Ubuntu Server (`/srv/config/loki`)
 
-Ensure `monitoring_network` already exists, then create `/srv/loki/config` and fetch `loki-config.yaml`:
+Ensure `monitoring_network` already exists, then create `/srv/config/loki` and fetch `loki-config.yaml`:
 
 ```bash
-sudo mkdir -p /srv/loki/config
-sudo curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/loki/config/loki-config.yaml -o /srv/loki/config/loki-config.yaml
-sudo chown -R 10001:10001 /srv/loki/config
-sudo chmod 0644 /srv/loki/config/loki-config.yaml
+sudo mkdir -p /srv/config/loki
+sudo curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/loki/config/loki-config.yaml -o /srv/config/loki/loki-config.yaml
+sudo chown -R 10001:10001 /srv/config/loki
+sudo chmod 0644 /srv/config/loki/loki-config.yaml
 ```
 
 ### Step 2 — Deploy `compose/loki` (Dockhand GitOps)
 
 In **Dockhand**, create/deploy the `loki` stack pointing to `compose/loki/compose.yaml` with:
 - `TZ=UTC`
-- `LOKI_CONFIG_DIR=/srv/loki/config`
+- `LOKI_CONFIG_DIR=/srv/config/loki`
 
 *(Deploy `loki` before [`compose/alloy`](../alloy/README.md) and [`compose/grafana`](../grafana/README.md) reloads.)*
 
@@ -82,4 +82,4 @@ docker exec prometheus wget -qO- http://loki:3100/loki/api/v1/labels
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `TZ` | Container timezone (kept UTC for log timestamp consistency) | `UTC` |
-| `LOKI_CONFIG_DIR` | Host directory containing `loki-config.yaml` | `/srv/loki/config` |
+| `LOKI_CONFIG_DIR` | Host directory containing `loki-config.yaml` | `/srv/config/loki` |
