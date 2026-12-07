@@ -77,7 +77,7 @@ Centralizing logs in an apartment homelab running salvaged bare-metal hardware i
 
 1. **Grafana Loki (`compose/loki/`):**
    - Runs as non-root `10001:10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, native `["CMD", "/usr/bin/loki", "-health"]` probe, and `1.0 CPU / 1G RAM` limits on `monitoring_network` only (zero host ports).
-   - Stores TSDB `v13` index and Snappy-compressed chunks on local SSD volume `loki-data` (`/loki`), with `/wal` (`256m`) and `/tmp` (`64m`) mounted on RAM `tmpfs`.
+   - Stores TSDB `v13` index and Snappy-compressed chunks on local SSD bind mount `/srv/loki-data` (`/loki`), with `/wal` (`256m`) and `/tmp` (`64m`) mounted on RAM `tmpfs`.
    - Enforces `336h` (**14-day**) retention via `compactor` (`compaction_interval: 1h`, `retention_enabled: true`, `delete_request_store: filesystem`), `chunk_idle_period: 1h`, `max_chunk_age: 2h`, and `max_streams_per_user: 1000`.
 2. **Grafana Alloy (`compose/alloy/`):**
    - Loads modular pipelines from `/srv/config/alloy` → `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`), persists checkpoints in `alloy-data` (`--storage.path=/var/lib/alloy/data`), and exposes its debug component UI LAN-only at `https://alloy.internal.205hlab.com` gated by `authentik@docker` ForwardAuth ([ADR-002](ADR-002-authentik-unified-iam.md)).

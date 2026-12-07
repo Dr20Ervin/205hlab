@@ -7,7 +7,7 @@
 
 > **Internal Push / Query Endpoint:** `http://loki:3100` *(Docker `monitoring_network` only)*  
 > **Metrics Endpoint:** `http://loki:3100/metrics`  
-> **Storage Backend:** Local SSD Named Volume (`loki-data`) + RAM `tmpfs` WAL (`/wal`)  
+> **Storage Backend:** Local SSD Bind Mount (`/srv/loki-data`) + RAM `tmpfs` WAL (`/wal`)
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/loki.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`Alloy Collector`](../alloy/README.md) · [`Grafana`](../grafana/README.md)
 
@@ -22,7 +22,7 @@
                                                                  ├── WAL: RAM tmpfs (/wal, 256M)
                                                                  │     • flush_on_shutdown: true
                                                                  │     • stop_grace_period: 60s (APC UPS safe)
-                                                                 ├── Chunks & TSDB Index: loki-data (/loki)
+                                                                 ├── Chunks & TSDB Index: /srv/loki-data (/loki)
                                                                  │     • chunk_idle_period: 1h / max_chunk_age: 2h
                                                                  │     • Compactor: hourly, 336h (14d) retention
                                                                  └── Metrics: /metrics ──► Prometheus (:9090)
@@ -30,7 +30,7 @@
 
 ### Design Guardrails
 
-- **Silent HDDs (`BinPool` Untouched):** Loki chunks and TSDB indexes are intentionally stored on the local SSD Docker volume (`loki-data`) rather than RustFS S3 (`BinPool` Hitachi 7200 RPM HDDs) to prevent continuous background seek noise in an apartment homelab.
+- **Silent HDDs (`BinPool` Untouched):** Loki chunks and TSDB indexes are intentionally stored on the local SSD bind mount (`/srv/loki-data`) rather than RustFS S3 (`BinPool` Hitachi 7200 RPM HDDs) to prevent continuous background seek noise in an apartment homelab.
 - **ADATA SU630 SSD Protection:**
   - **RAM `tmpfs` WAL:** `/wal` (`256m`, `uid=10001`, `gid=10001`) absorbs continuous small WAL appends in memory; `flush_on_shutdown: true` paired with `stop_grace_period: 60s` ensures the APC Back-UPS XS 950U / NUT shutdown sequence flushes in-flight logs cleanly to `/loki/chunks`.
   - **Relaxed Chunk Flushing:** `chunk_idle_period: 1h` and `max_chunk_age: 2h` batch Snappy-compressed chunks into larger sequential writes instead of constant small flushes.
@@ -42,14 +42,14 @@
 
 ## 🚀 Host Prerequisites & Deployment
 
-### Step 1 — Provision Config on Ubuntu Server (`/srv/config/loki`)
+### Step 1 — Provision Config & Data on Ubuntu Server (`/srv/config/loki`, `/srv/loki-data`)
 
-Ensure `monitoring_network` already exists, then create `/srv/config/loki` and fetch `loki-config.yaml`:
+Ensure `monitoring_network` already exists, then create `/srv/config/loki` and `/srv/loki-data` and fetch `loki-config.yaml`:
 
 ```bash
-sudo mkdir -p /srv/config/loki
+sudo mkdir -p /srv/config/loki /srv/loki-data
 sudo curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/loki/config/loki-config.yaml -o /srv/config/loki/loki-config.yaml
-sudo chown -R 10001:10001 /srv/config/loki
+sudo chown -R 10001:10001 /srv/config/loki /srv/loki-data
 sudo chmod 0644 /srv/config/loki/loki-config.yaml
 ```
 
@@ -58,6 +58,7 @@ sudo chmod 0644 /srv/config/loki/loki-config.yaml
 In **Dockhand**, create/deploy the `loki` stack pointing to `compose/loki/compose.yaml` with:
 - `TZ=UTC`
 - `LOKI_CONFIG_DIR=/srv/config/loki`
+- `LOKI_DATA_DIR=/srv/loki-data`
 
 *(Deploy `loki` before [`compose/alloy`](../alloy/README.md) and [`compose/grafana`](../grafana/README.md) reloads.)*
 
@@ -83,3 +84,4 @@ docker exec prometheus wget -qO- http://loki:3100/loki/api/v1/labels
 | :--- | :--- | :--- |
 | `TZ` | Container timezone (kept UTC for log timestamp consistency) | `UTC` |
 | `LOKI_CONFIG_DIR` | Host directory containing `loki-config.yaml` | `/srv/config/loki` |
+| `LOKI_DATA_DIR` | Host directory on `/srv` SSD for Loki TSDB indexes and chunks (`chown 10001:10001`) | `/srv/loki-data` |

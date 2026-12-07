@@ -37,7 +37,7 @@ services:
       - monitoring_network
     volumes:
       - ${LOKI_CONFIG_DIR:?LOKI_CONFIG_DIR Not defined}/loki-config.yaml:/etc/loki/loki-config.yaml:ro
-      - loki_data:/loki
+      - ${LOKI_DATA_DIR:?LOKI_DATA_DIR Not defined}:/loki
     healthcheck:
       test: ["CMD", "/usr/bin/loki", "-health"]
       interval: 30s
@@ -48,8 +48,3 @@ services:
 networks:
   monitoring_network:
     external: true
-
-volumes:
-  loki_data:
-    name: loki-data
-    driver: local
