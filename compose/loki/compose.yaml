@@ -1,0 +1,55 @@
+---
+services:
+  loki:
+    image: docker.io/grafana/loki:3.7.11
+    restart: unless-stopped
+    container_name: loki
+    hostname: 205hlab-loki
+    user: "10001:10001"
+    read_only: true
+    stop_grace_period: 60s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /wal:rw,noexec,nosuid,nodev,size=256m,uid=10001,gid=10001,mode=0700
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700
+    command:
+      - -config.file=/etc/loki/loki-config.yaml
+    environment:
+      - TZ=${TZ:-UTC}
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+    networks:
+      - monitoring_network
+    volumes:
+      - ${LOKI_CONFIG_DIR:?LOKI_CONFIG_DIR Not defined}/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki_data:/loki
+    healthcheck:
+      test: ["CMD", "/usr/bin/loki", "-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  monitoring_network:
+    external: true
+
+volumes:
+  loki_data:
+    name: loki-data
+    driver: local

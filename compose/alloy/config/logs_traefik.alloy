@@ -1,0 +1,41 @@
+local.file_match "traefik_access" {
+  path_targets = [{
+    __path__  = "/var/log/traefik/access.log",
+    job       = "traefik",
+    service   = "traefik",
+    container = "traefik",
+  }]
+}
+
+loki.source.file "traefik_access" {
+  targets       = local.file_match.traefik_access.targets
+  tail_from_end = true
+  forward_to    = [loki.process.traefik_access.receiver]
+}
+
+loki.process "traefik_access" {
+  stage.json {
+    expressions = {
+      start_utc = "StartUTC",
+      status    = "DownstreamStatus",
+    }
+  }
+
+  stage.timestamp {
+    source = "start_utc"
+    format = "RFC3339Nano"
+  }
+
+  stage.template {
+    source   = "level"
+    template = "{{ if regexMatch \"^5[0-9]{2}$\" .status }}error{{ else if regexMatch \"^4[0-9]{2}$\" .status }}warn{{ else }}info{{ end }}"
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}

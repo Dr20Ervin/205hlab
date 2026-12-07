@@ -3,13 +3,14 @@
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Telemetry](https://img.shields.io/badge/Metrics-Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io)
+[![Logs](https://img.shields.io/badge/Logs-Loki-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../loki/README.md)
 [![Reverse Proxy](https://img.shields.io/badge/Ingress-Traefik%20v3-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)
 
 > **Ingress URL:** `https://grafana.205hlab.com`  
 > **Upstream Project:** [grafana/grafana](https://github.com/grafana/grafana)  
 > **Category:** Observability & Telemetry
 
-Grafana is the operational dashboard and visualization platform for the `205hlab` production homelab. It aggregates metrics from Prometheus, host node exporters, container cAdvisor runtimes, PostgreSQL internals, Technitium DNS query statistics, OpenZFS pool storage, OpenWrt router throughput, and APC UPS power telemetry. It features automated single sign-on (SSO) with fine-grained Role-Based Access Control (RBAC) powered by Authentik application entitlements.
+Grafana is the operational dashboard and visualization platform for the `205hlab` production homelab. It aggregates metrics from Prometheus, host node exporters, container cAdvisor runtimes, PostgreSQL internals, Technitium DNS query statistics, OpenZFS pool storage, OpenWrt router throughput, and APC UPS power telemetry — alongside centralized logs from Grafana Loki and Grafana Alloy. It features automated single sign-on (SSO) with fine-grained Role-Based Access Control (RBAC) powered by Authentik application entitlements.
 
 ---
 
@@ -25,6 +26,7 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
 [ Grafana Container (:3000) ]
    ├── Generic OAuth / OIDC ──► Authentik Server (https://authentik.205hlab.com)
    ├── Metrics Data Source ──► Prometheus (:9090 on monitoring_network)
+   ├── Logs Data Source    ──► Grafana Loki (:3100 on monitoring_network)
    └── Persistent Storage ──► Named Volume: grafana-data (/var/lib/grafana)
 ```
 
@@ -122,7 +124,11 @@ environment:
    docker compose up -d
    ```
 
-3. **Verify SSO & Permissions**:
+3. **Add Data Sources & Git Sync (UI)**:
+   - Add **Prometheus** (`http://prometheus:9090`) and **Loki** (`http://loki:3100`) under **Connections → Data sources**.
+   - Dashboards in [`grafana-dashboards/`](../../grafana-dashboards/) sync via Grafana 13 Git Sync.
+
+4. **Verify SSO & Permissions**:
    Navigate to `https://grafana.205hlab.com`. Since `GF_AUTH_OAUTH_AUTO_LOGIN=true` is enabled, you are immediately routed through Authentik.
    - Users belonging to `grafana_admins` will have full Server Administration rights.
    - Users belonging to `grafana_editors` can build and edit dashboards.

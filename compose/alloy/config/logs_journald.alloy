@@ -1,0 +1,69 @@
+loki.relabel "journal_filter" {
+  forward_to = []
+
+  // Keep only security, container runtime, OpenZFS, UPS/NUT, and kernel events
+  rule {
+    source_labels = ["__journal__systemd_unit", "__journal_syslog_identifier", "__journal__transport"]
+    separator     = ";"
+    regex         = "(ssh(d)?\\.service|docker\\.service|containerd\\.service|zfs.*\\.service|zed\\.service|nut-.*\\.service|upsmon\\.service);.*|.*;(sshd|sudo|dockerd|zed|upsmon|upsd|nut-monitor|kernel);.*|.*;.*;kernel"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(.+?)(?:\\.service)?"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["service", "__journal_syslog_identifier"]
+    separator     = ";"
+    regex         = ";(.+)"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__journal__transport"]
+    regex         = "kernel"
+    replacement   = "kernel"
+    target_label  = "service"
+  }
+
+  // Normalize systemd priority keyword directly into low-cardinality `level`
+  rule {
+    replacement  = "info"
+    target_label = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    regex         = "emerg|alert|crit|err"
+    replacement   = "error"
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    regex         = "warning"
+    replacement   = "warn"
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    regex         = "debug"
+    replacement   = "debug"
+    target_label  = "level"
+  }
+}
+
+loki.source.journal "host_journal" {
+  max_age       = "12h"
+  // NOTE: Explicit path is required inside containers (see https://github.com/grafana/alloy/issues/924)
+  path          = "/var/log/journal"
+  relabel_rules = loki.relabel.journal_filter.rules
+  labels        = {
+    job = "journald",
+  }
+  forward_to = [loki.write.default.receiver]
+}

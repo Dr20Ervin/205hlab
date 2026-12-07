@@ -1,0 +1,69 @@
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "opt_in_containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_loki_enable"]
+    regex         = "true"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_loki_service"]
+    regex         = "(.+)"
+    target_label  = "service"
+  }
+
+  rule {
+    replacement  = "docker"
+    target_label = "job"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.opt_in_containers.output
+  forward_to = [loki.process.docker_logs.receiver]
+}
+
+loki.process "docker_logs" {
+  // Drop noisy routine RustFS info/debug stdout so S3 churn never hits the SSD
+  stage.match {
+    selector            = "{service=\"rustfs\"} !~ \"(?i)\\\\b(warn(ing)?|err(or)?|fatal|panic|crit(ical)?)\\\\b\""
+    action              = "drop"
+    drop_counter_reason = "rustfs_info_filtered"
+  }
+
+  // Extract raw severity token from JSON, logfmt, PostgreSQL, or bracketed prefixes
+  stage.regex {
+    expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DEBUG|INFO|WARN|WARNING|ERROR|ERR|FATAL|CRIT|CRITICAL)\\])"
+  }
+
+  stage.template {
+    source   = "level"
+    template = "{{ $l := lower (printf \"%s%s%s%s\" .l1 .l2 .l3 .l4) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"warning\") }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
