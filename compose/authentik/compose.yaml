@@ -35,6 +35,7 @@ services:
       - authentik_data:/data
       - authentik_templates:/templates
     labels:
+      - loki.enable=true
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.authentik_web.loadBalancer.server.port=9000
@@ -100,6 +101,8 @@ services:
       - authentik_data:/data
       - authentik_certs:/certs
       - authentik_templates:/templates
+    labels:
+      - loki.enable=true
 
 networks:
   authentik_backend:

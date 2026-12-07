@@ -22,6 +22,7 @@ services:
     volumes:
       - databasus_data:/databasus-data
     labels:
+      - loki.enable=true
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.databasus_web.loadBalancer.server.port=4005
@@ -83,6 +84,8 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    labels:
+      - loki.enable=true
 
 networks:
   postgres_network:

@@ -38,6 +38,8 @@ services:
       - traefik_network
       - postgres_network
       - monitoring_network
+    labels:
+      - loki.enable=true
     healthcheck:
       test: ["CMD", "cscli", "lapi", "status"]
       interval: 30s

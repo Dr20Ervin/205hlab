@@ -54,6 +54,7 @@ services:
       retries: 3
       start_period: 30s
     labels:
+      - loki.enable=true
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       # --- S3 API Endpoint (SigV4 Auth Only — NO ForwardAuth) ---

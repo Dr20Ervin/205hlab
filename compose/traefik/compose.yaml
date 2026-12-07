@@ -75,6 +75,7 @@ services:
       retries: 3
       start_period: 10s
     labels:
+      - loki.enable=true
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.middlewares.traefik_api_auth.basicauth.users=${TRAEFIK_API_BASICAUTH:?TRAEFIK_API_BASICAUTH Not defined}
