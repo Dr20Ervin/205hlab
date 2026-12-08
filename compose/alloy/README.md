@@ -1,4 +1,4 @@
-# Grafana Alloy — Unified Telemetry Collector (Logs & Metrics)
+# Grafana Alloy — Unified Telemetry Collector (Logs, Metrics & Traces)
 
 [![Alloy](https://img.shields.io/badge/Alloy-v1.22.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../authentik/README.md)

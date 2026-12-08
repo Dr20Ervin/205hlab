@@ -1,14 +1,14 @@
 # Grafana Dashboards — Production Observability & Telemetry
 
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
-[![Dashboards](https://img.shields.io/badge/Dashboards-16%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
+[![Dashboards](https://img.shields.io/badge/Dashboards-18%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory houses the version-controlled JSON exports of the **16 production Grafana dashboards** powering the observability stack for `205hlab`.
+This directory houses the version-controlled JSON exports of the **18 production Grafana dashboards** powering the observability stack for `205hlab`.
 
 Dashboards in this homelab are managed and imported directly within the Grafana web interface. Some were built from scratch for custom homelab telemetry, while others are community-created dashboards modified, tuned, and tailored to match the specific Prometheus metrics, labels, and hardware layout of this server.
 
@@ -47,10 +47,10 @@ flowchart TD
             CoreD["authentik · CrowdSec Metrics · PostgreSQL Database · Speedtest Tracker\nTechnitium DNS Exporter · Traefik Standalone · y0nei's cAdvisor"]
         end
         subgraph F2["📁 205hlab - Hardware"]
-            HardD["APC UPS Dashboard · Node Exporter Full\nOpenWRT · ZFS / Overview"]
+            HardD["APC UPS Dashboard · Node Exporter Full\nOpenWRT · PeaNUT Grafana · ZFS / Overview"]
         end
         subgraph F3["📁 205hlab - SaaS"]
-            SaasD["Qui overview"]
+            SaasD["Qui overview · RustFS Overview"]
         end
         subgraph F4["📁 205hlab - Logs"]
             LogsD["Security & Ingress Logs · Platform & Host Logs"]
@@ -94,8 +94,10 @@ In the Grafana interface, dashboards are organized into five dedicated folders: 
 | **`205hlab - Hardware`** | **APC UPS Dashboard** | [`hardware/apc-ups.json`](hardware/apc-ups.json) | Custom (Homelab) | Home Assistant (HAOS) | Battery charge percentage, input line voltage, real-time power load, runtime remaining |
 | **`205hlab - Hardware`** | **Node Exporter Full** | [`hardware/node-exporter-full.json`](hardware/node-exporter-full.json) | Community (Tuned) | `node-exporter:v1.13.1` | Bare-metal host CPU states, RAM breakdown, disk IOPS, TCP socket states, network rx/tx |
 | **`205hlab - Hardware`** | **OpenWRT** | [`hardware/openwrt.json`](hardware/openwrt.json) | Community (Adapted) | OpenWrt router exporter | Router CPU/RAM load, WAN/LAN interface throughput, NAT connection tracking table |
+| **`205hlab - Hardware`** | **PeaNUT Grafana** | [`hardware/PeaNUT Grafana.json`](hardware/PeaNUT%20Grafana.json) | Custom / Community | `peanut:8080/api/v1/metrics` | APC Back-UPS charge, runtime remaining, input/output voltage, real-time load |
 | **`205hlab - Hardware`** | **ZFS / Overview** | [`hardware/zfs.json`](hardware/zfs.json) | Community (Adapted) | `node-exporter` / `zfs_exporter` | OpenZFS pool health, ARC size and hit ratio, dataset compression, vdev error counts |
 | **`205hlab - SaaS`** | **Qui overview** | [`saas/qui-overview.json`](saas/qui-overview.json) | Custom / Modified | qui / qBittorrent | Active torrent counts, upload/download bandwidth, tracker status, session data |
+| **`205hlab - SaaS`** | **RustFS Overview** | [`saas/RustFS Overview.json`](saas/RustFS%20Overview.json) | Official (Adapted) | RustFS OTLP → Mimir | S3 storage capacity, bucket/object counts, API throughput, request latency |
 | **`205hlab - Logs`** | **Security & Ingress Logs** | [`logs/loki-security-ingress-logs.json`](logs/loki-security-ingress-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | Traefik JSON access logs (`4xx`/`5xx`, top routers/IPs), CrowdSec bans, Authentik auth/worker errors |
 | **`205hlab - Logs`** | **Platform & Host Logs** | [`logs/loki-platform-host-logs.json`](logs/loki-platform-host-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | PostgreSQL 18 warnings/errors, Databasus + verifier backups, RustFS errors, Ubuntu `journald` |
 | **`205hlab - Traces`** | **Traefik Traces & Ingress Logs** | [`traces/traefik-traces.json`](traces/traefik-traces.json) | Custom (Homelab) | Tempo + Loki + Mimir | Slow/error Traefik traces, connected `Traefik → Authentik` waterfalls, edge RPS, correlated `trace_id` JSON logs |
@@ -120,11 +122,13 @@ In the Grafana interface, dashboards are organized into five dedicated folders: 
 - **`APC UPS Dashboard`**: Physical power reliability. Ingests telemetry from the APC Back-UPS unit via Home Assistant's Prometheus integration, alerting to utility power outages, voltage dips, and battery health degradation.
 - **`Node Exporter Full`**: Exhaustive bare-metal host monitoring for the Ubuntu Server host. Tracks CPU states (user, system, iowait), physical disk queues, network interface drops, and system thermal sensors.
 - **`OpenWRT`**: Network gateway telemetry from the custom-flashed Xiaomi Redmi Router AX6S. Tracks router CPU load, NAT translation table occupancy, and per-VLAN interface bandwidth.
+- **`PeaNUT Grafana`**: Direct NUT exporter telemetry (`peanut:8080/api/v1/metrics`) tracking APC Back-UPS charge, runtime remaining, input/output voltage, and wattage load.
 - **`ZFS / Overview`**: OpenZFS storage integrity. Provides real-time visibility into the Adaptive Replacement Cache (ARC), L2ARC SSD hit rates, dirty data syncs, and scrub schedules across the media and persistent storage pools.
 
 ### 3. `205hlab - SaaS` (Household & Media Services)
 
 - **`Qui overview`**: BitTorrent client metrics. Tracks transfer rates for qBittorrent operating inside the Gluetun WireGuard tunnel, validating that network traffic strictly routes through the VPN interface without residential IP leakage.
+- **`RustFS Overview`**: S3 object storage telemetry shipped natively via RustFS OTLP into Grafana Mimir, tracking storage capacity, bucket/object counts, and API throughput/latency.
 
 ### 4. `205hlab - Logs` (Centralized Loki & Alloy Telemetry)
 

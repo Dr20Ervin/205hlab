@@ -10,7 +10,7 @@
 
 <br/>
 
-[![Release](https://img.shields.io/badge/Release-2026--12--07-0d1117?style=for-the-badge&labelColor=238636&color=238636)](https://github.com/Dr20Ervin/205hlab/releases)
+[![Release](https://img.shields.io/badge/Release-2026--12--09-0d1117?style=for-the-badge&labelColor=238636&color=238636)](https://github.com/Dr20Ervin/205hlab/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0d1117?style=for-the-badge&labelColor=1f6feb&color=1f6feb)](LICENSE)
 [![Host OS](https://img.shields.io/badge/Ubuntu%20Server%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com)
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose%20v2-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
@@ -28,7 +28,7 @@
 
 <br/>
 
-> *Snapshot Release `2026-12-07` — Production architecture baseline, running 24/7 at home.*
+> *Snapshot Release `2026-12-09` — Production architecture baseline, running 24/7 at home.*
 
 </div>
 
@@ -228,10 +228,10 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 <summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
-16 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five folders:
+18 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five folders:
 - **`205hlab - Core`:** `authentik` · `CrowdSec Metrics` · `PostgreSQL Database` · `Speedtest Tracker` · `Technitium DNS Exporter` · `Traefik Standalone Dashboard` · `cAdvisor`
-- **`205hlab - Hardware`:** `APC UPS Dashboard` · `Node Exporter Full` · `OpenWRT` · `ZFS / Overview`
-- **`205hlab - SaaS`:** `Qui overview`
+- **`205hlab - Hardware`:** `APC UPS Dashboard` · `Node Exporter Full` · `OpenWRT` · `PeaNUT Grafana` · `ZFS / Overview`
+- **`205hlab - SaaS`:** `Qui overview` · `RustFS Overview`
 - **`205hlab - Logs`:** `Security & Ingress Logs` · `Platform & Host Logs`
 - **`205hlab - Traces`:** `Traefik Traces & Ingress Logs` · `Authentik Traces & Identity Logs`
 
@@ -243,7 +243,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :--- | :--- | :--- |
 | [`paperless`](compose/paperless/) | **Paperless-ngx** + **Gotenberg 9** + **Apache Tika** + **Valkey 9** — OCR document archive stored on `BinPool`. | `paperless.205hlab.com` | OIDC |
 | [`mealie`](compose/mealie/) | **Mealie** — Household recipe manager and meal planner backed by PostgreSQL 18. | `mealie.205hlab.com` | OIDC |
-| [`freshrss`](compose/freshrss/) | **FreshRSS 1.30** — News reader + **Release Sentinel** tracking GitHub releases for all 26 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
+| [`freshrss`](compose/freshrss/) | **FreshRSS 1.30** — News reader + **Release Sentinel** tracking GitHub releases for all 34 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
 | [`reactive-resume`](compose/reactive-resume/) | **Reactive Resume v6** + **Valkey 9** — Self-hosted CV builder backed by PostgreSQL 18. | `resume.205hlab.com` | OIDC |
 | [`vikunja`](compose/vikunja/) | **Vikunja** — Task manager & recurring homelab maintenance reminders (CalDAV sync, PG18 backend). | `vikunja.205hlab.com` | OIDC |
 | [`searxng`](compose/searxng/) | **SearXNG** + **Gluetun (WireGuard/AirVPN)** + **Valkey 9** — Privacy metasearch routing outbound queries over VPN to avoid ISP rate limits. | `search.205hlab.com` | ForwardAuth |
@@ -306,7 +306,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-012)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
-├── grafana-dashboards/                   # 14 versioned JSON dashboards (core, hardware, saas, logs)
+├── grafana-dashboards/                   # 18 versioned JSON dashboards (core, hardware, saas, logs, traces)
 └── README.md
 ```
 
