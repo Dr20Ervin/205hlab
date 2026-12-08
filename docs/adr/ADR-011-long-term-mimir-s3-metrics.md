@@ -99,6 +99,6 @@ Deploying a long-term S3 metrics backend in an apartment bare-metal homelab (`i7
 ## Compliance & Verification (Fitness Functions)
 
 - **CI Compose Validation:** [`.github/workflows/validate-compose.yml`](../../.github/workflows/validate-compose.yml) validates [`compose/mimir/compose.yaml`](../../compose/mimir/compose.yaml), [`compose/alloy/compose.yaml`](../../compose/alloy/compose.yaml), and [`compose/rustfs/compose.yaml`](../../compose/rustfs/compose.yaml) against their `example.env` templates.
-- **Readiness & Scrape Parity:** `docker exec grafana wget -qO- http://mimir:9009/ready` returns `ready`; Alloy UI (`https://alloy.internal.205hlab.com`) shows all 20 targets `UP` and `mimir_ingester_memory_series` increments.
+- **Readiness & Scrape Parity:** `docker exec grafana wget -qO- http://mimir:9009/ready` returns `ready`; Alloy UI (`https://alloy.internal.205hlab.com`) shows all 20 targets `UP` and `cortex_ingester_memory_series` increments.
 - **S3 Block Flushing & Quiet HDDs:** RustFS `mimir-blocks` receives 2-hour ULID block directories and `zpool iostat BinPool 5` shows zero continuous writes outside the 2h upload / 6h compactor windows.
-- **Lossless Backfill:** `mimirtool backfill` uploads `/srv/prometheus-data/01*` and Grafana displays continuous 30-day history across existing dashboards.
+- **Lossless Backfill:** `mimirtool blocks split` + `mimirtool backfill` uploads `/srv/prometheus-data/data/01*` (`cortex_bucket_store_blocks_loaded > 0`) and Grafana displays continuous history across existing dashboards.

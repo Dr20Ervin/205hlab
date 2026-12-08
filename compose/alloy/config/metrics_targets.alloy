@@ -8,8 +8,4 @@ prometheus.remote_write "mimir" {
       max_samples_per_send = 2000
     }
   }
-
-  external_labels = {
-    cluster = "205hlab",
-  }
 }

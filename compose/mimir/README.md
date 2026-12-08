@@ -79,7 +79,7 @@
 Ensure `monitoring_network` and `s3_network` exist, then provision host directories owned by `10001:10001`:
 
 ```bash
-sudo mkdir -p /srv/config/mimir /srv/mimir-data
+sudo mkdir -p /srv/config/mimir /srv/mimir-data/compactor
 sudo curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/mimir/config/mimir-config.yaml -o /srv/config/mimir/mimir-config.yaml
 sudo chown -R 10001:10001 /srv/config/mimir /srv/mimir-data
 sudo chmod 0644 /srv/config/mimir/mimir-config.yaml
@@ -99,18 +99,38 @@ Deploy `compose/mimir/compose.yaml` in **Dockhand** before redeploying [`compose
 
 ### Step 4 — Backfill Historical Prometheus TSDB Blocks (`mimirtool`)
 
-If migrating historical blocks from `/srv/prometheus-data`:
+If migrating historical blocks from `/srv/prometheus-data/data`:
 
 1. Stop `prometheus` cleanly so its active WAL flushes into immutable ULID directories (`01*`).
-2. Confirm `compactor_block_upload_enabled: true` is set under `limits:` in `mimir-config.yaml` and Mimir reports `ready`.
-3. Run `mimirtool backfill` against `/srv/prometheus-data` mounted read-only:
+2. Confirm `compactor_block_upload_enabled: true` is set under `limits:` in `mimir-config.yaml`, `/srv/mimir-data/compactor` exists (`chown 10001:10001`), and Mimir reports `ready`.
+3. Prometheus compacts older history into multi-day blocks, whereas Mimir caps uploaded blocks at `24h` UTC boundaries. Split oversized blocks first, then upload them with `mimirtool backfill`:
    ```bash
+   # 1. Split >24h Prometheus blocks into Mimir-compliant 24h UTC-aligned blocks
+   sudo mkdir -p /srv/mimir-backfill-tmp && sudo chmod 777 /srv/mimir-backfill-tmp
+   docker run --rm \
+     -v /srv/prometheus-data/data:/input:ro \
+     -v /srv/mimir-backfill-tmp:/output \
+     docker.io/grafana/mimirtool:3.2.7 blocks split \
+     --backend=filesystem \
+     --filesystem.dir=/input \
+     --output.dir=/output \
+     --max-block-duration=24h \
+     --block-concurrency=2 \
+     --full \
+     --verify-blocks
+
+   # 2. Upload split blocks into Mimir
+   BLOCKS=$(cd /srv/mimir-backfill-tmp && printf '/tsdb/%s ' 01*)
    docker run --rm --network monitoring_network \
-     -v /srv/prometheus-data:/tsdb:ro \
+     -v /srv/mimir-backfill-tmp:/tsdb:ro \
      docker.io/grafana/mimirtool:3.2.7 backfill \
      --address=http://mimir:9009 \
      --id=anonymous \
-     /tsdb/01*
+     $BLOCKS
+
+   # 3. Clean up staging dir and restart Mimir so store-gateway loads the new bucket index immediately
+   sudo rm -rf /srv/mimir-backfill-tmp
+   docker restart mimir
    ```
 
 ### Step 5 — Grafana 13 Cutover & Verification
@@ -123,8 +143,8 @@ In **Grafana → Connections → Data sources → Prometheus**, edit the existin
 # 1. Verify readiness over monitoring_network
 docker exec grafana wget -qO- http://mimir:9009/ready
 
-# 2. Verify active series & ingestion metrics
-docker exec grafana wget -qO- http://mimir:9009/metrics | grep mimir_ingester_memory_series
+# 2. Verify active series, ingestion metrics, and loaded S3 blocks
+docker exec grafana wget -qO- http://mimir:9009/metrics | grep -E 'cortex_ingester_memory_series|cortex_bucket_store_blocks_loaded'
 
 # 3. Verify BinPool HDDs stay idle between 2h block flushes and 6h compactor runs
 zpool iostat BinPool 5

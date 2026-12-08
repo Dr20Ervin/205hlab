@@ -8,7 +8,7 @@
 > **Web UI (Component Graph):** `https://alloy.internal.205hlab.com` *(LAN-only + Authentik ForwardAuth)*  
 > **Internal Metrics Endpoint:** `http://alloy:12345/metrics` *(Docker `monitoring_network`)*  
 > **Loki Target:** `http://loki:3100/loki/api/v1/push` (`5s` / `1MiB` batching)  
-> **Mimir Target:** `http://mimir:9009/api/v1/push` (`remote_write`, `cluster="205hlab"`)  
+> **Mimir Target:** `http://mimir:9009/api/v1/push` (`remote_write`)  
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana`](../grafana/README.md)
 
@@ -47,7 +47,6 @@
                                    ▼
                 [ metrics_targets.alloy (prometheus.remote_write) ]
                   • queue_config: 10000 capacity / 4 shards / 2000 batch
-                  • external_labels: cluster="205hlab"
                                    │
                                    ▼
                     http://mimir:9009/api/v1/push
