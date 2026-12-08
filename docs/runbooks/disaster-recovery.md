@@ -243,6 +243,7 @@ Use this procedure when recovering `205hlab` onto a replacement SSD or freshly i
 ```bash
 docker network create traefik_network
 docker network create postgres_network
+docker network create s3_network
 docker network create monitoring_network
 docker network create servarr_backend
 

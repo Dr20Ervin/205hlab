@@ -2,7 +2,7 @@
 
 [![Mimir](https://img.shields.io/badge/Mimir-3.2.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/mimir/)
 [![Storage](https://img.shields.io/badge/Object%20Storage-RustFS%20S3-005C8A?style=for-the-badge)](../rustfs/README.md)
-[![Retention](https://img.shields.io/badge/Retention-365%20Days%20(S3)-2ea44f?style=for-the-badge)](https://grafana.com/docs/mimir/latest/configure/about-block-retention/)
+[![Retention](https://img.shields.io/badge/Retention-365%20Days%20(S3)-2ea44f?style=for-the-badge)](https://grafana.com/docs/mimir/latest/configure/configure-metrics-storage-retention/)
 [![Stack](https://img.shields.io/badge/Observability-Full%20LGTM-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../grafana/README.md)
 
 > **Internal API / PromQL Endpoint:** `http://mimir:9009/prometheus` *(Docker `monitoring_network` only)*  

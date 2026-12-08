@@ -25,7 +25,7 @@
                                                                  ├── Chunks & TSDB Index: /srv/loki-data (/loki)
                                                                  │     • chunk_idle_period: 1h / max_chunk_age: 2h
                                                                  │     • Compactor: hourly, 336h (14d) retention
-                                                                 └── Metrics: /metrics ──► Prometheus (:9090)
+                                                                 └── Metrics: /metrics ──► Alloy (:12345) ──► Mimir (:9009)
 ```
 
 ### Design Guardrails
@@ -71,9 +71,9 @@ docker exec loki /usr/bin/loki -health
 # 2. Confirm /wal is mounted as tmpfs (not writing to SSD)
 docker inspect loki --format '{{json .HostConfig.Tmpfs}}'
 
-# 3. Query Loki readiness & labels via Grafana or Prometheus container on monitoring_network
-docker exec prometheus wget -qO- http://loki:3100/ready
-docker exec prometheus wget -qO- http://loki:3100/loki/api/v1/labels
+# 3. Query Loki readiness & labels via Grafana container on monitoring_network
+docker exec grafana wget -qO- http://loki:3100/ready
+docker exec grafana wget -qO- http://loki:3100/loki/api/v1/labels
 ```
 
 ---
