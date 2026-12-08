@@ -68,6 +68,9 @@ alertmanager_storage:
   filesystem:
     dir: /data/alertmanager
 
+query_scheduler:
+  max_outstanding_requests_per_tenant: 2048
+
 limits:
   compactor_blocks_retention_period: ${MIMIR_RETENTION_PERIOD:-365d}
   compactor_block_upload_enabled: true
