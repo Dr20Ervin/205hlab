@@ -1,0 +1,45 @@
+---
+services:
+  tempo:
+    image: docker.io/grafana/tempo:3.1.1
+    restart: unless-stopped
+    container_name: tempo
+    hostname: 205hlab-tempo
+    user: "10001:10001"
+    read_only: true
+    stop_grace_period: 30s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700
+    command:
+      - -config.file=/etc/tempo/tempo-config.yaml
+    environment:
+      - TZ=${TZ:-UTC}
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+    networks:
+      - monitoring_network
+    volumes:
+      - ${TEMPO_CONFIG_DIR:?TEMPO_CONFIG_DIR Not defined}/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - ${TEMPO_DATA_DIR:?TEMPO_DATA_DIR Not defined}:/var/tempo
+    # Distroless upstream image omits shell/wget/curl; liveness is monitored externally
+    # via Alloy scrape (up{job="tempo"}) and http://tempo:3200/ready on monitoring_network.
+
+networks:
+  monitoring_network:
+    external: true
