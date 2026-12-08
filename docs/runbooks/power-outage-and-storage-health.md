@@ -79,7 +79,7 @@ Once utility power stabilizes and the **Fujitsu ESPRIMO P710** boots back into U
    ```bash
    uptime
    timedatectl status
-   docker network ls | grep -E "traefik_network|postgres_network|monitoring_network|servarr_backend"
+   docker network ls | grep -E "traefik_network|postgres_network|s3_network|monitoring_network|servarr_backend"
    ```
    *(Verify clock synchronization — DNSSEC validation on `dns.205hlab.com` and TOTP/OIDC tokens in Authentik require accurate system time.)*
 
@@ -87,7 +87,7 @@ Once utility power stabilizes and the **Fujitsu ESPRIMO P710** boots back into U
    ```bash
    docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.State}}" | grep -v "Up .* (healthy)"
    ```
-   Confirm core dependency startup order (`traefik`, `postgres`, `databasus`, `authentik`, `technitium`) came up cleanly.
+   Confirm core dependency startup order (`traefik`, `postgres`, `rustfs`, `databasus`, `authentik`, `technitium`) came up cleanly. *(Distroless containers such as `mimir` and `postgres-exporter` omit shell healthchecks by design and verify liveness via `up{job=...}` / `/ready`.)*
 
 3. **Verify DNS Catalog Zone re-synchronization with `technitium-aux`:**
    Follow Procedure 2 in [`dns-failover-and-sync.md`](dns-failover-and-sync.md#-procedure-2-auditing--forcing-rfc-catalog-zone-synchronization) if SOA serials drifted while primary was offline.

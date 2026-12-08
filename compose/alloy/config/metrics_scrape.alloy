@@ -1,0 +1,73 @@
+// Standard internal targets (30s interval, /metrics path)
+prometheus.scrape "infra_standard" {
+  targets = [
+    { "__address__" = "node-exporter:9100",             "job" = "node-exporter" },
+    { "__address__" = "cadvisor:8080",                  "job" = "cadvisor" },
+    { "__address__" = "technitium-exporter:9105",       "job" = "technitium" },
+    { "__address__" = "openwrt.mngt.205hlab.com:9100",  "job" = "openwrt" },
+    { "__address__" = "authentik-server:9300",          "job" = "authentik" },
+    { "__address__" = "authentik-worker:9300",          "job" = "authentik" },
+    { "__address__" = "qui:9074",                       "job" = "qui" },
+    { "__address__" = "traefik:9090",                   "job" = "traefik" },
+    { "__address__" = "uptime-kuma:3001",               "job" = "uptime-kuma" },
+    { "__address__" = "postgres-exporter:9187",         "job" = "postgres-exporter" },
+    { "__address__" = "zfs-exporter:9134",              "job" = "zfs" },
+    { "__address__" = "crowdsec:6060",                  "job" = "crowdsec" },
+    { "__address__" = "loki:3100",                      "job" = "loki" },
+    { "__address__" = "localhost:12345",                "job" = "alloy" },
+    { "__address__" = "mimir:9009",                     "job" = "mimir" },
+  ]
+  scrape_interval = "30s"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+// Custom paths & intervals
+prometheus.scrape "pea_nut" {
+  targets         = [{ "__address__" = "peanut:8080", "job" = "peanut" }]
+  metrics_path    = "/api/v1/metrics"
+  scrape_interval = "30s"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.scrape "speedtest_tracker" {
+  targets         = [{ "__address__" = "speedtest-tracker:80", "job" = "speedtest-tracker" }]
+  metrics_path    = "/prometheus"
+  scrape_interval = "60s"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.scrape "smartctl_exporter" {
+  targets         = [{ "__address__" = "smartctl-exporter:9633", "job" = "smartctl-exporter" }]
+  scrape_interval = "60s"
+  scrape_timeout  = "15s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+// Authenticated targets (credentials injected via Dockhand env vars)
+prometheus.scrape "dockhand" {
+  targets         = [{ "__address__" = "dockhand:3000", "job" = "dockhand" }]
+  bearer_token    = sys.env("DOCKHAND_API_KEY")
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.scrape "hass" {
+  targets         = [{ "__address__" = "x540sa.mngt.205hlab.com:8123", "job" = "hass" }]
+  metrics_path    = "/api/prometheus"
+  bearer_token    = sys.env("HASS_API_TOKEN")
+  scrape_interval = "60s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.scrape "haos_node_exporter" {
+  targets         = [{ "__address__" = "x540sa.mngt.205hlab.com:9100", "job" = "haos_node-exporter" }]
+  scrape_interval = "30s"
+  basic_auth {
+    username = sys.env("HAOS_EXPORTER_USER")
+    password = sys.env("HAOS_EXPORTER_PASSWORD")
+  }
+  forward_to = [prometheus.remote_write.mimir.receiver]
+}

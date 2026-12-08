@@ -177,7 +177,7 @@ These services do not implement native OIDC or are hardened by enforcing zero-tr
 | **MyIP** | `myip.internal.205hlab.com` | ForwardAuth | `myip_users` | [`compose/network-mon/`](../network-mon/) |
 | **Omni-Tools** | `omni.205hlab.com` | ForwardAuth | `web-tools_users` | [`compose/web-tools/`](../web-tools/) |
 | **PeaNUT** | `nut.internal.205hlab.com` | ForwardAuth | `grafana_admins` | [`compose/peanut/`](../peanut/) |
-| **Prometheus** | `prometheus.internal.205hlab.com` | ForwardAuth | `grafana_admins` | [`compose/prometheus/`](../prometheus/) |
+| **Prometheus** *(Archived)* | `prometheus.internal.205hlab.com` | ForwardAuth | `grafana_admins` | [`archived/compose/prometheus/`](../../archived/compose/prometheus/) |
 | **Prowlarr** | `prowlarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |
 | **qBittorrent** | *(internal / gluetun)* | ForwardAuth | `qui_users` | [`compose/downloaderr/`](../downloaderr/) |
 | **Radarr** | `radarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |

@@ -3,7 +3,7 @@
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Dashboards](https://img.shields.io/badge/Dashboards-14%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-4%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
-[![Metrics](https://img.shields.io/badge/Data%20Source-Prometheus%20v3-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../compose/prometheus/)
+[![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
@@ -33,9 +33,9 @@ flowchart TD
         Qui["qui / qBittorrent\nDownload/Upload Rates"]
     end
 
-    subgraph TSDB["Time-Series & Log Engines"]
-        Prometheus["Prometheus TSDB (:9090)\n30-Day Retention, 50 GB Cap"]
-        Alloy["Grafana Alloy (:12345)\nCurated Traefik / Opt-In Docker / Journald"]
+    subgraph TSDB["Full LGTM Engine & Object Storage"]
+        Alloy["Grafana Alloy (:12345)\nUnified 20 Metric Scrapes + Logs"]
+        Mimir["Grafana Mimir (:9009)\n24h SSD TSDB + 365d RustFS S3"]
         Loki["Grafana Loki (:3100)\n14-Day Retention, RAM tmpfs WAL"]
     end
 
@@ -54,9 +54,10 @@ flowchart TD
         end
     end
 
-    DataSources -->|Scraped by Prometheus| Prometheus
+    DataSources -->|Scraped by Alloy| Alloy
+    Alloy -->|remote_write| Mimir
     Alloy -->|HTTP Push| Loki
-    Prometheus -->|PromQL Queries| Visualization
+    Mimir -->|PromQL Queries| Visualization
     Loki -->|LogQL Queries| Visualization
     Visualization --> F1
     Visualization --> F2
@@ -136,7 +137,7 @@ Dashboards are imported and managed manually via the Grafana web interface. If m
    - Files in `hardware/` $\rightarrow$ select folder **`205hlab - Hardware`**
    - Files in `saas/` $\rightarrow$ select folder **`205hlab - SaaS`**
    - Files in `logs/` $\rightarrow$ select folder **`205hlab - Logs`**
-5. Select the **Prometheus** (or **Loki** for `loki-*.json` dashboards) data source when prompted.
+5. Select the **Prometheus (Mimir)** (`http://mimir:9009/prometheus`) or **Loki** (`loki-*.json` dashboards) data source when prompted.
 6. Click **Import**.
 
 ---

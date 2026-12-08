@@ -10,6 +10,7 @@
 
 - **Databasus** nightly PostgreSQL 18 backup archives (`databasus-backups`)
 - **Dockhand** Restic volume snapshots (`dockhand-backups`)
+- **Grafana Mimir** long-term TSDB blocks (`mimir-blocks`)
 - **Future Workloads** such as Immich backup repositories (`immich-backups`) and S3-native applications
 
 RustFS runs in **Single-Node Single-Drive (SNSD)** mode (`RUSTFS_VOLUMES=/data`) on a dedicated OpenZFS dataset (`BinPool/rustfs`), delegating drive redundancy, bit-rot protection, compression, and snapshots to ZFS without double-parity write amplification.
@@ -23,7 +24,7 @@ RustFS runs in **Single-Node Single-Drive (SNSD)** mode (`RUSTFS_VOLUMES=/data`)
 | **S3 API (Internal Docker)** | `http://rustfs:9000` | `s3_network` | AWS SigV4 (`AccessKey` / `SecretKey`) |
 | **S3 API (LAN HTTPS)** | `https://s3.internal.205hlab.com` | `traefik_network` (LAN-only DNS) | AWS SigV4 (`AccessKey` / `SecretKey`) — **No ForwardAuth** |
 | **Web Management Console** | `https://s3-console.internal.205hlab.com` | `traefik_network` (LAN-only DNS) | **Native Authentik OIDC (Method 1)** |
-| **Telemetry (OTLP Push)** | `http://prometheus:9090/api/v1/otlp` | `monitoring_network` | Internal bridge |
+| **Telemetry (OTLP Push)** | `http://mimir:9009/otlp` | `monitoring_network` | Internal bridge |
 
 > [!IMPORTANT]
 > The S3 API router (`s3.internal.205hlab.com`) intentionally omits Traefik's `authentik@docker` ForwardAuth middleware because S3 clients authenticate using AWS SigV4 request signing rather than browser sessions. Access is bounded to LAN via split-horizon Technitium DNS and scoped per-bucket IAM credentials.
@@ -72,7 +73,7 @@ Add internal `A` (or `CNAME`) records in the `internal.205hlab.com` zone pointin
    - **Include claims in id_token:** Enabled
    - **Access Policy:** Bind to your admin group (e.g., `rustfs_admins` / `homelab_admins`).
 3. Copy the **Client ID** and **Client Secret** into Dockhand's encrypted vault.
-4. Because Technitium split-horizon DNS resolves `authentik.205hlab.com` to a private LAN IP, `RUSTFS_OUTBOUND_ALLOW_ORIGINS` is preconfigured in `compose.yaml` to allow `https://authentik.205hlab.com:443` and `http://prometheus:9090` past RustFS's built-in SSRF egress filter.
+4. Because Technitium split-horizon DNS resolves `authentik.205hlab.com` to a private LAN IP, `RUSTFS_OUTBOUND_ALLOW_ORIGINS` is preconfigured in `compose.yaml` to allow `https://authentik.205hlab.com:443` and `http://mimir:9009` past RustFS's built-in SSRF egress filter.
 
 ### 5. Generate Root Credentials
 
@@ -92,6 +93,7 @@ Create dedicated buckets and scoped service access keys inside the RustFS Consol
 | :--- | :--- | :--- | :--- |
 | `databasus-backups` | Databasus (`compose/databasus`) | Enabled | `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucket` on `databasus-backups` |
 | `dockhand-backups` | Dockhand Restic engine | Optional (Restic deduplicates) | Read/Write scoped to `dockhand-backups` |
+| `mimir-blocks` | Grafana Mimir (`compose/mimir`) | **Disabled (OFF)** | `mimir-rw` policy scoped to `mimir-blocks` (`mimir-svc`) |
 | `immich-backups` | Future Immich Restic/Rclone backup job | Optional | Read/Write scoped to `immich-backups` |
 
 ### Wiring Databasus to RustFS

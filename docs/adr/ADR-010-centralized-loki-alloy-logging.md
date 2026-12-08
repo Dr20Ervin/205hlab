@@ -6,13 +6,13 @@
 | **Date** | `2026-12` |
 | **Deciders** | Vajda Ervin-Oliver |
 | **Domain** | Observability & Telemetry |
-| **Related Stacks** | [`compose/loki/`](../../compose/loki/), [`compose/alloy/`](../../compose/alloy/), [`compose/grafana/`](../../compose/grafana/), [`compose/prometheus/`](../../compose/prometheus/), [`power-outage-and-storage-health.md`](../runbooks/power-outage-and-storage-health.md) |
+| **Related Stacks** | [`compose/loki/`](../../compose/loki/), [`compose/alloy/`](../../compose/alloy/), [`compose/grafana/`](../../compose/grafana/), [`archived/compose/prometheus/`](../../archived/compose/prometheus/), [`power-outage-and-storage-health.md`](../runbooks/power-outage-and-storage-health.md) |
 
 ---
 
 ## Context and Problem Statement
 
-`205hlab` already collects rich time-series metrics via **Prometheus v3** ([`compose/prometheus/`](../../compose/prometheus/)) and visualizes them in **Grafana 13** ([`compose/grafana/`](../../compose/grafana/)), while **CrowdSec** parses Traefik's JSON access log for behavioral IPS ([`compose/crowdsec/`](../../compose/crowdsec/)). However, investigating HTTP 4xx/5xx edge spikes, Authentik authentication failures, PostgreSQL 18 diagnostics, nightly `databasus-verifier` backup runs, RustFS S3 warnings, or Ubuntu host `journald` events (`sshd`, `sudo`, OpenZFS `zed`, APC UPS `nut`) still requires SSHing into the server and running ad-hoc `docker logs` or `journalctl` commands.
+`205hlab` already collects rich time-series metrics via **Prometheus v3** ([`compose/prometheus/`](../../archived/compose/prometheus/)) and visualizes them in **Grafana 13** ([`compose/grafana/`](../../compose/grafana/)), while **CrowdSec** parses Traefik's JSON access log for behavioral IPS ([`compose/crowdsec/`](../../compose/crowdsec/)). However, investigating HTTP 4xx/5xx edge spikes, Authentik authentication failures, PostgreSQL 18 diagnostics, nightly `databasus-verifier` backup runs, RustFS S3 warnings, or Ubuntu host `journald` events (`sshd`, `sudo`, OpenZFS `zed`, APC UPS `nut`) still requires SSHing into the server and running ad-hoc `docker logs` or `journalctl` commands.
 
 Centralizing logs in an apartment homelab running salvaged bare-metal hardware introduces strict physical constraints:
 

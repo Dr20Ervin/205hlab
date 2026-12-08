@@ -118,4 +118,4 @@ All exporters communicate over the isolated `monitoring_network` and expose stan
 
 - Host and hardware exporters (`node-exporter`, `cadvisor`, `smartctl-exporter`) implement built-in HTTP healthchecks via `wget` (e.g. `http://localhost:9100/`, `http://localhost:9633/metrics`).
 - `postgres-exporter` (`ghcr.io/nbari/pg_exporter`) intentionally omits a container `wget` healthcheck due to its minimal Rust runtime image; its liveness and database connectivity are monitored directly by Prometheus via `up{job="postgres-exporter"}`, `pg_up`, and `--collector.exporter` self-monitoring metrics.
-- Prometheus scrapes `postgres-exporter` every 30s (`scrape_timeout: 10s`) and continuously scrapes all other exporters according to [`compose/prometheus/config/prometheus.yaml`](../prometheus/config/prometheus.yaml).
+- Grafana Alloy scrapes `postgres-exporter` every 30s (`scrape_timeout: 10s`) and continuously scrapes all other exporters according to [`compose/alloy/config/metrics_scrape.alloy`](../alloy/config/metrics_scrape.alloy) before shipping to [`compose/mimir`](../mimir/README.md).

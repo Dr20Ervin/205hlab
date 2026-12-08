@@ -1,0 +1,11 @@
+prometheus.remote_write "mimir" {
+  endpoint {
+    url = "http://mimir:9009/api/v1/push"
+
+    queue_config {
+      capacity             = 10000
+      max_shards           = 4
+      max_samples_per_send = 2000
+    }
+  }
+}

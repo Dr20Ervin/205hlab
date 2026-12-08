@@ -22,7 +22,7 @@ services:
       - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY Not defined}
       - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY Not defined}
       # Native Authentik OIDC (Method 1 - ADR-002)
-      # Allowlist internal split-horizon IdP & Prometheus origins past RustFS SSRF egress filter
+      # Allowlist internal split-horizon IdP & Mimir origins past RustFS SSRF egress filter
       - RUSTFS_OUTBOUND_ALLOW_ORIGINS=${RUSTFS_OUTBOUND_ALLOW_ORIGINS:?RUSTFS_OUTBOUND_ALLOW_ORIGINS Not defined}
       - RUSTFS_BROWSER_REDIRECT_URL=https://s3-console.internal.${FQDN:?FQDN Not defined}
       - RUSTFS_IDENTITY_OPENID_ENABLE=${RUSTFS_IDENTITY_OPENID_ENABLE:-true}
@@ -34,10 +34,10 @@ services:
       - RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM=${RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM:-policy}
       - RUSTFS_IDENTITY_OPENID_ROLES_CLAIM=${RUSTFS_IDENTITY_OPENID_ROLES_CLAIM:-}
       - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=${RUSTFS_IDENTITY_OPENID_DISPLAY_NAME:-Authentik SSO}
-      # Observability -> Prometheus v3 native OTLP receiver
+      # Observability -> Grafana Mimir native OTLP receiver
       - RUSTFS_OBS_LOGGER_LEVEL=${RUSTFS_OBS_LOGGER_LEVEL:-info}
       - RUSTFS_OBS_LOG_DIRECTORY=/logs
-      - RUSTFS_OBS_ENDPOINT=${RUSTFS_OBS_ENDPOINT:-http://prometheus:9090/api/v1/otlp}
+      - RUSTFS_OBS_ENDPOINT=${RUSTFS_OBS_ENDPOINT:-http://mimir:9009/otlp}
       - RUSTFS_OBS_METRICS_EXPORT_ENABLED=${RUSTFS_OBS_METRICS_EXPORT_ENABLED:-true}
       - OTEL_RESOURCE_ATTRIBUTES=service.name=rustfs,rustfs.cluster.id=205hlab-prod
     volumes:

@@ -6,7 +6,7 @@
 | **Date** | `2026-12` |
 | **Deciders** | Vajda Ervin-Oliver |
 | **Domain** | Data Tier & Backup Architecture |
-| **Related Stacks** | [`compose/rustfs/`](../../compose/rustfs/), [`compose/databasus/`](../../compose/databasus/), [`compose/prometheus/`](../../compose/prometheus/), [`disaster-recovery.md`](../runbooks/disaster-recovery.md) |
+| **Related Stacks** | [`compose/rustfs/`](../../compose/rustfs/), [`compose/databasus/`](../../compose/databasus/), [`archived/compose/prometheus/`](../../archived/compose/prometheus/), [`disaster-recovery.md`](../runbooks/disaster-recovery.md) |
 
 ---
 
@@ -77,7 +77,7 @@ The primary Ubuntu Server (`i7-3770`, 32 GB DDR3) operates a single **2× 4 TB O
 3. **Split Routing, SSRF Egress Allowlist & Bounded Auth Exception (ADR-002):**
    - **Web Console (`https://s3-console.internal.205hlab.com` → `:9001`):** LAN-only via Technitium split-horizon DNS and protected by **Native Authentik OIDC (Method 1)** using a dedicated `rustfs_policy` scope mapping (`policy` ID-token claim → `consoleAdmin` / `readonly`). Because Technitium split-horizon DNS resolves `authentik.205hlab.com` to a private LAN IP, `RUSTFS_OUTBOUND_ALLOW_ORIGINS` explicitly allowlists `https://authentik.205hlab.com:443` and `http://prometheus:9090` past RustFS's built-in SSRF egress filter.
    - **S3 API (`https://s3.internal.205hlab.com` → `:9000`):** LAN-only via Technitium split-horizon DNS and intentionally **exempt from Traefik `authentik@docker` ForwardAuth**, because programmatic S3 clients authenticate via AWS SigV4 per-bucket IAM keys rather than browser cookies.
-4. **Observability:** Enabled `--web.enable-otlp-receiver` on [`compose/prometheus/`](../../compose/prometheus/compose.yaml) so RustFS pushes OTLP metrics directly to `http://prometheus:9090/api/v1/otlp` over `monitoring_network`.
+4. **Observability:** Enabled `--web.enable-otlp-receiver` on [`compose/prometheus/`](../../archived/compose/prometheus/compose.yaml) so RustFS pushes OTLP metrics directly to `http://prometheus:9090/api/v1/otlp` over `monitoring_network`.
 
 ## Consequences
 
