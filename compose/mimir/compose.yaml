@@ -1,0 +1,54 @@
+---
+services:
+  mimir:
+    image: docker.io/grafana/mimir:3.2.7
+    restart: unless-stopped
+    container_name: mimir
+    hostname: 205hlab-mimir
+    user: "10001:10001"
+    read_only: true
+    stop_grace_period: 60s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700
+    command:
+      - -target=all
+      - -config.file=/etc/mimir/mimir-config.yaml
+      - -config.expand-env=true
+    environment:
+      - TZ=${TZ:-UTC}
+      - MIMIR_S3_BUCKET=${MIMIR_S3_BUCKET:-mimir-blocks}
+      - MIMIR_S3_ACCESS_KEY=${MIMIR_S3_ACCESS_KEY:?MIMIR_S3_ACCESS_KEY Not defined}
+      - MIMIR_S3_SECRET_KEY=${MIMIR_S3_SECRET_KEY:?MIMIR_S3_SECRET_KEY Not defined}
+      - MIMIR_RETENTION_PERIOD=${MIMIR_RETENTION_PERIOD:-365d}
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 2G
+        reservations:
+          cpus: '0.1'
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
+    networks:
+      - monitoring_network
+      - s3_network
+    volumes:
+      - ${MIMIR_CONFIG_DIR:?MIMIR_CONFIG_DIR Not defined}/mimir-config.yaml:/etc/mimir/mimir-config.yaml:ro
+      - ${MIMIR_DATA_DIR:?MIMIR_DATA_DIR Not defined}:/data
+    # Distroless upstream image omits shell/wget/curl; liveness is monitored externally
+    # via Alloy scrape (up{job="mimir"}) and http://mimir:9009/ready on monitoring_network.
+
+networks:
+  monitoring_network:
+    external: true
+  s3_network:
+    external: true
