@@ -228,11 +228,12 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 <summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
-14 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across four folders:
+16 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five folders:
 - **`205hlab - Core`:** `authentik` · `CrowdSec Metrics` · `PostgreSQL Database` · `Speedtest Tracker` · `Technitium DNS Exporter` · `Traefik Standalone Dashboard` · `cAdvisor`
 - **`205hlab - Hardware`:** `APC UPS Dashboard` · `Node Exporter Full` · `OpenWRT` · `ZFS / Overview`
 - **`205hlab - SaaS`:** `Qui overview`
 - **`205hlab - Logs`:** `Security & Ingress Logs` · `Platform & Host Logs`
+- **`205hlab - Traces`:** `Traefik Traces & Ingress Logs` · `Authentik Traces & Identity Logs`
 
 </details>
 

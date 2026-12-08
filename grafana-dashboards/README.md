@@ -1,14 +1,14 @@
 # Grafana Dashboards — Production Observability & Telemetry
 
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
-[![Dashboards](https://img.shields.io/badge/Dashboards-14%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
-[![Folders](https://img.shields.io/badge/Grafana%20Folders-4%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
+[![Dashboards](https://img.shields.io/badge/Dashboards-16%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
+[![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory houses the version-controlled JSON exports of the **14 production Grafana dashboards** powering the observability stack for `205hlab`.
+This directory houses the version-controlled JSON exports of the **16 production Grafana dashboards** powering the observability stack for `205hlab`.
 
 Dashboards in this homelab are managed and imported directly within the Grafana web interface. Some were built from scratch for custom homelab telemetry, while others are community-created dashboards modified, tuned, and tailored to match the specific Prometheus metrics, labels, and hardware layout of this server.
 
@@ -28,6 +28,7 @@ flowchart TD
         PGExp["postgres-exporter (:9187)\nDatabase Queries & Buffers"]
         TechExp["technitium-exporter (:9105)\nDNS Queries & Blocklist"]
         Traefik["traefik (:9090)\nHTTP Requests, TLS, Latency"]
+        Authentik["authentik (:9300)\nOIDC, ForwardAuth, OTLP HTTP"]
         CrowdSec["crowdsec (:6060)\nParser, Buckets, LAPI, Bouncers"]
         HA_UPS["Home Assistant (HAOS)\nAPC UPS Battery & Voltage"]
         OpenWrt["OpenWrt Router\nBandwidth & Wireless Stats"]
@@ -54,27 +55,32 @@ flowchart TD
         subgraph F4["📁 205hlab - Logs"]
             LogsD["Security & Ingress Logs · Platform & Host Logs"]
         end
+        subgraph F5["📁 205hlab - Traces"]
+            TracesD["Traefik Traces & Ingress Logs · Authentik Traces & Identity Logs"]
+        end
     end
 
     DataSources -->|Scraped by Alloy| Alloy
     Traefik -->|OTLP gRPC Traces| Alloy
+    Authentik -->|OTLP HTTP Traces| Alloy
     Alloy -->|remote_write| Mimir
     Alloy -->|HTTP Push| Loki
     Alloy -->|Tail-Sampled OTLP| Tempo
     Mimir -->|PromQL Queries| Visualization
-    Loki -->|LogQL + Derived TraceID| Visualization
+    Loki -->|LogQL + Derived trace_id| Visualization
     Tempo -->|TraceQL + Trace to Logs| Visualization
     Visualization --> F1
     Visualization --> F2
     Visualization --> F3
     Visualization --> F4
+    Visualization --> F5
 ```
 
 ---
 
 ## 📁 Grafana Folder Organization & Master Inventory
 
-In the Grafana interface, dashboards are organized into four dedicated folders: **`205hlab - Core`**, **`205hlab - Hardware`**, **`205hlab - SaaS`**, and **`205hlab - Logs`**.
+In the Grafana interface, dashboards are organized into five dedicated folders: **`205hlab - Core`**, **`205hlab - Hardware`**, **`205hlab - SaaS`**, **`205hlab - Logs`**, and **`205hlab - Traces`**.
 
 | Grafana Folder | Dashboard Name (in UI) | File Path | Provenance | Telemetry Source | Key Indicators |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -92,6 +98,8 @@ In the Grafana interface, dashboards are organized into four dedicated folders: 
 | **`205hlab - SaaS`** | **Qui overview** | [`saas/qui-overview.json`](saas/qui-overview.json) | Custom / Modified | qui / qBittorrent | Active torrent counts, upload/download bandwidth, tracker status, session data |
 | **`205hlab - Logs`** | **Security & Ingress Logs** | [`logs/loki-security-ingress-logs.json`](logs/loki-security-ingress-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | Traefik JSON access logs (`4xx`/`5xx`, top routers/IPs), CrowdSec bans, Authentik auth/worker errors |
 | **`205hlab - Logs`** | **Platform & Host Logs** | [`logs/loki-platform-host-logs.json`](logs/loki-platform-host-logs.json) | Custom (Homelab) | Grafana Loki (`${DS_LOKI}`) | PostgreSQL 18 warnings/errors, Databasus + verifier backups, RustFS errors, Ubuntu `journald` |
+| **`205hlab - Traces`** | **Traefik Traces & Ingress Logs** | [`traces/traefik-traces.json`](traces/traefik-traces.json) | Custom (Homelab) | Tempo + Loki + Mimir | Slow/error Traefik traces, connected `Traefik → Authentik` waterfalls, edge RPS, correlated `trace_id` JSON logs |
+| **`205hlab - Traces`** | **Authentik Traces & Identity Logs** | [`traces/authentik-traces.json`](traces/authentik-traces.json) | Custom (Homelab) | Tempo + Loki + Mimir | Slow/error Authentik + PostgreSQL spans, ForwardAuth/OIDC waterfalls, `authentik-server`/`worker` logs |
 
 ---
 
@@ -123,6 +131,11 @@ In the Grafana interface, dashboards are organized into four dedicated folders: 
 - **`Security & Ingress Logs`**: Centralized LogQL dashboard parsing Traefik JSON access logs at query time (`| json`) alongside CrowdSec behavioral IPS decisions and Authentik server/worker errors.
 - **`Platform & Host Logs`**: Centralized LogQL dashboard surfacing PostgreSQL 18 diagnostics, Databasus + `databasus-verifier` backup verification logs, filtered RustFS warnings/errors, and curated Ubuntu `journald` events (`ssh`/`sudo`/`docker`/`zfs`/`nut`/`kernel`).
 
+### 5. `205hlab - Traces` (Distributed OTLP Traces & Short-Term Logs)
+
+- **`Traefik Traces & Ingress Logs`**: Correlates Traefik `v3.8.0` TraceQL queries (slow traces, `4xx`/`5xx`/error spans, connected `Traefik → Authentik` waterfalls) with Mimir request/ingestion KPIs and live Loki access logs featuring clickable `trace_id` links into Tempo.
+- **`Authentik Traces & Identity Logs`**: Pairs Authentik `2026.11.0` Django/ASGI/PostgreSQL TraceQL tables (errors, slow queries, ForwardAuth/OIDC waterfalls) with target health stats and live Loki logs for `authentik-server` and `authentik-worker`.
+
 ---
 
 ## 📥 Manual Dashboard Import & Disaster Recovery Workflow
@@ -130,19 +143,21 @@ In the Grafana interface, dashboards are organized into four dedicated folders: 
 Dashboards are imported and managed manually via the Grafana web interface. If migrating to a new host or rebuilding Grafana:
 
 1. Log into Grafana at `https://grafana.205hlab.com`.
-2. Ensure the four folders exist in Grafana:
+2. Ensure the five folders exist in Grafana:
    - Go to **Dashboards** > click **New** > **New folder**:
      - Create `205hlab - Core`
      - Create `205hlab - Hardware`
      - Create `205hlab - SaaS`
      - Create `205hlab - Logs`
+     - Create `205hlab - Traces`
 3. Click **New** > **Import**.
 4. Click **Upload dashboard JSON file** and select the desired `.json` file from this directory:
    - Files in `core/` $\rightarrow$ select folder **`205hlab - Core`**
    - Files in `hardware/` $\rightarrow$ select folder **`205hlab - Hardware`**
    - Files in `saas/` $\rightarrow$ select folder **`205hlab - SaaS`**
    - Files in `logs/` $\rightarrow$ select folder **`205hlab - Logs`**
-5. Select the **Prometheus (Mimir)** (`http://mimir:9009/prometheus`) or **Loki** (`loki-*.json` dashboards) data source when prompted.
+   - Files in `traces/` $\rightarrow$ select folder **`205hlab - Traces`**
+5. Select the **Prometheus (Mimir)** (`http://mimir:9009/prometheus`), **Loki** (`http://loki:3100`), or **Tempo** (`http://tempo:3200`) data sources when prompted.
 6. Click **Import**.
 
 ---
