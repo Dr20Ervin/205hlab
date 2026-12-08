@@ -319,7 +319,7 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 25,
-            "query": "{ resource.service.name = \"traefik\" && duration > $min_duration }",
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && duration > $min_duration }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,
@@ -364,7 +364,7 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 25,
-            "query": "{ resource.service.name = \"traefik\" && (status = error || span.http.response.status_code >= 400) }",
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && (status = error || span.http.response.status_code >= 400) }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,
@@ -454,7 +454,7 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 30,
-            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1\\..*\" }",
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,

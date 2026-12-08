@@ -18,14 +18,15 @@ services:
       - -config.file=/etc/tempo/tempo-config.yaml
     environment:
       - TZ=${TZ:-UTC}
+      - GOMEMLIMIT=768MiB
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 512M
+          cpus: '1.0'
+          memory: 1G
         reservations:
-          cpus: '0.05'
-          memory: 64M
+          cpus: '0.1'
+          memory: 128M
     logging:
       driver: json-file
       options:

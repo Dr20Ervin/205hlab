@@ -22,7 +22,7 @@ On bare-metal apartment hardware (`i7-3770`, 32 GB DDR3, 480 GB ADATA SU630 SSD,
 ## Decision Drivers
 
 - **Complete Full Grafana LGTM (`L + G + T + M`):** Pair Loki, Grafana, and Mimir with single-binary monolithic **Grafana Tempo `3.1.1`** (`target: all`, zero Kafka).
-- **Minimal SSD & Memory Cost (~20–100 MB/week, `<512M` RAM cap):** Store 7 days (`168h`) of trace blocks on `/srv/tempo-data` (SSD) while **Grafana Alloy** performs OpenTelemetry tail-sampling (`100%` of error and `>500ms` slow traces, `10%` of baseline `200 OK` requests).
+- **Minimal SSD & Memory Cost (~20–100 MB/week, `1G` RAM cap / `GOMEMLIMIT=768MiB`):** Store 7 days (`168h`) of trace blocks on `/srv/tempo-data` (SSD) while **Grafana Alloy** performs OpenTelemetry tail-sampling (`100%` of error and `>500ms` slow traces, `10%` of baseline `200 OK` requests).
 - **Bidirectional Logs ↔ Traces Correlation:** Instrument **Traefik `v3.8.0`** (`sampleRate=1.0`, OTLP gRPC to `alloy:4317`) so every JSON access log line carries `"TraceId"` / `"trace_id"` for Grafana 13 Derived Field jumps while keeping CrowdSec log parsing (`crowdsecurity/traefik-logs`) intact (`Lines unparsed = 0`).
 - **End-to-End W3C Propagation into Authentik `2026.11.0`:** Runtime inspection (`docker exec authentik-worker ak dump_config` and `/authentik/lib/tracing/otel.py`) confirmed Authentik `2026.11.0` uses `OTLPSpanExporter` (HTTP `/v1/traces`) with `ParentBased(TraceIdRatioBased(sample_rate))` when `error_reporting.enabled=true` and `error_reporting.otel_endpoint` is set. Forwarding W3C `traceparent` from Traefik to `http://alloy:4318` links edge, ForwardAuth, Django, and PostgreSQL spans in one trace waterfall—while Authentik automatically disables Sentry performance tracing (`SentryTracer(tracing=_otel_tracer is None)`) and `AUTHENTIK_ERROR_REPORTING__SEND_PII=false` disables PII capture. *(An empty `SENTRY_DSN=""` must NOT be set, because `authentik_common`'s Rust `sentry-core` panics on `InvalidUrl`.)*
 
@@ -37,7 +37,7 @@ On bare-metal apartment hardware (`i7-3770`, 32 GB DDR3, 480 GB ADATA SU630 SSD,
 
 #### Option 1 — Monolithic Tempo `3.1.1` on Local SSD + Alloy Tail-Sampling (Traefik + Authentik)
 - **Pros:**
-  - Single lightweight distroless container (`10001:10001`, `read_only: true`, `0.5 CPU / 512M RAM` cap) requiring zero Kafka brokers.
+  - Single lightweight distroless container (`10001:10001`, `read_only: true`, `1.0 CPU / 1G RAM` cap with `GOMEMLIMIT=768MiB`) requiring zero Kafka brokers.
   - Zero `BinPool` HDD seeks (local SSD `/srv/tempo-data` only, matching [ADR-010](ADR-010-centralized-loki-alloy-logging.md)).
   - Alloy tail-sampling (`otelcol.processor.tail_sampling`) preserves `100%` of errors/slow requests while trimming 90% of routine fast traffic before disk persistence.
   - True multi-service distributed waterfalls (`traefik` → `authentik` Django/Postgres) with native TraceQL and Grafana 13 Loki Derived Field correlation.
@@ -62,7 +62,7 @@ On bare-metal apartment hardware (`i7-3770`, 32 GB DDR3, 480 GB ADATA SU630 SSD,
 **Chosen Option:** **Option 1 — Monolithic `compose/tempo/` (`3.1.1`) + `compose/alloy/` (`traces_tempo.alloy`) + `compose/traefik/` (gRPC) + `compose/authentik/` (HTTP)**
 
 1. **Grafana Tempo ([`compose/tempo/`](../../compose/tempo/)):**
-   - Runs `docker.io/grafana/tempo:3.1.1` (`target: all`, zero Kafka) as non-root `10001:10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` `tmpfs` (`64m`), `stop_grace_period: 30s`, and `0.5 CPU / 512M RAM` limits on `monitoring_network` only.
+   - Runs `docker.io/grafana/tempo:3.1.1` (`target: all`, zero Kafka) as non-root `10001:10001` with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` `tmpfs` (`64m`), `stop_grace_period: 30s`, `GOMEMLIMIT=768MiB`, and `1.0 CPU / 1G RAM` limits on `monitoring_network` only.
    - Uses Tempo 3.1 `live_store` (`max_trace_idle: 10s`, `max_block_duration: 30m`), `backend_scheduler` retention (`168h` / 7 days), and local SSD storage (`/var/tempo/wal` & `/var/tempo/blocks` mapped to `/srv/tempo-data`), keeping `metrics_generator` disabled.
 2. **Grafana Alloy ([`compose/alloy/`](../../compose/alloy/)):**
    - Adds [`traces_tempo.alloy`](../../compose/alloy/config/traces_tempo.alloy) (`otelcol.receiver.otlp` on `:4317`/`:4318` → `otelcol.processor.tail_sampling` → `otelcol.processor.batch` → `tempo:4317`) and scrapes `tempo:3200/metrics` into Mimir via [`metrics_scrape.alloy`](../../compose/alloy/config/metrics_scrape.alloy).
