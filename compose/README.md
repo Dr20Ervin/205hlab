@@ -70,7 +70,7 @@ flowchart TD
     end
 
     subgraph Layer1["Tier 1: Identity & Centralized State"]
-        Authentik["authentik (2026.8.7)\nCentralized OIDC & ForwardAuth"]
+        Authentik["authentik (2026.11.0)\nCentralized OIDC & ForwardAuth"]
         Postgres["postgres (18.3)\nCentralized DB with Checksums"]
         Databasus["databasus (v3.65.0)\nBackups & databasus-verifier Agent"]
         RustFS["rustfs (1.0.5)\nCentralized S3 Object Storage (BinPool)"]
@@ -98,6 +98,7 @@ flowchart TD
         Loki -->|Metrics| Alloy
         Tempo -->|Metrics| Alloy
         Traefik -->|OTLP gRPC Traces| Alloy
+        Authentik -->|OTLP HTTP Traces| Alloy
         Alloy -->|HTTP Push| Loki
         Alloy -->|remote_write| Mimir
         Alloy -->|Tail-Sampled OTLP| Tempo
@@ -189,7 +190,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 | **`postgres_network`** | `bridge` | `true` | Isolated database tier. Connects central PostgreSQL 18 and Adminer only to database consumers (Authentik, Vaultwarden, Mealie, Paperless, FreshRSS, Servarr, qui, Reactive Resume, Speedtest, Umami, Vikunja). Port 5432 is never exposed to the host LAN. |
 | **`s3_network`** | `bridge` | `true` | Isolated S3 object storage tier. Connects RustFS (`http://rustfs:9000`) directly to internal backup and TSDB consumers (Databasus, Grafana Mimir, Dockhand, and future S3 workloads). |
 | **`db_backup`** | `bridge` | `false` *(owned by `databasus`)* | Dedicated backup plane automatically created by `databasus` and joined externally by non-centralized database engines (`uptime-kuma-db` MariaDB, `tracearr-db` TimescaleDB). |
-| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Grafana Alloy metric scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `mimir`, `tempo`), Alloy-to-Loki log ingestion, Alloy/RustFS-to-Mimir metric shipping, Traefik-to-Alloy-to-Tempo OTLP tracing, and Grafana datasource queries. |
+| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Grafana Alloy metric scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `mimir`, `tempo`), Alloy-to-Loki log ingestion, Alloy/RustFS-to-Mimir metric shipping, Traefik/Authentik-to-Alloy-to-Tempo OTLP tracing, and Grafana datasource queries. |
 | **`servarr_backend`** | `bridge` | `true` | Automation pipeline. Interconnects Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Bazarr, and the download clients (qBittorrent, qui). |
 | **Stack-Internal** | `bridge` | `false` | Private subnets declared within individual stacks (e.g., `paperless_internal`, `tracearr_internal`, `searxng_internal`, `wyoming_network`) for local worker-to-broker queues. |
 

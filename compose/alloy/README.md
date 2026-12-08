@@ -56,7 +56,8 @@
 │                    OpenTelemetry Traces (Tail-Sampled)                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ • traces_tempo.alloy   ──► OTLP gRPC (:4317) / HTTP (:4318)             │
-│                            • Traefik v3.8.0 (sampleRate=1.0)            │
+│                            • Traefik v3.8.0 (gRPC :4317, sampleRate=1.0)│
+│                            • Authentik 2026.11 (HTTP :4318, rate=1.0)   │
 │                            • tail_sampling: 100% ERR / >500ms, 10% OK   │
 └──────────────────────────────────┬──────────────────────────────────────┘
                                    ▼
