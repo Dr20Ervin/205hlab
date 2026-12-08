@@ -5,6 +5,7 @@
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-4%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
+[![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
 This directory houses the version-controlled JSON exports of the **14 production Grafana dashboards** powering the observability stack for `205hlab`.
@@ -34,9 +35,10 @@ flowchart TD
     end
 
     subgraph TSDB["Full LGTM Engine & Object Storage"]
-        Alloy["Grafana Alloy (:12345)\nUnified 20 Metric Scrapes + Logs"]
+        Alloy["Grafana Alloy (:12345 / :4317)\n21 Metric Scrapes + Logs + Tail-Sampled OTel Traces"]
         Mimir["Grafana Mimir (:9009)\n24h SSD TSDB + 365d RustFS S3"]
         Loki["Grafana Loki (:3100)\n14-Day Retention, RAM tmpfs WAL"]
+        Tempo["Grafana Tempo (:3200)\n7-Day Local SSD Trace Store"]
     end
 
     subgraph Visualization["Grafana Visualization Engine (:3000)"]
@@ -55,10 +57,13 @@ flowchart TD
     end
 
     DataSources -->|Scraped by Alloy| Alloy
+    Traefik -->|OTLP gRPC Traces| Alloy
     Alloy -->|remote_write| Mimir
     Alloy -->|HTTP Push| Loki
+    Alloy -->|Tail-Sampled OTLP| Tempo
     Mimir -->|PromQL Queries| Visualization
-    Loki -->|LogQL Queries| Visualization
+    Loki -->|LogQL + Derived TraceID| Visualization
+    Tempo -->|TraceQL + Trace to Logs| Visualization
     Visualization --> F1
     Visualization --> F2
     Visualization --> F3

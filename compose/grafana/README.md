@@ -4,13 +4,14 @@
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Telemetry](https://img.shields.io/badge/Metrics-Grafana%20Mimir-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 [![Logs](https://img.shields.io/badge/Logs-Loki-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../loki/README.md)
+[![Traces](https://img.shields.io/badge/Traces-Tempo-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../tempo/README.md)
 [![Reverse Proxy](https://img.shields.io/badge/Ingress-Traefik%20v3-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)
 
 > **Ingress URL:** `https://grafana.205hlab.com`  
 > **Upstream Project:** [grafana/grafana](https://github.com/grafana/grafana)  
 > **Category:** Observability & Telemetry
 
-Grafana is the operational dashboard and visualization platform for the `205hlab` production homelab. It aggregates long-term metrics from Grafana Mimir (scraped by Grafana Alloy across host node exporters, container cAdvisor runtimes, PostgreSQL internals, Technitium DNS query statistics, OpenZFS pool storage, OpenWrt router throughput, and APC UPS power telemetry) — alongside centralized logs from Grafana Loki and Grafana Alloy. It features automated single sign-on (SSO) with fine-grained Role-Based Access Control (RBAC) powered by Authentik application entitlements.
+Grafana is the operational dashboard and visualization platform for the `205hlab` production homelab. It completes the **Full Grafana LGTM** stack—aggregating long-term metrics from Grafana Mimir (scraped by Grafana Alloy across host node exporters, container cAdvisor runtimes, PostgreSQL internals, Technitium DNS query statistics, OpenZFS pool storage, OpenWrt router throughput, and APC UPS power telemetry), centralized logs from Grafana Loki, and tail-sampled OpenTelemetry traces from Grafana Tempo. It features automated single sign-on (SSO) with fine-grained Role-Based Access Control (RBAC) powered by Authentik application entitlements.
 
 ---
 
@@ -27,12 +28,13 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
    ├── Generic OAuth / OIDC ──► Authentik Server (https://authentik.205hlab.com)
    ├── Metrics Data Source ──► Grafana Mimir (:9009/prometheus on monitoring_network)
    ├── Logs Data Source    ──► Grafana Loki (:3100 on monitoring_network)
-   └── Persistent Storage ──► Named Volume: grafana-data (/var/lib/grafana)
+   ├── Traces Data Source  ──► Grafana Tempo (:3200 on monitoring_network)
+   └── Persistent Storage  ──► Named Volume: grafana-data (/var/lib/grafana)
 ```
 
 - **Networks:**
   - `traefik_network` (external bridge): Receives routed HTTPS traffic from Traefik.
-  - `monitoring_network` (external bridge): Direct communication with Grafana Mimir, Grafana Loki, and internal exporters.
+  - `monitoring_network` (external bridge): Direct communication with Grafana Mimir, Grafana Loki, Grafana Tempo, and internal exporters.
 - **Resource Constraints:** Governed with `limits: cpus: '1.0'`, `memory: 2G`.
 - **Storage:** Named volume `grafana_data` mapped to `/var/lib/grafana` for SQLite configuration state, users, and installed plugins.
 - **Dashboard Backups & Version Control:** Version-controlled JSON dashboard exports organized by folder (`205hlab - Core`, `205hlab - Hardware`, `205hlab - SaaS`) are maintained in the repository root at [`grafana-dashboards/`](../../grafana-dashboards/).
@@ -125,7 +127,7 @@ environment:
    ```
 
 3. **Add Data Sources & Git Sync (UI)**:
-   - Add **Prometheus (Mimir)** (`http://mimir:9009/prometheus`, Prometheus type: `Mimir`) and **Loki** (`http://loki:3100`) under **Connections → Data sources**.
+   - Add **Prometheus (Mimir)** (`http://mimir:9009/prometheus`, Prometheus type: `Mimir`), **Loki** (`http://loki:3100`, with `TraceID` Derived Field), and **Tempo** (`http://tempo:3200`, with Trace to Logs) under **Connections → Data sources**.
    - Dashboards in [`grafana-dashboards/`](../../grafana-dashboards/) sync via Grafana 13 Git Sync.
 
 4. **Verify SSO & Permissions**:

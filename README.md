@@ -20,6 +20,7 @@
 [![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Grafana](https://img.shields.io/badge/Grafana%2013-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Mimir](https://img.shields.io/badge/Grafana%20Mimir-3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](compose/mimir/README.md)
+[![Tempo](https://img.shields.io/badge/Grafana%20Tempo-3.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](compose/tempo/README.md)
 
 <br/>
 
@@ -170,6 +171,7 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-009](docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)** | Centralized RustFS S3 Object Storage | Deploys RustFS (SNSD on `BinPool/rustfs`) with isolated `s3_network`, LAN-only OIDC console, SigV4 S3 API, and native Prometheus OTLP metrics for Databasus & Dockhand backups. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
 | **[ADR-010](docs/adr/ADR-010-centralized-loki-alloy-logging.md)** | Lean, Silent Centralized Logging (Loki + Alloy) | Deploys local-SSD Loki 3.7 (RAM `tmpfs` WAL, 14-day compactor) + opt-in Alloy (`loki.enable=true`, Traefik JSON, curated `journald`) keeping `BinPool` HDDs silent. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md)** | Long-Term Mimir S3 Metrics (Full LGTM) | Replaces local-SSD Prometheus with monolithic Mimir 3.2 backed by RustFS S3 (`mimir-blocks`, `365d`, 6h compactor) and unifies 20 metric scrapes into Grafana Alloy. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
+| **[ADR-012](docs/adr/ADR-012-lightweight-tempo-otel-tracing.md)** | Lightweight Tempo & OTel Tracing (Full LGTM) | Deploys zero-Kafka monolithic Tempo 3.1 on local SSD (`7d`) fed by Alloy tail-sampling (`100%` error/`>500ms`, `10%` OK) from Traefik v3.8.0 for clickable Logs ↔ Traces correlation. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 
 ---
 
@@ -188,7 +190,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (33 Compose Stacks)
+### Service Catalog (34 Compose Stacks)
 
 > Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
 
@@ -196,7 +198,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 | Stack | Services & Role | Route | Auth / Access |
 | :--- | :--- | :--- | :--- |
-| [`traefik`](compose/traefik/) | **Traefik v3.8** — Reverse proxy, Cloudflare DNS-01 ACME TLS, ForwardAuth chaining, Prometheus metrics (`:9090`). | — | Edge Ingress |
+| [`traefik`](compose/traefik/) | **Traefik v3.8** — Reverse proxy, Cloudflare DNS-01 ACME TLS, ForwardAuth chaining, Prometheus metrics (`:9090`), OTLP tracing (`→ Alloy`). | — | Edge Ingress |
 | [`traefik-manager`](compose/traefik-manager/) | **Traefik Manager 1.16** — LAN-only Traefik web UI, route map, dynamic YAML editor, and JSON access log analytics. | `traefik.internal.205hlab.com` | LAN + OIDC |
 | [`crowdsec`](compose/crowdsec/) | **CrowdSec v1.7.8** — Behavioral IPS tailing Traefik JSON logs, PostgreSQL 18 (`pgx`), Traefik stream bouncer (`v1.8.2`), Prometheus metrics (`:6060`). | Internal LAPI (`:8080`) | Internal IPS / Bouncer |
 | [`authentik`](compose/authentik/) | **Authentik 2026.8** — Central IdP providing OIDC, OAuth2, Traefik ForwardAuth outpost, and group RBAC. | `authentik.205hlab.com` | IdP Root |
@@ -213,8 +215,9 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :--- | :--- | :--- |
 | [`mimir`](compose/mimir/) | **Grafana Mimir 3.2** — Monolithic TSDB (`24h` SSD + `365d` RustFS S3 `mimir-blocks`, 6h compactor). *(Legacy Prometheus archived in [`archived/compose/prometheus/`](archived/compose/prometheus/).)* | Internal (`:9009`) | `monitoring_network` + `s3_network` |
 | [`loki`](compose/loki/) | **Grafana Loki 3.7** — Single-binary TSDB `v13` log store on SSD with RAM `tmpfs` WAL and 14-day compactor retention. | Internal (`:3100`) | `monitoring_network` only |
-| [`alloy`](compose/alloy/) | **Grafana Alloy v1.22** — Unified collector (`alloy.d/`): 20 metric scrapes (`→ Mimir`) + Traefik JSON, opt-in Docker (`loki.enable=true`), and Ubuntu `journald` (`→ Loki`). | `alloy.internal.205hlab.com` | LAN + ForwardAuth |
-| [`grafana`](compose/grafana/) | **Grafana 13.3** — Dashboards with Authentik OIDC role mapping (`Admin`, `Editor`, `Viewer`), Git Sync (`grafana-dashboards/`), and Mimir + Loki datasources. | `grafana.205hlab.com` | OIDC |
+| [`tempo`](compose/tempo/) | **Grafana Tempo 3.1** — Zero-Kafka monolithic trace backend on SSD (`/srv/tempo-data`, `7d` retention, zero `BinPool` HDD I/O). | Internal (`:3200`) | `monitoring_network` only |
+| [`alloy`](compose/alloy/) | **Grafana Alloy v1.22** — Unified LGTM collector (`alloy.d/`): 21 metric scrapes (`→ Mimir`), Traefik/Docker/`journald` logs (`→ Loki`), and tail-sampled OTel traces (`→ Tempo`). | `alloy.internal.205hlab.com` | LAN + ForwardAuth |
+| [`grafana`](compose/grafana/) | **Grafana 13.3** — Dashboards with Authentik OIDC role mapping (`Admin`, `Editor`, `Viewer`), Git Sync (`grafana-dashboards/`), and Mimir + Loki + Tempo datasources. | `grafana.205hlab.com` | OIDC |
 | [`prom-exporters`](compose/prom-exporters/) | **6 Metric Exporters** — `node-exporter`, `cadvisor`, `postgres`, `technitium`, `zfs`, `smartctl` (+ OpenWrt & NUT scrapes). | Internal scrape network | Internal |
 | [`network-mon`](compose/network-mon/) | **Speedtest Tracker** (3-hour WAN tests on PG18), **OpenSpeedTest** (LAN throughput on `:3000`), and **MyIP** (leak diagnostics on `:18966`). | `speedtest.205hlab.com`<br>`openspeed.internal.205hlab.com`<br>`myip.internal.205hlab.com` | ForwardAuth<br>LAN-only<br>LAN + ForwardAuth |
 | [`uptime-kuma`](compose/uptime-kuma/) | **Uptime Kuma v2** + **MariaDB 11.6** — Blackbox service sentinel, container healthchecks, and slug-whitelisted public status page. Probed out-of-band by HAOS watchdog. | `uptime.205hlab.com`<br>`uptime.205hlab.com/status/public` | ForwardAuth<br>Public (`/status/public`) |
@@ -298,9 +301,9 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
 ├── archived/                             # Retired stacks preserved for reference (compose/prometheus/)
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 33 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 34 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
-│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-011)
+│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-012)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
 ├── grafana-dashboards/                   # 14 versioned JSON dashboards (core, hardware, saas, logs)
 └── README.md
@@ -355,7 +358,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium`, `crowdsec`, & `traefik-manager` → 7. `vaultwarden` → 8. `mimir`, `loki`, & `prom-exporters` → 9. `alloy`, `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium`, `crowdsec`, & `traefik-manager` → 7. `vaultwarden` → 8. `mimir`, `loki`, `tempo`, & `prom-exporters` → 9. `alloy`, `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 
@@ -411,7 +414,7 @@ While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is t
 - **Directory Services & IAM (`Windows AD DS` → `OpenLDAP` → `FreeIPA` → `Authentik`):** Started with **Windows Server Active Directory (AD DS)** in a VM (GPO, Kerberos, DNS, DHCP), migrated to **OpenLDAP**, and then adopted Red Hat **FreeIPA** to govern centralized POSIX UID/GID permissions across **OpenZFS datasets and NFS shares** (intentionally omitted from this single-node bare-metal host, and ready to re-deploy when scaling to a multi-node cluster). For web apps, I moved from selective SSO to 100% mandatory **Authentik** OIDC and Traefik ForwardAuth across every service ([ADR-002](docs/adr/ADR-002-authentik-unified-iam.md)).
 - **Ingress & Perimeter (`NPM + Cloudflared` → `Cloudflared Only` → `Traefik v3 + WAF + iptables`):** Early labs combined **Nginx Proxy Manager (NPM)** with **Cloudflare Tunnels (`cloudflared`)**, then used Cloudflare Tunnels exclusively. For `205hlab`, I retired tunnels on the primary server in favor of **Traefik Proxy v3** (DNS-01 ACME TLS, dynamic providers, middleware chaining) behind **Cloudflare Proxy/WAF** and strict OpenWrt/Ubuntu **`iptables` Cloudflare origin IP allowlisting** ([ADR-002](docs/adr/ADR-002-authentik-unified-iam.md)). The sole intentional exception is the physically isolated HAOS appliance, which retains a dedicated Cloudflare Tunnel strictly for independent Home Assistant Web UI and `uptime-kuma-aux` access ([ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md), [ADR-006](docs/adr/ADR-006-dual-instance-uptime-kuma-monitoring.md)).
 - **DNS Progression (`Pi-hole` → `AdGuard Home` → `ISC BIND9` → `Technitium DNS`):** Iterated through four DNS setups: **Pi-hole** (with external multi-node sync scripts), **AdGuard Home** (with sync), raw **ISC BIND9** (authoritative text zonefiles and AXFR transfers), and finally dual-node **Technitium DNS**—combining BIND9-style authoritative zones, DNSSEC, and native **RFC Catalog Zone** automatic replication with built-in ad/malware blocklists and an OIDC web UI ([ADR-003](docs/adr/ADR-003-split-horizon-technitium-dns.md)).
-- **Observability (`InfluxDB + Telegraf` / `Uptime Kuma` → `Prometheus` → `Full Grafana LGTM: Loki + Grafana + Mimir + Alloy`):** Earlier experiments with **InfluxDB + Telegraf** and **Uptime Kuma** evolved into Prometheus v3, and then into a complete **Grafana LGTM** stack pairing **Grafana Mimir 3.2** (24h SSD TSDB + `365d` RustFS S3 `mimir-blocks` on `BinPool`), **Grafana Loki 3.7** (RAM `tmpfs` WAL + 14-day SSD compactor), unified **Grafana Alloy** (logs + 20 metric scrapes), and **Grafana 13** ([ADR-010](docs/adr/ADR-010-centralized-loki-alloy-logging.md), [ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md)).
+- **Observability (`InfluxDB + Telegraf` / `Uptime Kuma` → `Prometheus` → `Full Grafana LGTM: Loki + Grafana + Tempo + Mimir + Alloy`):** Earlier experiments with **InfluxDB + Telegraf** and **Uptime Kuma** evolved into Prometheus v3, and then into a complete 4-for-4 **Grafana LGTM** stack pairing **Grafana Mimir 3.2** (24h SSD TSDB + `365d` RustFS S3 `mimir-blocks` on `BinPool`), **Grafana Loki 3.7** (RAM `tmpfs` WAL + 14-day SSD compactor), **Grafana Tempo 3.1** (zero-Kafka local SSD trace store, 7-day retention), unified **Grafana Alloy** (logs + 21 metric scrapes + OTel tail-sampling), and **Grafana 13** ([ADR-010](docs/adr/ADR-010-centralized-loki-alloy-logging.md), [ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md), [ADR-012](docs/adr/ADR-012-lightweight-tempo-otel-tracing.md)).
 - **Smart Home Fault Isolation (`Main-Server VM` → `Dedicated HAOS Appliance`):** After running Home Assistant inside a **VM on my main server** for years—where every host reboot or maintenance window took down apartment lighting and Zigbee sensors—I moved **Home Assistant OS (HAOS)**, the **NUT UPS server**, and the **auxiliary Technitium DNS replica** onto the dedicated, battery-backed **ASUS X540SA** appliance ([ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md)).
 - **Current Staging / R&D Lab:** In isolated VMs on separate test hardware, I actively experiment with **Kubernetes (K3s)**, **ArgoCD**, **HashiCorp Vault**, **Terraform**, and **Ansible**.
 
@@ -423,7 +426,7 @@ While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is t
 | **Containers & CI/CD** | Docker, Docker Compose v2, GitHub Actions, Dockhand GitOps, Kubernetes (K3s in staging), Terraform & Ansible (learning/lab) |
 | **Networking & Security** | OpenWrt, VLANs, `iptables`/`nftables`, WireGuard (Gluetun), Traefik v3, Cloudflare (WAF, CDN, DNS-01 ACME), Technitium DNS, BIND9 |
 | **Identity & Databases** | Authentik (OIDC/OAuth2/ForwardAuth), FreeIPA, Active Directory, PostgreSQL 18, TimescaleDB, Valkey / Redis, Databasus |
-| **Observability & Virtualization** | Grafana Mimir, Grafana, Grafana Loki, Grafana Alloy, Node/cAdvisor/ZFS/PG Exporters, Proxmox VE (KVM, LXC, PBS) |
+| **Observability & Virtualization** | Grafana Mimir, Grafana, Grafana Loki, Grafana Tempo, Grafana Alloy, Node/cAdvisor/ZFS/PG Exporters, Proxmox VE (KVM, LXC, PBS) |
 
 ### 🎯 Looking for Opportunities
 
