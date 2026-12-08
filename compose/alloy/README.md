@@ -9,10 +9,11 @@
 > **Internal Metrics Endpoint:** `http://alloy:12345/metrics` *(Docker `monitoring_network`)*  
 > **Loki Target:** `http://loki:3100/loki/api/v1/push` (`5s` / `1MiB` batching)  
 > **Mimir Target:** `http://mimir:9009/api/v1/push` (`remote_write`)  
+> **Tempo Target:** `tempo:4317` (OTLP gRPC tail-sampled traces)  
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
-> **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana`](../grafana/README.md)
+> **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`ADR-012`](../../docs/adr/ADR-012-lightweight-tempo-otel-tracing.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana Tempo`](../tempo/README.md) · [`Grafana`](../grafana/README.md)
 
-**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), and scrapes all 20 Prometheus metric targets for [`compose/mimir`](../mimir/README.md).
+**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`, `traces_tempo.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), scrapes all 21 Prometheus metric targets for [`compose/mimir`](../mimir/README.md), and tail-samples OTLP traces for [`compose/tempo`](../tempo/README.md).
 
 ---
 
@@ -39,10 +40,10 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                       Prometheus Metric Scrapes                         │
 ├─────────────────────────────────────────────────────────────────────────┤
-│ • metrics_scrape.alloy ──► 20 targets (Node, cAdvisor, ZFS, PG18,       │
+│ • metrics_scrape.alloy ──► 21 targets (Node, cAdvisor, ZFS, PG18,       │
 │                            Traefik, CrowdSec, Authentik, Dockhand,      │
-│                            HAOS/HASS, OpenWrt, Loki, Alloy, Mimir)      │
-│                            • Secrets injected via sys.env()             │
+│                            HAOS/HASS, OpenWrt, Loki, Alloy, Mimir,      │
+│                            Tempo) • Secrets injected via sys.env()      │
 └──────────────────────────────────┬──────────────────────────────────────┘
                                    ▼
                 [ metrics_targets.alloy (prometheus.remote_write) ]
@@ -50,6 +51,17 @@
                                    │
                                    ▼
                     http://mimir:9009/api/v1/push
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    OpenTelemetry Traces (Tail-Sampled)                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│ • traces_tempo.alloy   ──► OTLP gRPC (:4317) / HTTP (:4318)             │
+│                            • Traefik v3.8.0 (gRPC :4317, sampleRate=1.0)│
+│                            • Authentik 2026.11 (HTTP :4318, rate=1.0)   │
+│                            • tail_sampling: 100% ERR / >500ms, 10% OK   │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   ▼
+                              tempo:4317
 ```
 
 ### Opt-In Container Contract & Cardinality Rules
@@ -67,7 +79,7 @@
 
 ```bash
 sudo mkdir -p /srv/config/alloy
-for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy metrics_targets.alloy metrics_scrape.alloy; do
+for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy metrics_targets.alloy metrics_scrape.alloy traces_tempo.alloy; do
   sudo curl -fsSL "https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/config/${f}" -o "/srv/config/alloy/${f}"
 done
 sudo chmod 0644 /srv/config/alloy/*.alloy
@@ -80,7 +92,7 @@ sudo chmod 0644 /srv/config/alloy/*.alloy
 
 ### Step 3 — Deploy `compose/alloy` (Dockhand GitOps)
 
-Ensure [`compose/loki`](../loki/README.md) and [`compose/mimir`](../mimir/README.md) are healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
+Ensure [`compose/loki`](../loki/README.md), [`compose/mimir`](../mimir/README.md), and [`compose/tempo`](../tempo/README.md) are healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
 - `FQDN=205hlab.com`
 - `TZ=UTC`
 - `ALLOY_CONFIG_DIR=/srv/config/alloy`

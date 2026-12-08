@@ -1,7 +1,7 @@
 ---
 services:
   server:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     restart: unless-stopped
     shm_size: 512mb
     container_name: authentik-server
@@ -13,7 +13,10 @@ services:
               memory: 2G
     environment:
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY Not defined}
-      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-false}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-true}
+      - AUTHENTIK_ERROR_REPORTING__SEND_PII=false
+      - AUTHENTIK_ERROR_REPORTING__OTEL_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://alloy:4318}
+      - AUTHENTIK_ERROR_REPORTING__SAMPLE_RATE=${OTEL_SAMPLE_RATE:-1.0}
       - AUTHENTIK_POSTGRESQL__HOST=${DATABASE_HOST:?DATABASE_HOST Not defined}
       - AUTHENTIK_POSTGRESQL__PORT=${DATABASE_PORT:-5432}
       - AUTHENTIK_POSTGRESQL__USER=${DATABASE_USER:?DATABASE_USER Not defined}
@@ -66,7 +69,7 @@ services:
       - traefik.http.routers.authentik_https.tls.certresolver=cloudflare
 
   worker:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     restart: unless-stopped
     shm_size: 512mb
     container_name: authentik-worker
@@ -78,7 +81,10 @@ services:
               memory: 1G
     environment:
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY Not defined}
-      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-false}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-true}
+      - AUTHENTIK_ERROR_REPORTING__SEND_PII=false
+      - AUTHENTIK_ERROR_REPORTING__OTEL_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://alloy:4318}
+      - AUTHENTIK_ERROR_REPORTING__SAMPLE_RATE=${OTEL_SAMPLE_RATE:-1.0}
       - AUTHENTIK_POSTGRESQL__HOST=${DATABASE_HOST:?DATABASE_HOST Not defined}
       - AUTHENTIK_POSTGRESQL__PORT=${DATABASE_PORT:-5432}
       - AUTHENTIK_POSTGRESQL__USER=${DATABASE_USER:?DATABASE_USER Not defined}

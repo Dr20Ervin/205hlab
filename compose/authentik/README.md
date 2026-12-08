@@ -1,6 +1,6 @@
 # Authentik — Identity & Access Management (IAM) Hub
 
-[![Authentik](https://img.shields.io/badge/Authentik-2026.8.7-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
+[![Authentik](https://img.shields.io/badge/Authentik-2026.11.0-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Architecture](https://img.shields.io/badge/Architecture-Server%20%2B%20Worker-blue?style=for-the-badge)](../../docs/adr/ADR-002-authentik-unified-iam.md)
 [![Zero Trust](https://img.shields.io/badge/Policy-Zero--Trust%20Gateway-green?style=for-the-badge)](https://docs.goauthentik.io/add-secure-apps/providers/proxy/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
@@ -308,3 +308,4 @@ Use this method as a hardened fallback whenever an application does not natively
    ```
 3. **Network Isolation**: The Authentik server container connects exclusively to `traefik_network`, `authentik_backend`, `postgres_network`, and `monitoring_network`. The database is not exposed to host ports.
 4. **Token Expiry**: Default session tokens are configured with strict lifespans to limit replay exposure.
+5. **Local-Only OpenTelemetry Tracing (Privacy Guardrails):** Authentik `2026.11.0` exports internal OTLP/HTTP traces (`http://alloy:4318` → [`compose/tempo`](../tempo/README.md)) over `monitoring_network` using `ParentBased` W3C `traceparent` propagation from Traefik (`1.0` head sample rate, tail-sampled by Alloy). Setting `otel_endpoint` automatically disables Sentry performance tracing (`SentryTracer(tracing=_otel_tracer is None)`) and `AUTHENTIK_ERROR_REPORTING__SEND_PII=false` strips PII. *(Do **not** set `AUTHENTIK_ERROR_REPORTING__SENTRY_DSN=""`: `authentik_common`'s Rust `sentry-core` parser panics on an empty DSN URL at startup; block `authentik.error-reporting.a7k.io` in Technitium DNS if strict zero-egress exception blocking is desired.)*

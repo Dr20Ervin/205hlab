@@ -16,6 +16,7 @@ prometheus.scrape "infra_standard" {
     { "__address__" = "loki:3100",                      "job" = "loki" },
     { "__address__" = "localhost:12345",                "job" = "alloy" },
     { "__address__" = "mimir:9009",                     "job" = "mimir" },
+    { "__address__" = "tempo:3200",                     "job" = "tempo" },
   ]
   scrape_interval = "30s"
   scrape_timeout  = "10s"

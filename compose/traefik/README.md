@@ -12,7 +12,7 @@
 > **Health Probe:** `:8082` (`/ping`)
 > **Category:** Core Ingress & Edge Security
 
-Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastructure. It handles all inbound HTTP/HTTPS traffic, terminates TLS with automated Let's Encrypt wildcard certificates via Cloudflare DNS-01 ACME challenges, chains security and ForwardAuth middlewares, routes internal and public subdomains dynamically from Docker labels, and exports live traffic telemetry into Prometheus and Grafana.
+Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastructure. It handles all inbound HTTP/HTTPS traffic, terminates TLS with automated Let's Encrypt wildcard certificates via Cloudflare DNS-01 ACME challenges, chains security and ForwardAuth middlewares, routes internal and public subdomains dynamically from Docker labels, and exports live metrics and OpenTelemetry traces into the Grafana LGTM stack (`Alloy` → `Mimir`, `Loki`, and `Tempo`).
 
 ---
 
@@ -153,7 +153,7 @@ Traefik loads [`github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin`](https:
 ## 🩺 Healthcheck, Access Logging & Monitoring
 
 - **Ping Healthcheck:** Evaluated every 30s via `wget --spider -q http://127.0.0.1:8082/ping`.
-- **Prometheus Telemetry:** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend response latencies are exported on `:9090` and graphed in the [Traefik Grafana Dashboard](../../grafana-dashboards/core/traefik.json).
+- **Metrics & OTLP Tracing (`LGTM`):** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend latencies are exported on `:9090` (scraped by Alloy → Mimir and graphed in the [Traefik Grafana Dashboard](../../grafana-dashboards/core/traefik.json)), while OTLP gRPC spans (`--tracing.sampleRate=1.0`) ship to `alloy:4317` for tail-sampling into [`compose/tempo`](../tempo/README.md) and inject `"TraceId"` / `"trace_id"` into JSON access logs for Grafana **Loki ↔ Tempo** correlation.
 
 ### JSON Access Logging & SSD-Friendly Log Rotation
 

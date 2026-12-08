@@ -2,14 +2,14 @@
 
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
-[![Stacks](https://img.shields.io/badge/Production%20Stacks-33%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
+[![Stacks](https://img.shields.io/badge/Production%20Stacks-34%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
 [![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#-network-topology--microsegmentation)
 [![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#-production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
-[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--011-blue?style=for-the-badge)](../docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--012-blue?style=for-the-badge)](../docs/adr/README.md)
 [![Runbooks](https://img.shields.io/badge/Operations-5%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory houses the **33 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
+This directory houses the **34 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
 
 ---
 
@@ -29,7 +29,8 @@ This directory houses the **33 production Docker Compose stacks** powering the `
 | **[`mimir`](mimir/)** | Long-Term Metrics TSDB | `http://mimir:9009` *(Internal)* | `monitoring_network` + `s3_network` | 24h Local SSD TSDB + RustFS S3 (`mimir-blocks`, 365d) | [Runbook](mimir/README.md) |
 | **[`prom-exporters`](prom-exporters/)** | Telemetry Scrapers | *(Internal Scrape Targets)* | Internal Scrape Network | Host `/proc`, `/sys`, `/dev/zfs`, S.M.A.R.T. | [Runbook](prom-exporters/README.md) |
 | **[`loki`](loki/)** | Centralized Log TSDB | `http://loki:3100` *(Internal)* | `monitoring_network` Only | SSD `loki-data` (14d), RAM `tmpfs` WAL | [Runbook](loki/README.md) |
-| **[`alloy`](alloy/)** | Unified Logs & Metrics Collector | `https://alloy.internal.205hlab.com` | Method 2 (ForwardAuth) | `alloy-data` Checkpoints, Opt-In Logs + 20 Metric Jobs | [Runbook](alloy/README.md) |
+| **[`tempo`](tempo/)** | Distributed Trace Store | `http://tempo:3200` *(Internal)* | `monitoring_network` Only | SSD `tempo-data` (7d / `168h`), Zero Kafka | [Runbook](tempo/README.md) |
+| **[`alloy`](alloy/)** | Unified LGTM Collector | `https://alloy.internal.205hlab.com` | Method 2 (ForwardAuth) | `alloy-data` Checkpoints, Logs + 21 Metric Jobs + OTel Traces | [Runbook](alloy/README.md) |
 | **[`grafana`](grafana/)** | Observability UI | `https://grafana.205hlab.com` | Method 1 (Native OIDC) | Git-Synced Dashboards, SQLite | [Runbook](grafana/README.md) |
 | **[`paperless`](paperless/)** | Document OCR Archive | `https://paperless.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Valkey 9, Tika, Gotenberg | [Runbook](paperless/README.md) |
 | **[`mealie`](mealie/)** | Recipe & Meal Planner | `https://mealie.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Named Volume | [Runbook](mealie/README.md) |
@@ -69,7 +70,7 @@ flowchart TD
     end
 
     subgraph Layer1["Tier 1: Identity & Centralized State"]
-        Authentik["authentik (2026.8.7)\nCentralized OIDC & ForwardAuth"]
+        Authentik["authentik (2026.11.0)\nCentralized OIDC & ForwardAuth"]
         Postgres["postgres (18.3)\nCentralized DB with Checksums"]
         Databasus["databasus (v3.65.0)\nBackups & databasus-verifier Agent"]
         RustFS["rustfs (1.0.5)\nCentralized S3 Object Storage (BinPool)"]
@@ -85,7 +86,8 @@ flowchart TD
         Mimir["mimir (3.2.7)\nLong-Term S3 TSDB (365d)"]
         Exporters["prom-exporters\n(Node, cAdvisor, ZFS, S.M.A.R.T.)"]
         Loki["loki (3.7.11)\nSSD TSDB + RAM tmpfs WAL"]
-        Alloy["alloy (v1.22.0)\nUnified Logs & 20 Metric Scrapes"]
+        Tempo["tempo (3.1.1)\nSSD Trace Store (7d, No Kafka)"]
+        Alloy["alloy (v1.22.0)\nLogs + 21 Metric Scrapes + OTel Traces"]
         Grafana["grafana (13.3.2)\nTelemetry Dashboards"]
         UptimeKuma["uptime-kuma (v2)\nMariaDB & Ingress Sentinel"]
         Umami["umami (v3)\nPrivacy Analytics & Collector"]
@@ -94,12 +96,17 @@ flowchart TD
         UptimeKuma -.->|Metrics| Alloy
         PeaNUT -.->|Metrics| Alloy
         Loki -->|Metrics| Alloy
+        Tempo -->|Metrics| Alloy
+        Traefik -->|OTLP gRPC Traces| Alloy
+        Authentik -->|OTLP HTTP Traces| Alloy
         Alloy -->|HTTP Push| Loki
         Alloy -->|remote_write| Mimir
+        Alloy -->|Tail-Sampled OTLP| Tempo
         RustFS -->|OTLP Push| Mimir
         Mimir -->|2h Blocks + 6h Compactor| RustFS
         Mimir -->|PromQL Data Source| Grafana
         Loki -->|LogQL Data Source| Grafana
+        Tempo -->|TraceQL Data Source| Grafana
     end
 
     subgraph Layer3["Tier 3: Productivity & Household SaaS"]
@@ -183,7 +190,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 | **`postgres_network`** | `bridge` | `true` | Isolated database tier. Connects central PostgreSQL 18 and Adminer only to database consumers (Authentik, Vaultwarden, Mealie, Paperless, FreshRSS, Servarr, qui, Reactive Resume, Speedtest, Umami, Vikunja). Port 5432 is never exposed to the host LAN. |
 | **`s3_network`** | `bridge` | `true` | Isolated S3 object storage tier. Connects RustFS (`http://rustfs:9000`) directly to internal backup and TSDB consumers (Databasus, Grafana Mimir, Dockhand, and future S3 workloads). |
 | **`db_backup`** | `bridge` | `false` *(owned by `databasus`)* | Dedicated backup plane automatically created by `databasus` and joined externally by non-centralized database engines (`uptime-kuma-db` MariaDB, `tracearr-db` TimescaleDB). |
-| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Grafana Alloy metric scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `mimir`), Alloy-to-Loki log ingestion, Alloy/RustFS-to-Mimir metric shipping, and Grafana datasource queries. |
+| **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Grafana Alloy metric scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `mimir`, `tempo`), Alloy-to-Loki log ingestion, Alloy/RustFS-to-Mimir metric shipping, Traefik/Authentik-to-Alloy-to-Tempo OTLP tracing, and Grafana datasource queries. |
 | **`servarr_backend`** | `bridge` | `true` | Automation pipeline. Interconnects Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Bazarr, and the download clients (qBittorrent, qui). |
 | **Stack-Internal** | `bridge` | `false` | Private subnets declared within individual stacks (e.g., `paperless_internal`, `tracearr_internal`, `searxng_internal`, `wyoming_network`) for local worker-to-broker queues. |
 
@@ -191,7 +198,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 
 ## 🛡️ Production Engineering Standards
 
-All 33 compose stacks enforce standardized operational rules:
+All 34 compose stacks enforce standardized operational rules:
 
 1. **Strict Resource Constraints**:  
    Every container defines explicit cgroup limits preventing rogue processes or memory leaks from destabilizing the host:

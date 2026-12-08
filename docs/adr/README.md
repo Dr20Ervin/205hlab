@@ -43,6 +43,7 @@ flowchart LR
 | **[ADR-009](ADR-009-centralized-rustfs-s3-object-storage.md)** | Adopt RustFS (SNSD on OpenZFS) as Centralized S3 Object Storage | Data Tier & Backup Architecture | `Accepted` | `2026-12` |
 | **[ADR-010](ADR-010-centralized-loki-alloy-logging.md)** | Deploy Lean, Silent, SSD-Friendly Centralized Logging with Grafana Loki and Grafana Alloy | Observability & Telemetry | `Accepted` | `2026-12` |
 | **[ADR-011](ADR-011-long-term-mimir-s3-metrics.md)** | Adopt Grafana Mimir on RustFS S3 and Grafana Alloy for Long-Term Full LGTM Metrics | Observability & Telemetry | `Accepted` | `2026-12` |
+| **[ADR-012](ADR-012-lightweight-tempo-otel-tracing.md)** | Deploy Lightweight Grafana Tempo on Local SSD with Alloy Tail-Sampling for Full LGTM Tracing | Observability & Telemetry | `Accepted` | `2026-12` |
 
 ---
 

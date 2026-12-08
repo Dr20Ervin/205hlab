@@ -1,0 +1,66 @@
+// Accept OTLP traces from Traefik (gRPC :4317) and Authentik 2026.11+ (HTTP :4318) over monitoring_network
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces = [otelcol.processor.tail_sampling.homelab.input]
+  }
+}
+
+// Keep 100% of errors and slow requests (>500ms); keep 10% of normal baseline traffic
+otelcol.processor.tail_sampling "homelab" {
+  decision_wait               = "5s"
+  num_traces                  = 10000
+  expected_new_traces_per_sec = 50
+
+  policy {
+    name = "errors"
+    type = "status_code"
+    status_code {
+      status_codes = ["ERROR"]
+    }
+  }
+
+  policy {
+    name = "slow_requests"
+    type = "latency"
+    latency {
+      threshold_ms = 500
+    }
+  }
+
+  policy {
+    name = "baseline_sample"
+    type = "probabilistic"
+    probabilistic {
+      sampling_percentage = 10
+    }
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  timeout         = "2s"
+  send_batch_size = 512
+
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
