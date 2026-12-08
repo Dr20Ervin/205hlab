@@ -1,17 +1,18 @@
-# Grafana Alloy — Curated Opt-In Telemetry & Log Collector
+# Grafana Alloy — Unified Telemetry Collector (Logs & Metrics)
 
 [![Alloy](https://img.shields.io/badge/Alloy-v1.22.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../authentik/README.md)
 [![Routing](https://img.shields.io/badge/Access-LAN--Only%20Split%20DNS-2ea44f?style=for-the-badge)](../technitium/README.md)
-[![Metrics](https://img.shields.io/badge/Metrics-Prometheus%20%3A12345-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../prometheus/README.md)
+[![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A9009-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 
 > **Web UI (Component Graph):** `https://alloy.internal.205hlab.com` *(LAN-only + Authentik ForwardAuth)*  
 > **Internal Metrics Endpoint:** `http://alloy:12345/metrics` *(Docker `monitoring_network`)*  
 > **Loki Target:** `http://loki:3100/loki/api/v1/push` (`5s` / `1MiB` batching)  
+> **Mimir Target:** `http://mimir:9009/api/v1/push` (`remote_write`, `cluster="205hlab"`)  
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
-> **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana`](../grafana/README.md)
+> **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana`](../grafana/README.md)
 
-**Grafana Alloy** replaces deprecated Promtail as the modular log pipeline collector for `205hlab`. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`), enforces a strict 5-label low-cardinality budget, and ships curated logs to [`compose/loki`](../loki/README.md).
+**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), and scrapes all 20 Prometheus metric targets for [`compose/mimir`](../mimir/README.md).
 
 ---
 
@@ -31,10 +32,25 @@
                      [ targets.alloy (loki.write) ]
                        • 5s / 1 MiB batching
                        • host = constants.hostname (205hlab-ubuntu)
-                       • Checkpoints persisted in alloy-data (/var/lib/alloy/data)
                                    │
                                    ▼
-                     `http://loki:3100/loki/api/v1/push`
+                     http://loki:3100/loki/api/v1/push
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                       Prometheus Metric Scrapes                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│ • metrics_scrape.alloy ──► 20 targets (Node, cAdvisor, ZFS, PG18,       │
+│                            Traefik, CrowdSec, Authentik, Dockhand,      │
+│                            HAOS/HASS, OpenWrt, Loki, Alloy, Mimir)      │
+│                            • Secrets injected via sys.env()             │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   ▼
+                [ metrics_targets.alloy (prometheus.remote_write) ]
+                  • queue_config: 10000 capacity / 4 shards / 2000 batch
+                  • external_labels: cluster="205hlab"
+                                   │
+                                   ▼
+                    http://mimir:9009/api/v1/push
 ```
 
 ### Opt-In Container Contract & Cardinality Rules
@@ -52,7 +68,7 @@
 
 ```bash
 sudo mkdir -p /srv/config/alloy
-for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy; do
+for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy metrics_targets.alloy metrics_scrape.alloy; do
   sudo curl -fsSL "https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/config/${f}" -o "/srv/config/alloy/${f}"
 done
 sudo chmod 0644 /srv/config/alloy/*.alloy
@@ -65,11 +81,12 @@ sudo chmod 0644 /srv/config/alloy/*.alloy
 
 ### Step 3 — Deploy `compose/alloy` (Dockhand GitOps)
 
-Ensure [`compose/loki`](../loki/README.md) is healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
+Ensure [`compose/loki`](../loki/README.md) and [`compose/mimir`](../mimir/README.md) are healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
 - `FQDN=205hlab.com`
 - `TZ=UTC`
 - `ALLOY_CONFIG_DIR=/srv/config/alloy`
 - `TRAEFIK_LOGS_DIR=/srv/logs/traefik`
+- `DOCKHAND_API_KEY`, `HASS_API_TOKEN`, `HAOS_EXPORTER_USER`, `HAOS_EXPORTER_PASSWORD` *(encrypted in Dockhand vault)*
 
 ### Step 4 — Verify Readiness & Component Graph
 
@@ -77,8 +94,8 @@ Ensure [`compose/loki`](../loki/README.md) is healthy first, then deploy `compos
 # 1. Confirm Alloy HTTP readiness inside container
 docker exec alloy bash -c "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.1\r\nHost: localhost\r\n\r\n' >&3 && head -n 1 <&3"
 
-# 2. Check active Docker targets & metrics from Prometheus container
-docker exec prometheus wget -qO- http://alloy:12345/metrics | grep loki_write_sent_entries_total
+# 2. Check Loki log pushes & Mimir remote_write samples via Grafana container on monitoring_network
+docker exec grafana wget -qO- http://alloy:12345/metrics | grep -E 'loki_write_sent_entries_total|prometheus_remote_storage_samples_total'
 ```
 
 Open `https://alloy.internal.205hlab.com` (Authentik ForwardAuth) to inspect live component health and drop counters (`rustfs_info_filtered`).
@@ -117,3 +134,7 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 | `TZ` | Container timezone (UTC) | `UTC` |
 | `ALLOY_CONFIG_DIR` | Host directory holding modular `*.alloy` pipeline files | `/srv/config/alloy` |
 | `TRAEFIK_LOGS_DIR` | Host directory containing Traefik `access.log` | `/srv/logs/traefik` |
+| `DOCKHAND_API_KEY` | Bearer token for scraping `dockhand:3000/metrics` | *(Dockhand vault secret)* |
+| `HASS_API_TOKEN` | Long-lived Bearer token for Home Assistant `/api/prometheus` | *(Dockhand vault secret)* |
+| `HAOS_EXPORTER_USER` | Basic-auth username for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
+| `HAOS_EXPORTER_PASSWORD` | Basic-auth password for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
