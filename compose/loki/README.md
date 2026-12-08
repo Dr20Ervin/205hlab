@@ -3,7 +3,7 @@
 [![Loki](https://img.shields.io/badge/Loki-3.7.11-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/loki/)
 [![Schema](https://img.shields.io/badge/Schema-TSDB%20v13-2496ED?style=for-the-badge)](https://grafana.com/docs/loki/latest/operations/storage/tsdb/)
 [![Retention](https://img.shields.io/badge/Retention-14%20Days%20(336h)-2ea44f?style=for-the-badge)](https://grafana.com/docs/loki/latest/operations/storage/retention/)
-[![Metrics](https://img.shields.io/badge/Metrics-Prometheus%20%3A3100-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../prometheus/README.md)
+[![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A3100-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 
 > **Internal Push / Query Endpoint:** `http://loki:3100` *(Docker `monitoring_network` only)*  
 > **Metrics Endpoint:** `http://loki:3100/metrics`  

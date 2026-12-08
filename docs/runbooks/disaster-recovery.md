@@ -45,9 +45,10 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 
 ### 4. Centralized Local S3 Object Storage (`BinPool/rustfs` via RustFS)
 - **Engine & Storage Topology:** **RustFS** (`compose/rustfs/`, [ADR-009](../adr/ADR-009-centralized-rustfs-s3-object-storage.md)) runs in SNSD mode on a dedicated OpenZFS dataset (`BinPool/rustfs`, `compression=zstd`, `atime=off`, owned by `10001:10001`).
-- **Bucket Isolation:** Each backup producer writes to its own least-privilege bucket over the isolated `s3_network` (`http://rustfs:9000`) or LAN-only HTTPS (`https://s3.internal.205hlab.com`):
+- **Bucket Isolation:** Each producer writes to its own least-privilege bucket over the isolated `s3_network` (`http://rustfs:9000`) or LAN-only HTTPS (`https://s3.internal.205hlab.com`):
   - `databasus-backups` — Versioned S3 mirror/target for Databasus PostgreSQL 18 dumps.
   - `dockhand-backups` — Encrypted Restic repository for Dockhand volume snapshots (`FEAT_BACKUPS_ENABLED=true`).
+  - `mimir-blocks` — Unversioned long-term TSDB blocks (`365d` retention) for Grafana Mimir (`compose/mimir/`, `mimir-rw` IAM policy). Pointing a fresh Mimir container to this bucket automatically restores all historical metrics without manual import.
   - `immich-backups` *(planned)* — Future Restic/Rclone backup repository for photo/media libraries.
 - **3-2-1 Failure Domain Note:** Because `BinPool/rustfs` resides on the primary server's OpenZFS mirror, local S3 provides IAM isolation, versioning, and an S3-native interface — **not** an offsite copy. True 3-2-1 resilience still requires secondary offline LAN copies and scheduled encrypted replication (`rclone`) from RustFS buckets to offsite cloud object storage (Backblaze B2 / Cloudflare R2).
 

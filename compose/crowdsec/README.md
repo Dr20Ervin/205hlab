@@ -3,7 +3,7 @@
 [![CrowdSec](https://img.shields.io/badge/CrowdSec-v1.7.8-1b1f23?style=for-the-badge&logo=crowdsec&logoColor=white)](https://www.crowdsec.net/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](../postgres/README.md)
 [![Traefik Plugin](https://img.shields.io/badge/Bouncer-traefik--plugin%20v1.8.2-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](../traefik/README.md)
-[![Metrics](https://img.shields.io/badge/Metrics-Prometheus%20%3A6060-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](../prometheus/README.md)
+[![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A6060-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 
 > **Internal LAPI Endpoint:** `http://crowdsec:8080` *(Docker `traefik_network` only)*
 > **Metrics Port:** `:6060` (`/metrics` on `monitoring_network`)
@@ -11,7 +11,7 @@
 > **Category:** Ingress, Security & Behavioral IPS
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/crowdsec.svg`
 
-**CrowdSec** acts as the behavioral intrusion prevention engine (IPS) and threat-intelligence LAPI for `205hlab`. It tails Traefik's JSON access logs (`/srv/logs/traefik/access.log:ro`), evaluates requests against HTTP/CVE scenarios and the community blocklist, persists decisions in PostgreSQL 18 ([ADR-001](../../docs/adr/ADR-001-centralized-postgresql-18.md)), feeds Traefik's `crowdsec-bouncer` plugin (`v1.8.2`, `stream` mode) on `websecure`, and integrates natively with [`traefik-manager`](../traefik-manager/README.md) and [`prometheus`](../prometheus/README.md).
+**CrowdSec** acts as the behavioral intrusion prevention engine (IPS) and threat-intelligence LAPI for `205hlab`. It tails Traefik's JSON access logs (`/srv/logs/traefik/access.log:ro`), evaluates requests against HTTP/CVE scenarios and the community blocklist, persists decisions in PostgreSQL 18 ([ADR-001](../../docs/adr/ADR-001-centralized-postgresql-18.md)), feeds Traefik's `crowdsec-bouncer` plugin (`v1.8.2`, `stream` mode) on `websecure`, and integrates natively with [`traefik-manager`](../traefik-manager/README.md) and [`mimir`](../mimir/README.md) (scraped by [`alloy`](../alloy/README.md)).
 
 ---
 
@@ -109,7 +109,7 @@ In **Dockhand → `traefik` stack**, add to its encrypted vault and redeploy:
 > [!NOTE]
 > `forwardedHeadersTrustedIPs` (Cloudflare IPv4 ranges) and `clientTrustedIPs` (`127.0.0.0/8`, `10.0.0.0/8`, `192.168.0.0/16` — intentionally excluding `172.16.0.0/12` Docker bridges) are declared directly as indexed labels in [`compose/traefik/compose.yaml`](../traefik/compose.yaml) so Traefik v3 unmarshals Go `[]string` plugin fields cleanly.
 
-### Step 7 — Update `compose/traefik-manager` & `compose/prometheus`
+### Step 7 — Update `compose/traefik-manager` & `compose/alloy`
 
 1. In **Dockhand → `traefik-manager` stack**, add to its vault and redeploy:
    - `CROWDSEC_LAPI_URL=http://crowdsec:8080`
@@ -117,11 +117,8 @@ In **Dockhand → `traefik` stack**, add to its encrypted vault and redeploy:
    - `CROWDSEC_MACHINE_ID=traefik-manager`
    - `CROWDSEC_MACHINE_PASSWORD=<from Step 3>`
 2. In Traefik Manager (**Settings → System Monitoring**), toggle **CrowdSec** on.
-3. Sync [`compose/prometheus/config/prometheus.yaml`](../prometheus/config/prometheus.yaml) to your Prometheus host config directory and reload Prometheus:
-   ```bash
-   curl -X POST http://127.0.0.1:9090/-/reload   # or restart prometheus via Dockhand
-   ```
-   *(In Grafana, import Dashboard ID **`21419`** — **CrowdSec Metrics** — which reads CrowdSec's native `:6060/metrics` Prometheus scrape directly.)*
+3. Ensure the `crowdsec:6060` scrape target is present in [`compose/alloy/config/metrics_scrape.alloy`](../alloy/config/metrics_scrape.alloy) so Alloy ships CrowdSec metrics to Mimir.
+   *(In Grafana, import Dashboard ID **`21419`** — **CrowdSec Metrics** — which reads CrowdSec's native `:6060/metrics` scrape directly from Mimir.)*
 
 ### Step 8 — Safe End-to-End Verification
 
@@ -134,8 +131,8 @@ docker exec crowdsec cscli decisions add -i 203.0.113.10 -d 2m -r "205hlab verif
 # 2. Confirm it appears in Traefik Manager -> CrowdSec tab, then unban from UI (or CLI):
 docker exec crowdsec cscli decisions delete -i 203.0.113.10
 
-# 3. Confirm Prometheus scrape endpoint responds
-docker exec prometheus wget -qO- http://crowdsec:6060/metrics | head -n 5
+# 3. Confirm Prometheus scrape endpoint responds from monitoring_network
+docker exec grafana wget -qO- http://crowdsec:6060/metrics | head -n 5
 ```
 
 ---

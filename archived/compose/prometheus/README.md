@@ -1,5 +1,8 @@
 # Prometheus — Time-Series Telemetry & Metrics Storage
 
+> [!NOTE]
+> **Archived Stack (`ADR-011`):** This stack has been archived in favor of the **Full Grafana LGTM** pipeline ([`compose/mimir/`](../../../compose/mimir/README.md) + [`compose/alloy/`](../../../compose/alloy/README.md)) backed by RustFS S3 (`mimir-blocks`, `365d` retention). Keep `/srv/prometheus-data` intact for a 7-day post-cutover rollback window before deleting local TSDB blocks.
+
 [![Prometheus](https://img.shields.io/badge/Prometheus-v3.11.3-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io)
 [![TSDB Retention](https://img.shields.io/badge/Retention-30d%20%2F%2050GB-blue?style=for-the-badge)](https://prometheus.io/docs/prometheus/latest/storage/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
