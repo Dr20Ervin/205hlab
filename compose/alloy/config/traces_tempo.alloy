@@ -1,4 +1,4 @@
-// Accept OTLP traces from Traefik (gRPC :4317) over monitoring_network
+// Accept OTLP traces from Traefik (gRPC :4317) and Authentik 2026.11+ (HTTP :4318) over monitoring_network
 otelcol.receiver.otlp "default" {
   grpc {
     endpoint = "0.0.0.0:4317"
