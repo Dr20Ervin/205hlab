@@ -49,15 +49,21 @@ compactor:
     kvstore:
       store: inmemory
 
+ruler:
+  rule_path: /data/ruler
+
 ruler_storage:
-  backend: local
-  local:
-    directory: /data/rules
+  backend: filesystem
+  filesystem:
+    dir: /data/rules
+
+alertmanager:
+  data_dir: /data/alertmanager-data
 
 alertmanager_storage:
-  backend: local
-  local:
-    directory: /data/alertmanager
+  backend: filesystem
+  filesystem:
+    dir: /data/alertmanager
 
 limits:
   compactor_blocks_retention_period: ${MIMIR_RETENTION_PERIOD:-365d}
