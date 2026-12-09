@@ -144,4 +144,4 @@ Both `metube.205hlab.com` and `qbittorrent.205hlab.com` are gated at Traefik wit
 
 - **VPN Tunnel Health**: Gluetun executes `/gluetun-entrypoint healthcheck` every 10s. If the tunnel disconnects, dependent containers pause traffic.
 - **qBittorrent Health**: Checked every 30s via HTTP ping to local WebUI.
-- **Prometheus Metrics**: `qui` exports live torrent download speeds, active torrent counts, and ratio metrics at `:9074/metrics`, visualized on the pre-configured [qui Grafana dashboard](../../grafana-dashboards/saas/qui-overview.json).
+- **Prometheus Metrics**: `qui` exports live torrent download speeds, active torrent counts, and ratio metrics at `:9074/metrics`, visualized on the pre-configured [`qui — qBittorrent Transfer & Yield` dashboard](../../grafana-dashboards/saas/qui-qbittorrent.json).

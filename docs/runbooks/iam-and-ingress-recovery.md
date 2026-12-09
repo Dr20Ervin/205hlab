@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Operational Purpose:**  
 > Standard operating procedures for recovering from **Authentik administrator lockouts**, diagnosing **`authentik@docker` ForwardAuth or OIDC failures**, using **Management VLAN (`${MNGT_IP}`) break-glass endpoints**, and resolving **Cloudflare DNS-01 ACME TLS certificate issues**.  
-> **Navigation:** [`Runbooks Index`](README.md) · **Related Architecture:** [`ADR-002`](../adr/ADR-002-authentik-unified-iam.md) · [`compose/authentik/`](../../compose/authentik/) · [`compose/traefik/`](../../compose/traefik/) · [Traefik Dashboard JSON](../../grafana-dashboards/core/traefik.json)
+> **Navigation:** [`Runbooks Index`](README.md) · **Related Architecture:** [`ADR-002`](../adr/ADR-002-authentik-unified-iam.md) · [`compose/authentik/`](../../compose/authentik/) · [`compose/traefik/`](../../compose/traefik/) · [`Traefik — Edge Ingress`](../../grafana-dashboards/core/traefik-ingress.json)
 
 ---
 
@@ -116,7 +116,7 @@ Traefik handles wildcard and SAN certificates via Let's Encrypt **DNS-01 challen
      ```bash
      docker exec traefik ls -la /var/traefik/certs/acme.json
      ```
-   - **Upstream Rate Limiting:** If debugging repeated failures, inspect Prometheus/Grafana [`traefik.json`](../../grafana-dashboards/core/traefik.json) metrics (`traefik_tls_certs_not_after`) and avoid wiping valid certificates unnecessarily.
+   - **Upstream Rate Limiting:** If debugging repeated failures, inspect Prometheus/Grafana [`traefik-ingress.json`](../../grafana-dashboards/core/traefik-ingress.json) metrics (`traefik_tls_certs_not_after`) and avoid wiping valid certificates unnecessarily.
 
 ---
 
@@ -125,4 +125,4 @@ Traefik handles wildcard and SAN certificates via Let's Encrypt **DNS-01 challen
 - [ ] `https://authentik.205hlab.com` loads cleanly and accepts MFA login.
 - [ ] A **Native OIDC** app (`https://grafana.205hlab.com` or `https://freshrss.205hlab.com`) completes OAuth2 redirect without errors.
 - [ ] A **ForwardAuth** app (`https://databasus.internal.205hlab.com` or `https://sonarr.205hlab.com`) challenges unauthenticated sessions and passes authenticated sessions.
-- [ ] Zero `5xx` spikes in Grafana (`205hlab - Core` -> **Traefik Standalone Dashboard** & **authentik**).
+- [ ] Zero `5xx` spikes in Grafana (`Core Platform` -> **Traefik — Edge Ingress** & **Authentik — Identity & Access**).

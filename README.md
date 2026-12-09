@@ -228,12 +228,12 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 <summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
-18 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five folders:
-- **`205hlab - Core`:** `authentik` · `CrowdSec Metrics` · `PostgreSQL Database` · `Speedtest Tracker` · `Technitium DNS Exporter` · `Traefik Standalone Dashboard` · `cAdvisor`
-- **`205hlab - Hardware`:** `APC UPS Dashboard` · `Node Exporter Full` · `OpenWRT` · `PeaNUT Grafana` · `ZFS / Overview`
-- **`205hlab - SaaS`:** `Qui overview` · `RustFS Overview`
-- **`205hlab - Logs`:** `Security & Ingress Logs` · `Platform & Host Logs`
-- **`205hlab - Traces`:** `Traefik Traces & Ingress Logs` · `Authentik Traces & Identity Logs`
+18 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five standardized Git Sync folders (each with a deterministic `hlab-folder-*` `_folder.json` and inline `README.md`):
+- [**`Core Platform`**](grafana-dashboards/core/README.md) (`core/`): `Authentik — Identity & Access` · `CrowdSec — Intrusion Prevention` · `PostgreSQL — Database Performance` · `Speedtest Tracker — WAN Telemetry` · `Technitium — DNS Resolution` · `Traefik — Edge Ingress` · `cAdvisor — Container Resources`
+- [**`Hardware & Infrastructure`**](grafana-dashboards/hardware/README.md) (`hardware/`): `APC UPS — Power & Battery` · `Linux Host — System Resources` · `OpenWrt — Edge Router & Wi-Fi` · `PeaNUT — NUT UPS Telemetry` · `OpenZFS — Pools & ARC Storage`
+- [**`Self-Hosted Services`**](grafana-dashboards/saas/README.md) (`saas/`): `qui — qBittorrent Transfer & Yield` · `RustFS — S3 Object Storage`
+- [**`Logs (Loki)`**](grafana-dashboards/logs/README.md) (`logs/`): `Loki — Security & Ingress Logs` · `Loki — Platform & Host Logs`
+- [**`Traces (Tempo)`**](grafana-dashboards/traces/README.md) (`traces/`): `Tempo — Traefik Distributed Traces` · `Tempo — Authentik Distributed Traces`
 
 </details>
 

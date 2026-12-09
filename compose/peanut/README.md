@@ -9,7 +9,7 @@
 > **Category:** Observability & Power Telemetry  
 > **Related Architecture:** [**ADR-002**](../../docs/adr/ADR-002-authentik-unified-iam.md) (Authentik ForwardAuth) · [**ADR-003**](../../docs/adr/ADR-003-split-horizon-technitium-dns.md) (Split-Horizon DNS) · [**ADR-005**](../../docs/adr/ADR-005-decouple-smart-home-haos-appliance.md) (Decoupled HAOS NUT Server) · [**Power Outage Runbook**](../../docs/runbooks/power-outage-and-storage-health.md)
 
-**PeaNUT** is a lightweight, real-time web interface for **Network UPS Tools (NUT)** deployed on the internal `*.internal.205hlab.com` zone. It connects directly to the NUT `upsd` daemon running on the decoupled **ASUS X540SA (HAOS)** appliance (`apc-950va`, APC Back-UPS XS 950U) for live raw variable inspection and instant commands (quick battery tests, beeper control), complementing the long-term historical **Grafana APC UPS Dashboard** ([`grafana-dashboards/hardware/apc-ups.json`](../../grafana-dashboards/hardware/apc-ups.json)).
+**PeaNUT** is a lightweight, real-time web interface for **Network UPS Tools (NUT)** deployed on the internal `*.internal.205hlab.com` zone. It connects directly to the NUT `upsd` daemon running on the decoupled **ASUS X540SA (HAOS)** appliance (`apc-950va`, APC Back-UPS XS 950U) for live raw variable inspection and instant commands (quick battery tests, beeper control), feeding [`PeaNUT — NUT UPS Telemetry`](../../grafana-dashboards/hardware/peanut-nut-ups.json) alongside the HAOS-sourced [`APC UPS — Power & Battery`](../../grafana-dashboards/hardware/apc-ups-power.json) dashboard.
 
 ---
 

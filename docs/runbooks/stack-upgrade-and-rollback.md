@@ -75,8 +75,8 @@ flowchart LR
    Confirm Docker status transitions to `healthy` (all stacks enforce `healthcheck` gates) and zero migration tracebacks appear.
 2. **Verify Edge Ingress & SSO:** Load the service URL in a browser and confirm login via Authentik works cleanly.
 3. **Verify Telemetry in Grafana (`https://grafana.205hlab.com`):**
-   - [`cadvisor-dashboard.json`](../../grafana-dashboards/core/cadvisor-dashboard.json) — Ensure RAM usage stays safely below the service's `deploy.resources.limits.memory` cap (preventing OOM kills).
-   - [`traefik.json`](../../grafana-dashboards/core/traefik.json) — Ensure HTTP `4xx`/`5xx` error rates remain nominal.
+   - [`cadvisor-containers.json`](../../grafana-dashboards/core/cadvisor-containers.json) — Ensure RAM usage stays safely below the service's `deploy.resources.limits.memory` cap (preventing OOM kills).
+   - [`traefik-ingress.json`](../../grafana-dashboards/core/traefik-ingress.json) — Ensure HTTP `4xx`/`5xx` error rates remain nominal.
 
 ---
 

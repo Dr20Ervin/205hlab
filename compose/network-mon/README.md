@@ -31,7 +31,7 @@ This stack provides continuous performance auditing and diagnostics across both 
         └─► [ MyIP (:18966) ] ────────────► Diagnostics ─► [ IP/DNS/WebRTC Leak Test ]
 ```
 
-1. **`speedtest-tracker`**: Automated Ookla Speedtest CLI runner. Executes every 3 hours (`23 */3 * * *`) to profile 24-hour ISP bandwidth, ping, and jitter trends without interfering with peak evening household streaming. Persists historical metrics to PostgreSQL 18 and feeds the pre-configured [Grafana Speedtest Dashboard](../../grafana-dashboards/core/speedtest-tracker.json).
+1. **`speedtest-tracker`**: Automated Ookla Speedtest CLI runner. Executes every 3 hours (`23 */3 * * *`) to profile 24-hour ISP bandwidth, ping, and jitter trends without interfering with peak evening household streaming. Persists historical metrics to PostgreSQL 18 and feeds the pre-configured [`Speedtest Tracker — WAN Telemetry` dashboard](../../grafana-dashboards/core/speedtest-wan.json).
 2. **`openspeedtest`**: Pure HTML5 in-network speed test server. Binds directly to `${LAN_IP}:3000` and `${MNGT_IP}:3000`, enabling workstations, Wi-Fi clients, and OpenWrt routers to benchmark 1Gbps physical switch link saturation without incurring reverse proxy overhead or external internet usage.
 3. **`myip`**: Comprehensive IP and network diagnostics toolbox. Checks public egress IP addresses, ISP BGP information, DNS resolver leakage, and WebRTC IP exposure.
 

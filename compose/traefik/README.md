@@ -153,7 +153,7 @@ Traefik loads [`github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin`](https:
 ## 🩺 Healthcheck, Access Logging & Monitoring
 
 - **Ping Healthcheck:** Evaluated every 30s via `wget --spider -q http://127.0.0.1:8082/ping`.
-- **Metrics & OTLP Tracing (`LGTM`):** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend latencies are exported on `:9090` (scraped by Alloy → Mimir and graphed in the [Traefik Grafana Dashboard](../../grafana-dashboards/core/traefik.json)), while OTLP gRPC spans (`--tracing.sampleRate=1.0`) ship to `alloy:4317` for tail-sampling into [`compose/tempo`](../tempo/README.md) and inject `"TraceId"` / `"trace_id"` into JSON access logs for Grafana **Loki ↔ Tempo** correlation.
+- **Metrics & OTLP Tracing (`LGTM`):** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend latencies are exported on `:9090` (scraped by Alloy → Mimir and graphed in [`Traefik — Edge Ingress`](../../grafana-dashboards/core/traefik-ingress.json)), while OTLP gRPC spans (`--tracing.sampleRate=1.0`) ship to `alloy:4317` for tail-sampling into [`compose/tempo`](../tempo/README.md) and inject `"TraceId"` / `"trace_id"` into JSON access logs for Grafana **Loki ↔ Tempo** correlation.
 
 ### JSON Access Logging & SSD-Friendly Log Rotation
 

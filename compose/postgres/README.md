@@ -141,4 +141,4 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 - **PostgreSQL Health**: Continuously probed every 10s via `pg_isready -U ${POSTGRES_USER}`.
 - **Adminer Health**: Probed every 30s via `wget --spider http://localhost:8080/`.
-- **Prometheus Telemetry**: Scraped by `nbari/pg_exporter` (`postgres-exporter` on port `:9187`) with `pg_stat_statements`, `pg_stat_io`, checksum-failure canary, and lock/vacuum/SLRU/sequence collectors enabled, visualized in the [PostgreSQL Monitoring Dashboard](../../grafana-dashboards/core/postgresql-dashboard.json).
+- **Prometheus Telemetry**: Scraped by `nbari/pg_exporter` (`postgres-exporter` on port `:9187`) with `pg_stat_statements`, `pg_stat_io`, checksum-failure canary, and lock/vacuum/SLRU/sequence collectors enabled, visualized in [`PostgreSQL — Database Performance`](../../grafana-dashboards/core/postgresql-database.json).
