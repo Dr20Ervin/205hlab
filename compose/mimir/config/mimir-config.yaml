@@ -26,6 +26,8 @@ blocks_storage:
     retention_period: 24h
   bucket_store:
     sync_dir: /data/tsdb-sync
+    bucket_index:
+      max_stale_period: 12h  # Matches 6h compactor cleanup_interval (2x safety margin)
     index_cache:
       backend: inmemory
       inmemory:
