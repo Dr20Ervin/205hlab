@@ -300,7 +300,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── scripts/prepare-test-env.py       # Populates dummy env vars for CI linting
 │   ├── workflows/validate-compose.yml    # GitHub Actions CI: validates all compose stacks
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Repository contribution templates
-├── archived/                             # Retired stacks preserved for reference (compose/prometheus/)
+├── archived/                             # Retired stacks preserved for reference (compose/prometheus/, compose/scrutiny/)
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
 ├── compose/                              # 34 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
