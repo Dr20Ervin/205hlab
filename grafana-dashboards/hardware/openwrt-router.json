@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "fLi0yXAWk"
+    "name": "hlab-hw-openwrt"
   },
   "spec": {
     "annotations": [
@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "group": "grafana",
             "kind": "DataQuery",
@@ -29,7 +29,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Dashboard for OpenWRT routers with installed Prometheus lua exporter scripts.",
+    "description": "USE and interface telemetry for Xiaomi Redmi Router AX6S (OpenWrt): CPU/RAM load, per-VLAN throughput, NAT conntrack occupancy, and Wi-Fi radios (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-129": {
@@ -15216,11 +15216,42 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hardware"
+        ],
+        "targetBlank": false,
+        "title": "Hardware Peers",
+        "tooltip": "Switch to peer hardware dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "prometheus"
+      "metrics",
+      "hardware",
+      "network",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "autoRefresh": "10s",
@@ -15242,7 +15273,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "OpenWRT",
+    "title": "OpenWrt — Edge Router & Wi-Fi",
     "variables": [
       {
         "kind": "QueryVariable",

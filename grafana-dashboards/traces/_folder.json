@@ -1,10 +1,10 @@
 {
-  "kind": "Folder",
   "apiVersion": "folder.grafana.app/v1",
+  "kind": "Folder",
   "metadata": {
-    "name": "traces"
+    "name": "hlab-folder-traces"
   },
   "spec": {
-    "title": "traces"
+    "title": "Traces (Tempo)"
   }
 }

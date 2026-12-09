@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "g7usvhZVk2"
+    "name": "hlab-core-speedtest"
   },
   "spec": {
     "annotations": [
@@ -13,7 +13,7 @@
           "enable": true,
           "hide": false,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "group": "grafana",
             "kind": "DataQuery",
@@ -28,8 +28,8 @@
         }
       }
     ],
-    "cursorSync": "Off",
-    "description": "A dashboard to display data exported by Speedtest Tracker",
+    "cursorSync": "Crosshair",
+    "description": "Automated 3-hour ISP WAN download/upload bandwidth, ping latency, jitter, and packet-loss trend telemetry (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-104": {
@@ -3087,23 +3087,39 @@
     },
     "links": [
       {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "network"
+        ],
+        "targetBlank": false,
+        "title": "Network Peers",
+        "tooltip": "Switch to peer network dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
         "asDropdown": false,
-        "icon": "external link",
+        "icon": "doc",
         "includeVars": false,
         "keepTime": false,
         "tags": [],
         "targetBlank": true,
-        "title": "Grafana",
-        "tooltip": "",
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
         "type": "link",
-        "url": "https://grafana.com/grafana/dashboards/24608-speedtest-tracker/"
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md"
       }
     ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "speedtest",
-      "prometheus"
+      "metrics",
+      "network",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "autoRefresh": "5m",
@@ -3126,7 +3142,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "speedtest-tracker",
+    "title": "Speedtest Tracker — WAN Telemetry",
     "variables": []
   }
 }

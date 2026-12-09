@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v1",
   "kind": "Dashboard",
   "metadata": {
-    "name": "tempo-authentik-traces"
+    "name": "hlab-logs-platform-host"
   },
   "spec": {
     "annotations": {
@@ -21,17 +21,57 @@
         }
       ]
     },
-    "description": "Distributed OTLP identity & PostgreSQL traces (Tempo 3.1), short-term Authentik server/worker logs (Loki), and IdP KPIs (Mimir)",
+    "description": "Curated 14-day platform LogQL streams (PostgreSQL 18, Databasus + verifier, filtered RustFS warnings/errors, Ubuntu journald ssh/sudo/docker/zfs/nut) on Grafana Loki 3.7.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "id": null,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:host"
+        ],
+        "targetBlank": false,
+        "title": "Host LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hardware"
+        ],
+        "targetBlank": false,
+        "title": "Hardware Peers",
+        "tooltip": "Switch to peer hardware dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md"
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
+          "type": "loki",
+          "uid": "${DS_LOKI}"
         },
         "fieldConfig": {
           "defaults": {
@@ -39,21 +79,25 @@
               "mode": "thresholds"
             },
             "mappings": [],
-            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "red",
+                  "color": "green",
                   "value": null
                 },
                 {
-                  "color": "green",
-                  "value": 1
+                  "color": "orange",
+                  "value": 5
+                },
+                {
+                  "color": "red",
+                  "value": 25
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -66,12 +110,12 @@
         "id": 1,
         "options": {
           "colorMode": "value",
-          "graphMode": "none",
+          "graphMode": "area",
           "justifyMode": "auto",
           "orientation": "auto",
           "reduceOptions": {
             "calcs": [
-              "lastNotNull"
+              "sum"
             ],
             "fields": "",
             "values": false
@@ -81,21 +125,21 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+              "type": "loki",
+              "uid": "${DS_LOKI}"
             },
-            "expr": "sum(up{job=~\"authentik.*\"})",
-            "queryType": "timeSeries",
+            "expr": "sum(count_over_time({job=\"docker\", service=\"postgres\", level=\"error\"}[$__interval]))",
+            "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Authentik Targets Up",
+        "title": "PostgreSQL 18 Errors",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
+          "type": "loki",
+          "uid": "${DS_LOKI}"
         },
         "fieldConfig": {
           "defaults": {
@@ -103,17 +147,25 @@
               "mode": "thresholds"
             },
             "mappings": [],
-            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
                   "color": "green",
                   "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 5
+                },
+                {
+                  "color": "red",
+                  "value": 25
                 }
               ]
             },
-            "unit": "ops"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -131,7 +183,7 @@
           "orientation": "auto",
           "reduceOptions": {
             "calcs": [
-              "lastNotNull"
+              "sum"
             ],
             "fields": "",
             "values": false
@@ -141,15 +193,15 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+              "type": "loki",
+              "uid": "${DS_LOKI}"
             },
-            "expr": "sum(rate(tempo_distributor_spans_received_total[5m]))",
-            "queryType": "timeSeries",
+            "expr": "sum(count_over_time({job=\"docker\", service=~\"databasus.*\", level=\"error\"}[$__interval]))",
+            "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Tempo Spans Ingested / s",
+        "title": "Databasus / Verifier Errors",
         "type": "stat"
       },
       {
@@ -163,7 +215,6 @@
               "mode": "thresholds"
             },
             "mappings": [],
-            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
@@ -172,16 +223,17 @@
                   "value": null
                 },
                 {
-                  "color": "orange",
+                  "color": "yellow",
                   "value": 1
                 },
                 {
                   "color": "red",
-                  "value": 10
+                  "value": 20
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -212,12 +264,12 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"docker\", container=~\"$container\", level=\"error\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"docker\", service=\"rustfs\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Authentik Error Logs",
+        "title": "RustFS Warn/Error Events",
         "type": "stat"
       },
       {
@@ -231,7 +283,6 @@
               "mode": "thresholds"
             },
             "mappings": [],
-            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
@@ -240,16 +291,17 @@
                   "value": null
                 },
                 {
-                  "color": "yellow",
+                  "color": "orange",
                   "value": 10
                 },
                 {
-                  "color": "orange",
+                  "color": "red",
                   "value": 50
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "0"
           },
           "overrides": []
         },
@@ -280,193 +332,67 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"docker\", container=~\"$container\", level=\"warn\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"journald\", level=\"error\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Authentik Warn Logs",
+        "title": "Host Journald Errors",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "tempo",
-          "uid": "${DS_TEMPO}"
+          "type": "loki",
+          "uid": "${DS_LOKI}"
         },
         "fieldConfig": {
           "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
             "custom": {
-              "align": "auto",
-              "cellOptions": {
-                "type": "auto"
-              },
-              "inspect": false
-            }
+              "drawStyle": "bars",
+              "fillOpacity": 70,
+              "lineWidth": 1,
+              "stacking": {
+                "group": "A",
+                "mode": "normal"
+              }
+            },
+            "unit": "short"
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 9,
-          "w": 12,
+          "h": 7,
+          "w": 24,
           "x": 0,
           "y": 4
         },
         "id": 5,
         "options": {
-          "cellHeight": "sm",
-          "showHeader": true
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "tempo",
-              "uid": "${DS_TEMPO}"
-            },
-            "limit": 25,
-            "query": "{ resource.service.name = \"authentik\" && duration > $min_duration }",
-            "queryType": "traceql",
-            "refId": "A",
-            "spss": 3,
-            "tableType": "traces"
-          }
-        ],
-        "title": "Slow Authentik / PostgreSQL Traces (> $min_duration)",
-        "type": "table"
-      },
-      {
-        "datasource": {
-          "type": "tempo",
-          "uid": "${DS_TEMPO}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "custom": {
-              "align": "auto",
-              "cellOptions": {
-                "type": "auto"
-              },
-              "inspect": false
-            }
+          "legend": {
+            "displayMode": "table",
+            "placement": "right"
           },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 12,
-          "y": 4
-        },
-        "id": 6,
-        "options": {
-          "cellHeight": "sm",
-          "showHeader": true
+          "tooltip": {
+            "mode": "multi"
+          }
         },
         "targets": [
           {
             "datasource": {
-              "type": "tempo",
-              "uid": "${DS_TEMPO}"
+              "type": "loki",
+              "uid": "${DS_LOKI}"
             },
-            "limit": 25,
-            "query": "{ resource.service.name = \"authentik\" && status = error }",
-            "queryType": "traceql",
-            "refId": "A",
-            "spss": 3,
-            "tableType": "traces"
+            "expr": "sum by (job, service) (count_over_time({job=~\".+\", service=~\"$service\", level=~\"$level\"}[$__interval]))",
+            "legendFormat": "{{job}} / {{service}}",
+            "queryType": "range",
+            "refId": "A"
           }
         ],
-        "title": "Authentik Error Traces",
-        "type": "table"
-      },
-      {
-        "datasource": {
-          "type": "tempo",
-          "uid": "${DS_TEMPO}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "custom": {
-              "align": "auto",
-              "cellOptions": {
-                "type": "auto"
-              },
-              "inspect": false
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 24,
-          "x": 0,
-          "y": 13
-        },
-        "id": 7,
-        "options": {
-          "cellHeight": "sm",
-          "showHeader": true
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "tempo",
-              "uid": "${DS_TEMPO}"
-            },
-            "limit": 25,
-            "query": "{ resource.service.name = \"traefik\" } && { resource.service.name = \"authentik\" }",
-            "queryType": "traceql",
-            "refId": "A",
-            "spss": 3,
-            "tableType": "traces"
-          }
-        ],
-        "title": "End-to-End ForwardAuth & OIDC Waterfalls (Traefik -> Authentik)",
-        "type": "table"
-      },
-      {
-        "datasource": {
-          "type": "tempo",
-          "uid": "${DS_TEMPO}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "custom": {
-              "align": "auto",
-              "cellOptions": {
-                "type": "auto"
-              },
-              "inspect": false
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 24,
-          "x": 0,
-          "y": 22
-        },
-        "id": 8,
-        "options": {
-          "cellHeight": "sm",
-          "showHeader": true
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "tempo",
-              "uid": "${DS_TEMPO}"
-            },
-            "limit": 30,
-            "query": "{ resource.service.name = \"authentik\" }",
-            "queryType": "traceql",
-            "refId": "A",
-            "spss": 3,
-            "tableType": "traces"
-          }
-        ],
-        "title": "Recent Authentik & PostgreSQL Traces",
-        "type": "table"
+        "title": "Ingested Log Volume by Job & Service",
+        "type": "timeseries"
       },
       {
         "datasource": {
@@ -474,16 +400,16 @@
           "uid": "${DS_LOKI}"
         },
         "gridPos": {
-          "h": 10,
-          "w": 24,
+          "h": 8,
+          "w": 12,
           "x": 0,
-          "y": 31
+          "y": 11
         },
-        "id": 9,
+        "id": 6,
         "options": {
           "dedupStrategy": "none",
           "enableLogDetails": true,
-          "prettifyLogMessage": true,
+          "prettifyLogMessage": false,
           "showCommonLabels": false,
           "showLabels": true,
           "showTime": true,
@@ -496,39 +422,137 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "{job=\"docker\", container=~\"$container\", level=~\"$level\"} |~ \"$search\"",
+            "expr": "{job=\"docker\", service=\"postgres\", level=~\"$level\"} |~ \"$search\"",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Short-Term Authentik Server & Worker Logs (Loki)",
+        "title": "PostgreSQL 18 Logs",
+        "type": "logs"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "${DS_LOKI}"
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 11
+        },
+        "id": 7,
+        "options": {
+          "dedupStrategy": "none",
+          "enableLogDetails": true,
+          "prettifyLogMessage": false,
+          "showCommonLabels": false,
+          "showLabels": true,
+          "showTime": true,
+          "sortOrder": "Descending",
+          "wrapLogMessage": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "loki",
+              "uid": "${DS_LOKI}"
+            },
+            "expr": "{job=\"docker\", service=~\"databasus.*\", level=~\"$level\"} |~ \"$search\"",
+            "queryType": "range",
+            "refId": "A"
+          }
+        ],
+        "title": "Databasus & Verifier Logs",
+        "type": "logs"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "${DS_LOKI}"
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 19
+        },
+        "id": 8,
+        "options": {
+          "dedupStrategy": "none",
+          "enableLogDetails": true,
+          "prettifyLogMessage": false,
+          "showCommonLabels": false,
+          "showLabels": true,
+          "showTime": true,
+          "sortOrder": "Descending",
+          "wrapLogMessage": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "loki",
+              "uid": "${DS_LOKI}"
+            },
+            "expr": "{job=\"docker\", service=\"rustfs\", level=~\"$level\"} |~ \"$search\"",
+            "queryType": "range",
+            "refId": "A"
+          }
+        ],
+        "title": "RustFS S3 Logs (Warnings & Errors)",
+        "type": "logs"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "${DS_LOKI}"
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 19
+        },
+        "id": 9,
+        "options": {
+          "dedupStrategy": "none",
+          "enableLogDetails": true,
+          "prettifyLogMessage": false,
+          "showCommonLabels": false,
+          "showLabels": true,
+          "showTime": true,
+          "sortOrder": "Descending",
+          "wrapLogMessage": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "loki",
+              "uid": "${DS_LOKI}"
+            },
+            "expr": "{job=\"journald\", service=~\"$service\", level=~\"$level\"} |~ \"$search\"",
+            "queryType": "range",
+            "refId": "A"
+          }
+        ],
+        "title": "Ubuntu Host Journald (SSH / Sudo / Docker / ZFS / NUT / Kernel)",
         "type": "logs"
       }
     ],
-    "schemaVersion": 40,
+    "refresh": "30s",
+    "schemaVersion": 39,
     "tags": [
-      "tempo",
-      "loki",
-      "authentik",
-      "traces",
-      "lgtm"
+      "logs",
+      "hardware",
+      "compute",
+      "custom",
+      "production",
+      "svc:host"
     ],
     "templating": {
       "list": [
         {
-          "hide": 0,
-          "includeAll": false,
-          "label": "Tempo",
-          "multi": false,
-          "name": "DS_TEMPO",
-          "options": [],
-          "query": "tempo",
-          "refresh": 1,
-          "regex": "",
-          "type": "datasource"
-        },
-        {
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Loki",
           "multi": false,
@@ -540,97 +564,32 @@
           "type": "datasource"
         },
         {
-          "hide": 0,
-          "includeAll": false,
-          "label": "Mimir / Prometheus",
-          "multi": false,
-          "name": "DS_PROMETHEUS",
-          "options": [],
-          "query": "prometheus",
-          "refresh": 1,
-          "regex": "",
-          "type": "datasource"
-        },
-        {
-          "current": {
-            "selected": true,
-            "text": "200ms",
-            "value": "200ms"
-          },
-          "includeAll": false,
-          "label": "Slow Threshold",
-          "multi": false,
-          "name": "min_duration",
-          "options": [
-            {
-              "selected": false,
-              "text": "50ms",
-              "value": "50ms"
-            },
-            {
-              "selected": false,
-              "text": "100ms",
-              "value": "100ms"
-            },
-            {
-              "selected": true,
-              "text": "200ms",
-              "value": "200ms"
-            },
-            {
-              "selected": false,
-              "text": "500ms",
-              "value": "500ms"
-            },
-            {
-              "selected": false,
-              "text": "1s",
-              "value": "1s"
-            }
-          ],
-          "query": "50ms,100ms,200ms,500ms,1s",
-          "type": "custom"
-        },
-        {
-          "allValue": "authentik-.*",
           "current": {
             "selected": true,
             "text": "All",
             "value": "$__all"
           },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "includeAll": true,
-          "label": "Container",
-          "multi": false,
-          "name": "container",
-          "options": [
-            {
-              "selected": true,
-              "text": "All",
-              "value": "$__all"
-            },
-            {
-              "selected": false,
-              "text": "authentik-server",
-              "value": "authentik-server"
-            },
-            {
-              "selected": false,
-              "text": "authentik-worker",
-              "value": "authentik-worker"
-            }
-          ],
-          "query": "authentik-server,authentik-worker",
-          "type": "custom"
-        },
-        {
           "allValue": ".*",
+          "multi": true,
+          "name": "service",
+          "query": "label_values(service)",
+          "refresh": 2,
+          "sort": 1,
+          "type": "query"
+        },
+        {
           "current": {
             "selected": true,
             "text": "All",
             "value": "$__all"
           },
           "includeAll": true,
-          "label": "Log Level",
+          "allValue": ".*",
           "multi": false,
           "name": "level",
           "options": [
@@ -675,8 +634,7 @@
       "from": "now-1h",
       "to": "now"
     },
-    "timezone": "utc",
-    "title": "Authentik Traces & Identity Logs",
-    "uid": "tempo-authentik-traces"
+    "timezone": "browser",
+    "title": "Loki — Platform & Host Logs"
   }
 }

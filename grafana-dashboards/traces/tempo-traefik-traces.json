@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v1",
   "kind": "Dashboard",
   "metadata": {
-    "name": "loki-platform-host"
+    "name": "hlab-traces-traefik"
   },
   "spec": {
     "annotations": {
@@ -21,17 +21,57 @@
         }
       ]
     },
-    "description": "Curated Platform & Host Logs for 205hlab (PostgreSQL 18, Databasus + Verifier, RustFS Warnings/Errors, and Ubuntu journald)",
+    "description": "Tail-sampled OTLP edge traces from Traefik v3.8 (Grafana Tempo 3.1 without metrics_generator), correlated short-term Loki access logs, and authoritative Mimir edge RPS.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "id": null,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:traefik"
+        ],
+        "targetBlank": false,
+        "title": "Traefik LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "edge"
+        ],
+        "targetBlank": false,
+        "title": "Edge Peers",
+        "tooltip": "Switch to peer edge dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md"
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
         },
         "fieldConfig": {
           "defaults": {
@@ -39,25 +79,17 @@
               "mode": "thresholds"
             },
             "mappings": [],
+            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green",
+                  "color": "blue",
                   "value": null
-                },
-                {
-                  "color": "orange",
-                  "value": 5
-                },
-                {
-                  "color": "red",
-                  "value": 25
                 }
               ]
             },
-            "unit": "short",
-            "noValue": "0"
+            "unit": "reqps"
           },
           "overrides": []
         },
@@ -75,7 +107,7 @@
           "orientation": "auto",
           "reduceOptions": {
             "calcs": [
-              "sum"
+              "lastNotNull"
             ],
             "fields": "",
             "values": false
@@ -85,21 +117,21 @@
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "sum(count_over_time({job=\"docker\", service=\"postgres\", level=\"error\"}[$__interval]))",
-            "queryType": "range",
+            "expr": "sum(rate(traefik_entrypoint_requests_total[5m]))",
+            "queryType": "timeSeries",
             "refId": "A"
           }
         ],
-        "title": "PostgreSQL 18 Errors",
+        "title": "Traefik Request Rate",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
         },
         "fieldConfig": {
           "defaults": {
@@ -107,25 +139,17 @@
               "mode": "thresholds"
             },
             "mappings": [],
+            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
                   "color": "green",
                   "value": null
-                },
-                {
-                  "color": "orange",
-                  "value": 5
-                },
-                {
-                  "color": "red",
-                  "value": 25
                 }
               ]
             },
-            "unit": "short",
-            "noValue": "0"
+            "unit": "ops"
           },
           "overrides": []
         },
@@ -143,7 +167,7 @@
           "orientation": "auto",
           "reduceOptions": {
             "calcs": [
-              "sum"
+              "lastNotNull"
             ],
             "fields": "",
             "values": false
@@ -153,15 +177,15 @@
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "sum(count_over_time({job=\"docker\", service=~\"databasus.*\", level=\"error\"}[$__interval]))",
-            "queryType": "range",
+            "expr": "sum(rate(tempo_distributor_spans_received_total[5m]))",
+            "queryType": "timeSeries",
             "refId": "A"
           }
         ],
-        "title": "Databasus / Verifier Errors",
+        "title": "Tempo Spans Ingested / s",
         "type": "stat"
       },
       {
@@ -175,6 +199,7 @@
               "mode": "thresholds"
             },
             "mappings": [],
+            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
@@ -183,17 +208,16 @@
                   "value": null
                 },
                 {
-                  "color": "yellow",
+                  "color": "orange",
                   "value": 1
                 },
                 {
                   "color": "red",
-                  "value": 20
+                  "value": 10
                 }
               ]
             },
-            "unit": "short",
-            "noValue": "0"
+            "unit": "short"
           },
           "overrides": []
         },
@@ -224,12 +248,12 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"docker\", service=\"rustfs\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"traefik\", level=\"error\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "RustFS Warn/Error Events",
+        "title": "Traefik 5xx Logs",
         "type": "stat"
       },
       {
@@ -243,6 +267,7 @@
               "mode": "thresholds"
             },
             "mappings": [],
+            "noValue": "0",
             "thresholds": {
               "mode": "absolute",
               "steps": [
@@ -251,17 +276,16 @@
                   "value": null
                 },
                 {
-                  "color": "orange",
-                  "value": 10
+                  "color": "yellow",
+                  "value": 50
                 },
                 {
-                  "color": "red",
-                  "value": 50
+                  "color": "orange",
+                  "value": 250
                 }
               ]
             },
-            "unit": "short",
-            "noValue": "0"
+            "unit": "short"
           },
           "overrides": []
         },
@@ -292,175 +316,193 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"journald\", level=\"error\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"traefik\", level=\"warn\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Host Journald Errors",
+        "title": "Traefik 4xx Logs",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "tempo",
+          "uid": "${DS_TEMPO}"
         },
         "fieldConfig": {
           "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
             "custom": {
-              "drawStyle": "bars",
-              "fillOpacity": 70,
-              "lineWidth": 1,
-              "stacking": {
-                "group": "A",
-                "mode": "normal"
-              }
-            },
-            "unit": "short"
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "inspect": false
+            }
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 7,
-          "w": 24,
+          "h": 9,
+          "w": 12,
           "x": 0,
           "y": 4
         },
         "id": 5,
         "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "right"
-          },
-          "tooltip": {
-            "mode": "multi"
-          }
+          "cellHeight": "sm",
+          "showHeader": true
         },
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "tempo",
+              "uid": "${DS_TEMPO}"
             },
-            "expr": "sum by (job, service) (count_over_time({job=~\".+\", service=~\"$service\", level=~\"$level\"}[$__interval]))",
-            "legendFormat": "{{job}} / {{service}}",
-            "queryType": "range",
-            "refId": "A"
+            "limit": 25,
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && duration > $min_duration }",
+            "queryType": "traceql",
+            "refId": "A",
+            "spss": 3,
+            "tableType": "traces"
           }
         ],
-        "title": "Ingested Log Volume by Job & Service",
-        "type": "timeseries"
+        "title": "Slow Traefik Traces (> $min_duration)",
+        "type": "table"
       },
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "tempo",
+          "uid": "${DS_TEMPO}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "inspect": false
+            }
+          },
+          "overrides": []
         },
         "gridPos": {
-          "h": 8,
+          "h": 9,
           "w": 12,
-          "x": 0,
-          "y": 11
+          "x": 12,
+          "y": 4
         },
         "id": 6,
         "options": {
-          "dedupStrategy": "none",
-          "enableLogDetails": true,
-          "prettifyLogMessage": false,
-          "showCommonLabels": false,
-          "showLabels": true,
-          "showTime": true,
-          "sortOrder": "Descending",
-          "wrapLogMessage": true
+          "cellHeight": "sm",
+          "showHeader": true
         },
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "tempo",
+              "uid": "${DS_TEMPO}"
             },
-            "expr": "{job=\"docker\", service=\"postgres\", level=~\"$level\"} |~ \"$search\"",
-            "queryType": "range",
-            "refId": "A"
+            "limit": 25,
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && (status = error || span.http.response.status_code >= 400) }",
+            "queryType": "traceql",
+            "refId": "A",
+            "spss": 3,
+            "tableType": "traces"
           }
         ],
-        "title": "PostgreSQL 18 Logs",
-        "type": "logs"
+        "title": "Traefik Error & 4xx/5xx Traces",
+        "type": "table"
       },
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "tempo",
+          "uid": "${DS_TEMPO}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "inspect": false
+            }
+          },
+          "overrides": []
         },
         "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 12,
-          "y": 11
+          "h": 9,
+          "w": 24,
+          "x": 0,
+          "y": 13
         },
         "id": 7,
         "options": {
-          "dedupStrategy": "none",
-          "enableLogDetails": true,
-          "prettifyLogMessage": false,
-          "showCommonLabels": false,
-          "showLabels": true,
-          "showTime": true,
-          "sortOrder": "Descending",
-          "wrapLogMessage": true
+          "cellHeight": "sm",
+          "showHeader": true
         },
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "tempo",
+              "uid": "${DS_TEMPO}"
             },
-            "expr": "{job=\"docker\", service=~\"databasus.*\", level=~\"$level\"} |~ \"$search\"",
-            "queryType": "range",
-            "refId": "A"
+            "limit": 25,
+            "query": "{ resource.service.name = \"traefik\" } && { resource.service.name = \"authentik\" }",
+            "queryType": "traceql",
+            "refId": "A",
+            "spss": 3,
+            "tableType": "traces"
           }
         ],
-        "title": "Databasus & Verifier Logs",
-        "type": "logs"
+        "title": "Connected Distributed Waterfalls (Traefik -> Authentik)",
+        "type": "table"
       },
       {
         "datasource": {
-          "type": "loki",
-          "uid": "${DS_LOKI}"
+          "type": "tempo",
+          "uid": "${DS_TEMPO}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "inspect": false
+            }
+          },
+          "overrides": []
         },
         "gridPos": {
-          "h": 8,
-          "w": 12,
+          "h": 9,
+          "w": 24,
           "x": 0,
-          "y": 19
+          "y": 22
         },
         "id": 8,
         "options": {
-          "dedupStrategy": "none",
-          "enableLogDetails": true,
-          "prettifyLogMessage": false,
-          "showCommonLabels": false,
-          "showLabels": true,
-          "showTime": true,
-          "sortOrder": "Descending",
-          "wrapLogMessage": true
+          "cellHeight": "sm",
+          "showHeader": true
         },
         "targets": [
           {
             "datasource": {
-              "type": "loki",
-              "uid": "${DS_LOKI}"
+              "type": "tempo",
+              "uid": "${DS_TEMPO}"
             },
-            "expr": "{job=\"docker\", service=\"rustfs\", level=~\"$level\"} |~ \"$search\"",
-            "queryType": "range",
-            "refId": "A"
+            "limit": 30,
+            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" }",
+            "queryType": "traceql",
+            "refId": "A",
+            "spss": 3,
+            "tableType": "traces"
           }
         ],
-        "title": "RustFS S3 Logs (Warnings & Errors)",
-        "type": "logs"
+        "title": "Recent Traefik Edge Traces (Excluding Socket-Proxy Polls)",
+        "type": "table"
       },
       {
         "datasource": {
@@ -468,16 +510,16 @@
           "uid": "${DS_LOKI}"
         },
         "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 12,
-          "y": 19
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 31
         },
         "id": 9,
         "options": {
           "dedupStrategy": "none",
           "enableLogDetails": true,
-          "prettifyLogMessage": false,
+          "prettifyLogMessage": true,
           "showCommonLabels": false,
           "showLabels": true,
           "showTime": true,
@@ -490,29 +532,40 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "{job=\"journald\", service=~\"$service\", level=~\"$level\"} |~ \"$search\"",
+            "expr": "{job=\"traefik\", level=~\"$level\"} |~ \"$search\" |~ \"trace_id\"",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Ubuntu Host Journald (SSH / Sudo / Docker / ZFS / NUT / Kernel)",
+        "title": "Short-Term Traefik Access Logs (Click trace_id -> Tempo)",
         "type": "logs"
       }
     ],
-    "refresh": "30s",
-    "schemaVersion": 39,
+    "schemaVersion": 40,
     "tags": [
-      "205hlab",
-      "loki",
-      "postgres",
-      "databasus",
-      "rustfs",
-      "journald"
+      "traces",
+      "edge",
+      "network",
+      "custom",
+      "production",
+      "svc:traefik"
     ],
     "templating": {
       "list": [
         {
-          "hide": 0,
+          "hide": 2,
+          "includeAll": false,
+          "label": "Tempo",
+          "multi": false,
+          "name": "DS_TEMPO",
+          "options": [],
+          "query": "tempo",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "hide": 2,
           "includeAll": false,
           "label": "Loki",
           "multi": false,
@@ -524,32 +577,66 @@
           "type": "datasource"
         },
         {
-          "current": {
-            "selected": true,
-            "text": "All",
-            "value": "$__all"
-          },
-          "datasource": {
-            "type": "loki",
-            "uid": "${DS_LOKI}"
-          },
-          "includeAll": true,
-          "allValue": ".*",
-          "multi": true,
-          "name": "service",
-          "query": "label_values(service)",
-          "refresh": 2,
-          "sort": 1,
-          "type": "query"
+          "hide": 2,
+          "includeAll": false,
+          "label": "Mimir / Prometheus",
+          "multi": false,
+          "name": "DS_PROMETHEUS",
+          "options": [],
+          "query": "prometheus",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
         },
         {
           "current": {
             "selected": true,
+            "text": "500ms",
+            "value": "500ms"
+          },
+          "includeAll": false,
+          "label": "Slow Threshold",
+          "multi": false,
+          "name": "min_duration",
+          "options": [
+            {
+              "selected": false,
+              "text": "100ms",
+              "value": "100ms"
+            },
+            {
+              "selected": false,
+              "text": "250ms",
+              "value": "250ms"
+            },
+            {
+              "selected": true,
+              "text": "500ms",
+              "value": "500ms"
+            },
+            {
+              "selected": false,
+              "text": "1s",
+              "value": "1s"
+            },
+            {
+              "selected": false,
+              "text": "2s",
+              "value": "2s"
+            }
+          ],
+          "query": "100ms,250ms,500ms,1s,2s",
+          "type": "custom"
+        },
+        {
+          "allValue": ".*",
+          "current": {
+            "selected": true,
             "text": "All",
             "value": "$__all"
           },
           "includeAll": true,
-          "allValue": ".*",
+          "label": "Log Level",
           "multi": false,
           "name": "level",
           "options": [
@@ -591,11 +678,10 @@
       ]
     },
     "time": {
-      "from": "now-12h",
+      "from": "now-1h",
       "to": "now"
     },
-    "timezone": "utc",
-    "title": "Platform & Host Logs (PG18 / Databasus / RustFS / Journald)",
-    "uid": "loki-platform-host"
+    "timezone": "browser",
+    "title": "Tempo — Traefik Distributed Traces"
   }
 }

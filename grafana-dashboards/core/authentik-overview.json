@@ -2,11 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "authentik",
-    "generation": 4,
-    "creationTimestamp": "2026-09-28T19:49:10Z",
-    "labels": {},
-    "annotations": {}
+    "name": "hlab-core-authentik"
   },
   "spec": {
     "annotations": [
@@ -36,7 +32,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Grafana Dashboard for Prometheus metrics exposed by authentik.",
+    "description": "RED and saturation telemetry for Authentik IdP, embedded ForwardAuth outpost, and background workers (Mimir 3.2). Correlates with Loki Security & Ingress Logs and Tempo Authentik Distributed Traces.",
     "editable": true,
     "elements": {
       "panel-10": {
@@ -2309,11 +2305,57 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:authentik"
+        ],
+        "targetBlank": false,
+        "title": "Authentik LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "iam"
+        ],
+        "targetBlank": false,
+        "title": "IAM Peers",
+        "tooltip": "Switch to peer iam dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "authentik"
+      "metrics",
+      "iam",
+      "security",
+      "community-tuned",
+      "production",
+      "svc:authentik"
     ],
     "timeSettings": {
       "timezone": "browser",
@@ -2335,7 +2377,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "authentik",
+    "title": "Authentik — Identity & Access",
     "variables": [
       {
         "kind": "QueryVariable",

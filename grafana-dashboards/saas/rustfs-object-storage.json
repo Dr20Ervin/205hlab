@@ -2,11 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "drwg7q9",
-    "generation": 1,
-    "creationTimestamp": "2026-12-02T19:09:25Z",
-    "labels": {},
-    "annotations": {}
+    "name": "hlab-saas-rustfs"
   },
   "spec": {
     "annotations": [
@@ -33,8 +29,8 @@
         }
       }
     ],
-    "cursorSync": "Off",
-    "description": "Cluster overview for RustFS object storage. RustFS has no native /metrics endpoint — metrics are pushed via OTLP to an OpenTelemetry Collector and scraped from there. Built and verified against RustFS 1.0.0-beta.12 with 276 exposed metrics. Read the README before importing: the metric prefix is configurable and panels will show No data if yours differs.",
+    "cursorSync": "Crosshair",
+    "description": "RED and capacity telemetry for RustFS 1.0.5 (BinPool/rustfs SNSD) pushed via native OTLP to Grafana Mimir 3.2.",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -2172,13 +2168,42 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "saas"
+        ],
+        "targetBlank": false,
+        "title": "SaaS Peers",
+        "tooltip": "Switch to peer saas dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "rustfs",
-      "Object Storage",
-      "OpenTelemetry"
+      "metrics",
+      "saas",
+      "storage",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "timezone": "browser",
@@ -2200,7 +2225,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "RustFS Overview ",
+    "title": "RustFS — S3 Object Storage",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -2217,7 +2242,7 @@
           "multi": false,
           "includeAll": false,
           "label": "Data Source",
-          "hide": "dontHide",
+          "hide": "hideVariable",
           "skipUrlSync": false,
           "allowCustomValue": true
         }

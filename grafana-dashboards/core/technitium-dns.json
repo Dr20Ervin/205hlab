@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "technitium-dns"
+    "name": "hlab-core-technitium-dns"
   },
   "spec": {
     "annotations": [
@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "group": "grafana",
             "kind": "DataQuery",
@@ -23,8 +23,8 @@
         }
       }
     ],
-    "cursorSync": "Off",
-    "description": "Full monitoring for Technitium DNS - single servers or clusters. Realtime queries/sec, cache hit %, block %, and SERVFAILs from lifetime counters; windowed stats (LastHour/LastDay/...) with Pi-hole-style top clients, domains, and blocked domains; zone and DHCP inventory; DNS resolution health and server version. Powered by the technitium-dns-prometheus-exporter (Python), with ready-made Prometheus alerting rules in the repo.",
+    "cursorSync": "Crosshair",
+    "description": "RED and cache-efficiency telemetry for dual-instance authoritative Technitium DNS (primary Ubuntu Server + HAOS Catalog replica): QPS, blocklist yield, DNSSEC, and SERVFAIL rate (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-10": {
@@ -2607,7 +2607,7 @@
               "transformations": []
             }
           },
-          "description": "DNS resolution health via /api/dnsClient/healthCheck (1 = server resolves queries). Stronger signal than API Status: a server with a dead port 53 still shows API Up. Requires Technitium \u003e= 15.3 and exporter \u003e= 2.2.0; shows n/a on older versions.",
+          "description": "DNS resolution health via /api/dnsClient/healthCheck (1 = server resolves queries). Stronger signal than API Status: a server with a dead port 53 still shows API Up. Requires Technitium >= 15.3 and exporter >= 2.2.0; shows n/a on older versions.",
           "id": 59,
           "links": [],
           "title": "DNS Health",
@@ -2810,7 +2810,7 @@
               "transformations": []
             }
           },
-          "description": "Technitium DNS server version (the controller's, in cluster mode). From /api/user/session/get; requires exporter \u003e= 2.2.0.",
+          "description": "Technitium DNS server version (the controller's, in cluster mode). From /api/user/session/get; requires exporter >= 2.2.0.",
           "id": 60,
           "links": [],
           "title": "Version",
@@ -3270,7 +3270,7 @@
                 "mode": "variable",
                 "value": "server"
               },
-              "title": "System \u0026 Infrastructure Health"
+              "title": "System & Infrastructure Health"
             }
           },
           {
@@ -3659,13 +3659,42 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "network"
+        ],
+        "targetBlank": false,
+        "title": "Network Peers",
+        "tooltip": "Switch to peer network dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "prometheus",
-      "technitium",
-      "dns"
+      "metrics",
+      "network",
+      "security",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "autoRefresh": "10s",
@@ -3683,7 +3712,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "technitium-dns",
+    "title": "Technitium — DNS Resolution",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -3693,7 +3722,7 @@
             "text": "",
             "value": ""
           },
-          "hide": "dontHide",
+          "hide": "hideVariable",
           "includeAll": false,
           "label": "Datasource",
           "multi": false,

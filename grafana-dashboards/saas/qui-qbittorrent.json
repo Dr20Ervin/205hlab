@@ -2,11 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "qui-overview",
-    "generation": 6,
-    "creationTimestamp": "2026-10-02T13:57:42Z",
-    "labels": {},
-    "annotations": {}
+    "name": "hlab-saas-qui"
   },
   "spec": {
     "annotations": [
@@ -31,7 +27,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Connection, transfer, tracker, and collection metrics from Qui.",
+    "description": "Transfer rate, active torrent state, ratio, and VPN-routed qBittorrent session telemetry exported via qui (:9074/metrics, Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -1245,12 +1241,41 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "saas"
+        ],
+        "targetBlank": false,
+        "title": "SaaS Peers",
+        "tooltip": "Switch to peer saas dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "qui",
-      "qbittorrent"
+      "metrics",
+      "saas",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "timezone": "browser",
@@ -1272,7 +1297,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "Qui overview",
+    "title": "qui — qBittorrent Transfer & Yield",
     "variables": [
       {
         "kind": "QueryVariable",

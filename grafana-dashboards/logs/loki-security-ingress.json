@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v1",
   "kind": "Dashboard",
   "metadata": {
-    "name": "loki-security-ingress"
+    "name": "hlab-logs-security-ingress"
   },
   "spec": {
     "annotations": {
@@ -21,12 +21,66 @@
         }
       ]
     },
-    "description": "Curated Security & Ingress Logs for 205hlab (Traefik JSON access logs, CrowdSec behavioral IPS, and Authentik SSO/Worker)",
+    "description": "Curated 14-day security & ingress LogQL streams (Traefik JSON access logs with trace_id Derived Field, CrowdSec IPS, Authentik SSO/Worker) on Grafana Loki 3.7.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "id": null,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:traefik"
+        ],
+        "targetBlank": false,
+        "title": "Traefik LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:authentik"
+        ],
+        "targetBlank": false,
+        "title": "Authentik LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "security"
+        ],
+        "targetBlank": false,
+        "title": "Security Peers",
+        "tooltip": "Switch to peer security dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md"
+      }
+    ],
     "panels": [
       {
         "datasource": {
@@ -504,17 +558,18 @@
     "refresh": "30s",
     "schemaVersion": 39,
     "tags": [
-      "205hlab",
-      "loki",
+      "logs",
       "security",
-      "traefik",
-      "crowdsec",
-      "authentik"
+      "edge",
+      "custom",
+      "production",
+      "svc:traefik",
+      "svc:authentik"
     ],
     "templating": {
       "list": [
         {
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Loki",
           "multi": false,
@@ -585,11 +640,10 @@
       ]
     },
     "time": {
-      "from": "now-6h",
+      "from": "now-1h",
       "to": "now"
     },
-    "timezone": "utc",
-    "title": "Security & Ingress Logs (Traefik / CrowdSec / Authentik)",
-    "uid": "loki-security-ingress"
+    "timezone": "browser",
+    "title": "Loki — Security & Ingress Logs"
   }
 }

@@ -2,11 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "drkm8lw",
-    "generation": 21,
-    "creationTimestamp": "2026-10-19T19:32:09Z",
-    "labels": {},
-    "annotations": {}
+    "name": "hlab-hw-apc-ups"
   },
   "spec": {
     "annotations": [
@@ -30,7 +26,7 @@
         }
       }
     ],
-    "cursorSync": "Off",
+    "cursorSync": "Crosshair",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -2519,10 +2515,43 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hardware"
+        ],
+        "targetBlank": false,
+        "title": "Hardware Peers",
+        "tooltip": "Switch to peer hardware dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
-    "tags": [],
+    "tags": [
+      "metrics",
+      "hardware",
+      "power",
+      "custom",
+      "production"
+    ],
     "timeSettings": {
       "timezone": "browser",
       "from": "now-6h",
@@ -2543,7 +2572,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "APC UPS Dashboard",
+    "title": "APC UPS — Power & Battery",
     "variables": [
       {
         "kind": "QueryVariable",
@@ -2623,6 +2652,7 @@
           "items": []
         }
       }
-    }
+    },
+    "description": "Historical battery charge, AC input voltage, load, and runtime telemetry for apc-950va collected via Home Assistant OS Prometheus integration (Mimir 3.2)."
   }
 }

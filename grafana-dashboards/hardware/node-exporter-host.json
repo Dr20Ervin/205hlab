@@ -2,11 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "rYdddlPWk",
-    "generation": 4,
-    "creationTimestamp": "2026-09-27T17:12:38Z",
-    "labels": {},
-    "annotations": {}
+    "name": "hlab-hw-node-exporter"
   },
   "spec": {
     "annotations": [
@@ -21633,34 +21629,55 @@
     },
     "links": [
       {
-        "title": "GitHub",
-        "type": "link",
+        "asDropdown": true,
         "icon": "external link",
-        "tooltip": "",
-        "url": "https://github.com/rfmoz/grafana-dashboards",
-        "tags": [],
-        "asDropdown": false,
-        "targetBlank": true,
-        "includeVars": false,
-        "keepTime": false
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:host"
+        ],
+        "targetBlank": false,
+        "title": "Host LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
       },
       {
-        "title": "Grafana",
-        "type": "link",
-        "icon": "external link",
-        "tooltip": "",
-        "url": "https://grafana.com/grafana/dashboards/1860",
-        "tags": [],
-        "asDropdown": false,
-        "targetBlank": true,
+        "asDropdown": true,
+        "icon": "dashboard",
         "includeVars": false,
-        "keepTime": false
+        "keepTime": true,
+        "tags": [
+          "hardware"
+        ],
+        "targetBlank": false,
+        "title": "Hardware Peers",
+        "tooltip": "Switch to peer hardware dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md"
       }
     ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "linux"
+      "metrics",
+      "hardware",
+      "compute",
+      "community-tuned",
+      "production",
+      "svc:host"
     ],
     "timeSettings": {
       "timezone": "browser",
@@ -21682,7 +21699,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "Node Exporter Full",
+    "title": "Linux Host — System Resources",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -21699,7 +21716,7 @@
           "multi": false,
           "includeAll": false,
           "label": "Datasource",
-          "hide": "dontHide",
+          "hide": "hideVariable",
           "skipUrlSync": false,
           "allowCustomValue": true
         }
@@ -21803,6 +21820,7 @@
           "allowCustomValue": true
         }
       }
-    ]
+    ],
+    "description": "USE telemetry for bare-metal Fujitsu ESPRIMO P710 (Ubuntu Server LTS) and HAOS node: CPU, memory, SSD/HDD IOPS, TCP sockets, and S.M.A.R.T. metrics (Mimir 3.2)."
   }
 }

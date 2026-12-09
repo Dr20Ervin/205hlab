@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v1",
   "kind": "Dashboard",
   "metadata": {
-    "name": "tempo-traefik-traces"
+    "name": "hlab-traces-authentik"
   },
   "spec": {
     "annotations": {
@@ -21,12 +21,52 @@
         }
       ]
     },
-    "description": "Distributed OTLP edge traces (Tempo 3.1), short-term correlated Traefik JSON access logs (Loki), and edge KPIs (Mimir)",
+    "description": "Tail-sampled OTLP identity & PostgreSQL 18 spans from Authentik 2026.11 (Grafana Tempo 3.1 without metrics_generator), short-term container logs (Loki), and IdP KPIs (Mimir).",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "id": null,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "svc:authentik"
+        ],
+        "targetBlank": false,
+        "title": "Authentik LGTM",
+        "tooltip": "Jump across Metrics, Logs, and Traces preserving time range and filters",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "iam"
+        ],
+        "targetBlank": false,
+        "title": "IAM Peers",
+        "tooltip": "Switch to peer iam dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md"
+      }
+    ],
     "panels": [
       {
         "datasource": {
@@ -44,12 +84,16 @@
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "blue",
+                  "color": "red",
                   "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
                 }
               ]
             },
-            "unit": "reqps"
+            "unit": "short"
           },
           "overrides": []
         },
@@ -62,7 +106,7 @@
         "id": 1,
         "options": {
           "colorMode": "value",
-          "graphMode": "area",
+          "graphMode": "none",
           "justifyMode": "auto",
           "orientation": "auto",
           "reduceOptions": {
@@ -80,12 +124,12 @@
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "sum(rate(traefik_entrypoint_requests_total[5m]))",
+            "expr": "sum(up{job=~\"authentik.*\"})",
             "queryType": "timeSeries",
             "refId": "A"
           }
         ],
-        "title": "Traefik Request Rate",
+        "title": "Authentik Targets Up",
         "type": "stat"
       },
       {
@@ -208,12 +252,12 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"traefik\", level=\"error\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"docker\", container=~\"$container\", level=\"error\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Traefik 5xx Logs",
+        "title": "Authentik Error Logs",
         "type": "stat"
       },
       {
@@ -237,11 +281,11 @@
                 },
                 {
                   "color": "yellow",
-                  "value": 50
+                  "value": 10
                 },
                 {
                   "color": "orange",
-                  "value": 250
+                  "value": 50
                 }
               ]
             },
@@ -276,12 +320,12 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"traefik\", level=\"warn\"}[$__interval]))",
+            "expr": "sum(count_over_time({job=\"docker\", container=~\"$container\", level=\"warn\"}[$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Traefik 4xx Logs",
+        "title": "Authentik Warn Logs",
         "type": "stat"
       },
       {
@@ -319,14 +363,14 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 25,
-            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && duration > $min_duration }",
+            "query": "{ resource.service.name = \"authentik\" && duration > $min_duration }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,
             "tableType": "traces"
           }
         ],
-        "title": "Slow Traefik Traces (> $min_duration)",
+        "title": "Slow Authentik / PostgreSQL Traces (> $min_duration)",
         "type": "table"
       },
       {
@@ -364,14 +408,14 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 25,
-            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" && (status = error || span.http.response.status_code >= 400) }",
+            "query": "{ resource.service.name = \"authentik\" && status = error }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,
             "tableType": "traces"
           }
         ],
-        "title": "Traefik Error & 4xx/5xx Traces",
+        "title": "Authentik Error Traces",
         "type": "table"
       },
       {
@@ -416,7 +460,7 @@
             "tableType": "traces"
           }
         ],
-        "title": "Connected Distributed Waterfalls (Traefik -> Authentik)",
+        "title": "End-to-End ForwardAuth & OIDC Waterfalls (Traefik -> Authentik)",
         "type": "table"
       },
       {
@@ -454,14 +498,14 @@
               "uid": "${DS_TEMPO}"
             },
             "limit": 30,
-            "query": "{ resource.service.name = \"traefik\" && name !~ \"GET /v1.*\" }",
+            "query": "{ resource.service.name = \"authentik\" }",
             "queryType": "traceql",
             "refId": "A",
             "spss": 3,
             "tableType": "traces"
           }
         ],
-        "title": "Recent Traefik Edge Traces (Excluding Socket-Proxy Polls)",
+        "title": "Recent Authentik & PostgreSQL Traces",
         "type": "table"
       },
       {
@@ -492,27 +536,28 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "{job=\"traefik\", level=~\"$level\"} |~ \"$search\" |~ \"trace_id\"",
+            "expr": "{job=\"docker\", container=~\"$container\", level=~\"$level\"} |~ \"$search\"",
             "queryType": "range",
             "refId": "A"
           }
         ],
-        "title": "Short-Term Traefik Access Logs (Click trace_id -> Tempo)",
+        "title": "Short-Term Authentik Server & Worker Logs (Loki)",
         "type": "logs"
       }
     ],
     "schemaVersion": 40,
     "tags": [
-      "tempo",
-      "loki",
-      "traefik",
       "traces",
-      "lgtm"
+      "iam",
+      "security",
+      "custom",
+      "production",
+      "svc:authentik"
     ],
     "templating": {
       "list": [
         {
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Tempo",
           "multi": false,
@@ -524,7 +569,7 @@
           "type": "datasource"
         },
         {
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Loki",
           "multi": false,
@@ -536,7 +581,7 @@
           "type": "datasource"
         },
         {
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Mimir / Prometheus",
           "multi": false,
@@ -550,8 +595,8 @@
         {
           "current": {
             "selected": true,
-            "text": "500ms",
-            "value": "500ms"
+            "text": "200ms",
+            "value": "200ms"
           },
           "includeAll": false,
           "label": "Slow Threshold",
@@ -560,16 +605,21 @@
           "options": [
             {
               "selected": false,
+              "text": "50ms",
+              "value": "50ms"
+            },
+            {
+              "selected": false,
               "text": "100ms",
               "value": "100ms"
             },
             {
-              "selected": false,
-              "text": "250ms",
-              "value": "250ms"
+              "selected": true,
+              "text": "200ms",
+              "value": "200ms"
             },
             {
-              "selected": true,
+              "selected": false,
               "text": "500ms",
               "value": "500ms"
             },
@@ -577,14 +627,40 @@
               "selected": false,
               "text": "1s",
               "value": "1s"
+            }
+          ],
+          "query": "50ms,100ms,200ms,500ms,1s",
+          "type": "custom"
+        },
+        {
+          "allValue": "authentik-.*",
+          "current": {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          "includeAll": true,
+          "label": "Container",
+          "multi": false,
+          "name": "container",
+          "options": [
+            {
+              "selected": true,
+              "text": "All",
+              "value": "$__all"
             },
             {
               "selected": false,
-              "text": "2s",
-              "value": "2s"
+              "text": "authentik-server",
+              "value": "authentik-server"
+            },
+            {
+              "selected": false,
+              "text": "authentik-worker",
+              "value": "authentik-worker"
             }
           ],
-          "query": "100ms,250ms,500ms,1s,2s",
+          "query": "authentik-server,authentik-worker",
           "type": "custom"
         },
         {
@@ -640,8 +716,7 @@
       "from": "now-1h",
       "to": "now"
     },
-    "timezone": "utc",
-    "title": "Traefik Traces & Ingress Logs",
-    "uid": "tempo-traefik-traces"
+    "timezone": "browser",
+    "title": "Tempo — Authentik Distributed Traces"
   }
 }

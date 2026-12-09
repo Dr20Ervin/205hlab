@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "bc96dd35-dc52-4ae0-a77e-01c9e04e00cb"
+    "name": "hlab-core-cadvisor"
   },
   "spec": {
     "annotations": [
@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "group": "grafana",
             "kind": "DataQuery",
@@ -29,7 +29,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Dashboard for Docker containers",
+    "description": "USE telemetry (CPU throttling, RSS/working set against cgroup caps, blkio, network, and container restarts) for all Docker workloads on 205hlab-ubuntu (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -2541,13 +2541,41 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "compute"
+        ],
+        "targetBlank": false,
+        "title": "Compute Peers",
+        "tooltip": "Switch to peer compute dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md"
+      }
+    ],
     "liveNow": false,
     "preload": false,
     "tags": [
-      "prometheus",
-      "cadvisor",
-      "docker"
+      "metrics",
+      "compute",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "autoRefresh": "",
@@ -2569,7 +2597,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "cadvisor-dashboard",
+    "title": "cAdvisor — Container Resources",
     "variables": [
       {
         "kind": "IntervalVariable",

@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "a67b2952-0853-4775-83a1-0aa1fe774afb"
+    "name": "hlab-hw-peanut-ups"
   },
   "spec": {
     "annotations": [
@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "datasource": {
               "name": "-- Grafana --"
@@ -26,7 +26,7 @@
         }
       }
     ],
-    "cursorSync": "Off",
+    "cursorSync": "Crosshair",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -157,7 +157,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(ups_input_voltage{ups=\"$device\"} \u003c bool ups_input_transfer_low{ups=\"$device\"}) * 3 + (ups_input_voltage{ups=\"$device\"} \u003e= bool ups_input_transfer_low{ups=\"$device\"}) * ((ups_battery_charge{ups=\"$device\"} \u003c bool 99) * 2 + (ups_battery_charge{ups=\"$device\"} \u003e= bool 99) * 1)",
+                        "expr": "(ups_input_voltage{ups=\"$device\"} < bool ups_input_transfer_low{ups=\"$device\"}) * 3 + (ups_input_voltage{ups=\"$device\"} >= bool ups_input_transfer_low{ups=\"$device\"}) * ((ups_battery_charge{ups=\"$device\"} < bool 99) * 2 + (ups_battery_charge{ups=\"$device\"} >= bool 99) * 1)",
                         "instant": true,
                         "legendFormat": "UPS Status",
                         "range": false
@@ -738,7 +738,7 @@
           "description": "",
           "id": 26,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (This Month So Far)",
+          "title": "Power Consumption & Cost (This Month So Far)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -943,7 +943,7 @@
           "description": "",
           "id": 29,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (Past Year)",
+          "title": "Power Consumption & Cost (Past Year)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1341,7 +1341,7 @@
           "description": "",
           "id": 30,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (Previous 7 Days)",
+          "title": "Power Consumption & Cost (Previous 7 Days)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1509,7 +1509,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "ceil(changes((ups_input_voltage{ups=\"$device\"} \u003c bool ups_input_transfer_low{ups=\"$device\"})[7d:1m]) / 2)",
+                        "expr": "ceil(changes((ups_input_voltage{ups=\"$device\"} < bool ups_input_transfer_low{ups=\"$device\"})[7d:1m]) / 2)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "Outages (7d)",
@@ -1532,7 +1532,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum_over_time((ups_input_voltage{ups=\"$device\"} \u003c bool ups_input_transfer_low{ups=\"$device\"})[7d:1m]) * 60",
+                        "expr": "sum_over_time((ups_input_voltage{ups=\"$device\"} < bool ups_input_transfer_low{ups=\"$device\"})[7d:1m]) * 60",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "On Battery (7d, s)",
@@ -1644,7 +1644,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "ceil(changes((ups_input_voltage{ups=\"$device\"} \u003c bool ups_input_transfer_low{ups=\"$device\"})[1d:1m]) / 2)",
+                        "expr": "ceil(changes((ups_input_voltage{ups=\"$device\"} < bool ups_input_transfer_low{ups=\"$device\"})[1d:1m]) / 2)",
                         "instant": false,
                         "interval": "1d",
                         "legendFormat": "count",
@@ -1809,7 +1809,7 @@
           "description": "",
           "id": 35,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (Previous 7 Days)",
+          "title": "Power Consumption & Cost (Previous 7 Days)",
           "vizConfig": {
             "group": "barchart",
             "kind": "VizConfig",
@@ -2030,7 +2030,7 @@
           "description": "",
           "id": 36,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (This Month So Far)",
+          "title": "Power Consumption & Cost (This Month So Far)",
           "vizConfig": {
             "group": "barchart",
             "kind": "VizConfig",
@@ -2251,7 +2251,7 @@
           "description": "",
           "id": 37,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (This Year)",
+          "title": "Power Consumption & Cost (This Year)",
           "vizConfig": {
             "group": "barchart",
             "kind": "VizConfig",
@@ -3121,7 +3121,7 @@
           "description": "This is a much more finely-tuned representation of the power output and cost/hour rate as compared to the week/month/annual view - the summary integral aggregations are by the minute rather than by the hour.  Care should be taken using the query window (set in the Relative Time Query options) using more than 2 days.",
           "id": 44,
           "links": [],
-          "title": "Real-Time Power Usage \u0026 Cost",
+          "title": "Real-Time Power Usage & Cost",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -4428,7 +4428,7 @@
           "description": "",
           "id": 57,
           "links": [],
-          "title": "Power Consumption \u0026 Cost (Previous 7 Days)",
+          "title": "Power Consumption & Cost (Previous 7 Days)",
           "vizConfig": {
             "group": "barchart",
             "kind": "VizConfig",
@@ -5929,7 +5929,34 @@
         ]
       }
     },
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hardware"
+        ],
+        "targetBlank": false,
+        "title": "Hardware Peers",
+        "tooltip": "Switch to peer hardware dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": false,
+        "icon": "doc",
+        "includeVars": false,
+        "keepTime": false,
+        "tags": [],
+        "targetBlank": true,
+        "title": "Operational Runbook",
+        "tooltip": "Open operational runbook in GitHub",
+        "type": "link",
+        "url": "https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md"
+      }
+    ],
     "liveNow": true,
     "preferences": {
       "layout": {
@@ -5941,9 +5968,11 @@
     },
     "preload": false,
     "tags": [
-      "NUT",
-      "PeaNUT",
-      "Prometheus"
+      "metrics",
+      "hardware",
+      "power",
+      "community-tuned",
+      "production"
     ],
     "timeSettings": {
       "autoRefresh": "auto",
@@ -5965,7 +5994,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "PeaNUT Grafana",
+    "title": "PeaNUT — NUT UPS Telemetry",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -5975,7 +6004,7 @@
             "text": "",
             "value": ""
           },
-          "hide": "dontHide",
+          "hide": "hideVariable",
           "includeAll": false,
           "label": "Datasource",
           "multi": false,
@@ -6091,6 +6120,7 @@
           "valuesFormat": "csv"
         }
       }
-    ]
+    ],
+    "description": "Direct Network UPS Tools (NUT) exporter metrics from PeaNUT (:8080/api/v1/metrics) for apc-950va electrical parameters, wattage, and battery status (Mimir 3.2)."
   }
 }

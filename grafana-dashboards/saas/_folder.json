@@ -1,10 +1,10 @@
 {
-  "kind": "Folder",
   "apiVersion": "folder.grafana.app/v1",
+  "kind": "Folder",
   "metadata": {
-    "name": "dg67mulck701tf"
+    "name": "hlab-folder-saas"
   },
   "spec": {
-    "title": "saas"
+    "title": "Self-Hosted Services"
   }
 }
