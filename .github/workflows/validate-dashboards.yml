@@ -1,0 +1,42 @@
+name: "Validate Grafana Dashboards"
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "grafana-dashboards/**"
+      - "docs/runbooks/**"
+      - ".github/workflows/validate-dashboards.yml"
+      - ".github/scripts/validate-dashboards.py"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "grafana-dashboards/**"
+      - "docs/runbooks/**"
+      - ".github/workflows/validate-dashboards.yml"
+      - ".github/scripts/validate-dashboards.py"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: "Validate Grafana Dashboards"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "Validate Grafana Folders and Dashboards"
+        run: python3 .github/scripts/validate-dashboards.py

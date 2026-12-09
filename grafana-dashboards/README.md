@@ -1,5 +1,6 @@
 # Grafana Dashboards — Production Observability & Telemetry
 
+[![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
 [![Grafana](https://img.shields.io/badge/Grafana-13.3-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Dashboards](https://img.shields.io/badge/Dashboards-18%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
@@ -10,7 +11,7 @@
 
 This directory houses the version-controlled JSON manifests of the **18 production Grafana dashboards** powering the observability stack for `205hlab`.
 
-Dashboards are synced automatically into Grafana 13 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1` manifests with `_folder.json` and native inline folder `README.md` docs). Every dashboard enforces lowercase kebab-case filenames, deterministic `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), a bounded 4-dimension tag taxonomy (`metrics`/`logs`/`traces`, domain layer, provenance/maturity, and opt-in `svc:*` correlation), and cross-pillar **LGTM** navigation links.
+Dashboards are synced automatically into Grafana 13 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1` manifests with `_folder.json` and native inline folder `README.md` docs). Every dashboard enforces lowercase kebab-case filenames, deterministic `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), a bounded 4-dimension tag taxonomy (`metrics`/`logs`/`traces`, domain layer, provenance/maturity, and opt-in `svc:*` correlation), and cross-pillar **LGTM** navigation links—automatically enforced in CI via [`validate-dashboards.yml`](../.github/workflows/validate-dashboards.yml) and [`validate-dashboards.py`](../.github/scripts/validate-dashboards.py).
 
 ---
 
