@@ -1,0 +1,75 @@
+name: "Bug / Config Report"
+description: "Report a broken compose config, documentation error, dead link, or mismatch in 205hlab"
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Security Notice:** Do **not** open a public issue for security vulnerabilities. Follow [SECURITY.md](https://github.com/Dr20Ervin/205hlab/blob/main/SECURITY.md) for private disclosure.
+        >
+        > For general questions or setup help, please use [GitHub Discussions](https://github.com/Dr20Ervin/205hlab/discussions) instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of the repository is affected?
+      options:
+        - Docker Compose Stack (compose/)
+        - Architecture Decision Record (docs/adr/)
+        - Operational Runbook (docs/runbooks/)
+        - Grafana Dashboard (grafana-dashboards/)
+        - CI / GitHub Actions (.github/)
+        - Scripts (scripts/)
+        - Documentation / README
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: path
+    attributes:
+      label: Stack Name or File Path
+      description: Point to the affected stack directory or file path (if applicable).
+      placeholder: e.g. compose/tempo/compose.yaml or docs/runbooks/disaster-recovery.md
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What is broken or mismatched?
+      description: Provide a clear and concise description of the bug, broken link, or configuration mismatch.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior or correct configuration
+      description: Describe what you expected to happen or what the documentation/config should say.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Logs, validation output, or additional context
+      description: Optional sanitized command output, CI logs, or screenshots.
+      placeholder: Paste docker compose config output, broken link URL, or screenshots here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: "I checked existing Issues and Discussions to avoid duplicates."
+          required: true
+        - label: "This is not a security vulnerability (security issues must be reported privately per SECURITY.md)."
+          required: true
+        - label: "I verified no secrets, credentials, or private IPs are included in this report."
+          required: true

@@ -1,0 +1,47 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share ideas for improving **205hlab** — new tooling, security hardening patterns, dashboards, or documentation enhancements.
+
+        > **Note:** As described in [CONTRIBUTING.md](https://github.com/Dr20Ervin/205hlab/blob/main/CONTRIBUTING.md), this repo mirrors a live personal production homelab, so ideas are discussed openly even if not all are adopted into production.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Focus Area
+      description: Which area does this idea target?
+      options:
+        - Architecture / Stack Improvement
+        - Security & Hardening
+        - Observability & Dashboards
+        - Backups & Disaster Recovery
+        - Documentation, ADRs & Runbooks
+        - CI/CD & Automation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Idea Summary & Motivation
+      description: What problem does this solve or what would it improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Approach
+      description: Describe the tools, configuration pattern, or architectural trade-offs to consider.
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Links or Prior Art
+      description: Upstream docs, blog posts, or related ADRs (optional).
+    validations:
+      required: false

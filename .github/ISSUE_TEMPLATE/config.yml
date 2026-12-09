@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "💬 GitHub Discussions (Questions, Ideas & General)"
+    url: https://github.com/Dr20Ervin/205hlab/discussions
+    about: "Ask architecture questions, brainstorm ideas, or discuss homelab design decisions."
+  - name: "🙏 Q&A Discussions"
+    url: https://github.com/Dr20Ervin/205hlab/discussions/categories/q-a
+    about: "Ask how a specific stack, Traefik/Authentik route, ADR, or runbook works."
+  - name: "🔒 Security Vulnerability Disclosure"
+    url: https://github.com/Dr20Ervin/205hlab/blob/main/SECURITY.md
+    about: "Do NOT open a public issue for security vulnerabilities — follow the private disclosure policy."

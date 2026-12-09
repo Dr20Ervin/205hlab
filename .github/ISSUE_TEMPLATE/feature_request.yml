@@ -1,0 +1,58 @@
+name: "Suggestion / Docs Improvement"
+description: "Suggest a documentation improvement, hardening enhancement, or targeted improvement for 205hlab"
+title: "[Suggestion]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Project Scope:** `205hlab` mirrors a live personal production homelab ([CONTRIBUTING.md](https://github.com/Dr20Ervin/205hlab/blob/main/CONTRIBUTING.md)). For open-ended brainstorming or architectural discussions, consider starting in [Ideas Discussions](https://github.com/Dr20Ervin/205hlab/discussions/categories/ideas).
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Suggestion Type
+      description: What kind of improvement are you suggesting?
+      options:
+        - Documentation / Clarity
+        - Security Hardening
+        - Observability / Dashboard
+        - CI / Automation
+        - Stack / Architecture Improvement
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: Related Stack, ADR, or File Path
+      description: Optional stack, ADR, or documentation file this suggestion applies to.
+      placeholder: e.g. compose/traefik/compose.yaml or docs/adr/ADR-002-authentik-unified-iam.md
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Motivation / Problem Statement
+      description: What gap, ambiguity, or pain point does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Improvement
+      description: Describe the improvement or documentation update you suggest.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered / References
+      description: Optional links to upstream docs, related ADRs, or alternative approaches.
+    validations:
+      required: false

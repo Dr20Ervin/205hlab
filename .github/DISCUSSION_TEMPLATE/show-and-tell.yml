@@ -1,0 +1,30 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Built something inspired by **205hlab**, adapted a Docker Compose stack or Grafana dashboard, or want to share your own homelab setup? Show it off here!
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: What did you build or adapt?
+      description: Give a short overview of your project, setup, or adaptation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: stack
+    attributes:
+      label: Hardware, Stack & Highlights
+      description: Key services, architecture choices, or lessons learned (optional).
+    validations:
+      required: false
+
+  - type: input
+    id: links
+    attributes:
+      label: Repository, Blog Post, or Screenshots Link
+      description: Optional URL to your repo, write-up, or screenshots.
+      placeholder: https://github.com/...
+    validations:
+      required: false

@@ -1,0 +1,50 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome to **205hlab Q&A**! Ask anything about the Docker Compose stacks, Traefik/Authentik routing, Technitium DNS, Grafana LGTM observability, ADRs, or operational runbooks.
+
+        > **Reminder:** Never post secrets, tokens, or private/internal IP addresses. For security vulnerabilities, follow [SECURITY.md](https://github.com/Dr20Ervin/205hlab/blob/main/SECURITY.md) instead of posting publicly.
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic Area
+      description: Which part of the 205hlab infrastructure does your question relate to?
+      options:
+        - Docker Compose Stack (compose/)
+        - Ingress, TLS & Authentik SSO (Traefik / Cloudflare)
+        - DNS & Networking (Technitium / OpenWrt / VLANs)
+        - Observability (Grafana LGTM: Loki / Mimir / Tempo / Alloy)
+        - Storage, ZFS & Backups (RustFS / Databasus / Restic / NUT)
+        - GitOps & CI/CD (Dockhand / GitHub Actions)
+        - Architecture Decision Record (docs/adr/) or Runbook (docs/runbooks/)
+        - Hardware & HAOS Two-Node Split
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: reference
+    attributes:
+      label: Related Stack, ADR, or File Path
+      description: Link or path to the relevant compose stack, ADR, or runbook (optional).
+      placeholder: e.g. compose/tempo/compose.yaml, ADR-012, docs/runbooks/disaster-recovery.md
+    validations:
+      required: false
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: Describe what you'd like to know or clarify.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context / What You Already Checked
+      description: Share relevant sanitized config snippets, docs you read, or your homelab setup details (optional).
+    validations:
+      required: false

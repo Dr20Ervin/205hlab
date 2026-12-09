@@ -1,0 +1,24 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start an open-ended conversation about homelabs, self-hosting, Linux infrastructure, or engineering decisions in **205hlab**.
+
+        > For specific technical questions that benefit from an accepted answer, consider opening a discussion in **Q&A** instead.
+
+  - type: textarea
+    id: topic
+    attributes:
+      label: What's on your mind?
+      description: Share your thoughts, feedback, or discussion topic.
+    validations:
+      required: true
+
+  - type: input
+    id: related
+    attributes:
+      label: Related Stack, ADR, or Link
+      description: Optional link or file reference for context.
+      placeholder: e.g. docs/adr/ADR-002-authentik-unified-iam.md
+    validations:
+      required: false
