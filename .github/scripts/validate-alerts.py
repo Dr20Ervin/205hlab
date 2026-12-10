@@ -34,8 +34,11 @@ DASHBOARD_URL_RE = re.compile(
 )
 
 TEMPLATE_DEFINE_RE = re.compile(r"\{\{-?\s*define\s+\"([^\"]+)\"")
+TEMPLATE_TRIMMED_DEFINE_RE = re.compile(r"\{\{-\s*define\b")
+TEMPLATE_TRIMMED_OUTER_END_RE = re.compile(r"\{\{-?\s*end\s*-\}\}\s*$")
 TEMPLATE_ACTION_RE = re.compile(r"\{\{-?\s*(define|if|range|with|block|end)\b")
 TEMPLATE_CALL_RE = re.compile(r"\{\{-?\s*template\s+\"([^\"]+)\"")
+UNESCAPED_ANN_VAR_RE = re.compile(r"(?<!\$)\$(?:labels|values)\b")
 
 ALLOWED_NO_DATA_STATES = {"OK", "NoData", "Alerting"}
 ALLOWED_EXEC_ERR_STATES = {"OK", "Error", "Alerting"}
@@ -219,6 +222,13 @@ def validate_templates(path: Path, errors: list[str]) -> set[str]:
         if not defs:
             errors.append(
                 f"{path.name}: template {name!r} must contain a {{{{ define \"...\" }}}} block"
+            )
+        if TEMPLATE_TRIMMED_DEFINE_RE.search(body) or TEMPLATE_TRIMMED_OUTER_END_RE.search(
+            body.strip()
+        ):
+            errors.append(
+                f"{path.name}: template {name!r} must use standard {{{{ define \"...\" }}}} / "
+                "{{{{ end }}}} without outer '-' trim markers (Grafana invalidFormat guard)"
             )
         defined.update(defs)
 
@@ -626,6 +636,11 @@ def validate_rule_files(
                         val = ann.get(key)
                         if not isinstance(val, str) or not val.strip():
                             rs.errors.append(f"annotations.{key} must be non-empty")
+                        elif UNESCAPED_ANN_VAR_RE.search(val):
+                            rs.errors.append(
+                                f"annotations.{key} contains unescaped $labels/$values "
+                                "(must escape as $$labels / $$values for Grafana provisioning)"
+                            )
 
                     rb_url = ann.get("runbook_url")
                     if not isinstance(rb_url, str):
@@ -678,8 +693,8 @@ def validate_rule_files(
                                 k: str(v) for k, v in labels.items()
                             },
                             "annotations": {
-                                "summary": str((ann or {}).get("summary", "")),
-                                "description": str((ann or {}).get("description", "")),
+                                "summary": str((ann or {}).get("summary", "")).replace("$$", "$"),
+                                "description": str((ann or {}).get("description", "")).replace("$$", "$"),
                             },
                         }
                     )

@@ -50,8 +50,8 @@ groups:
         for: 2m
         isPaused: false
         annotations:
-          summary: Core service scrape target {{ $labels.job }} is unreachable
-          description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes.
+          summary: Core service scrape target {{ $$labels.job }} is unreachable
+          description: Alloy scrape target job={{ $$labels.job }} instance={{ $$labels.instance }} returned up=0 (or stopped reporting) for 2 minutes.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
         labels:
@@ -102,8 +102,8 @@ groups:
         for: 5m
         isPaused: false
         annotations:
-          summary: Container {{ $labels.name }} memory usage exceeded 90% of its limit
-          description: Container {{ $labels.name }} working set is at {{ $values.A.Value }}% of its configured deploy.resources.limits.memory ceiling, risking OOM kill.
+          summary: Container {{ $$labels.name }} memory usage exceeded 90% of its limit
+          description: Container {{ $$labels.name }} working set is at {{ $$values.A.Value }}% of its configured deploy.resources.limits.memory ceiling, risking OOM kill.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
         labels:
@@ -154,8 +154,8 @@ groups:
         for: 2m
         isPaused: false
         annotations:
-          summary: Container {{ $labels.name }} restarted 3+ times in 15 minutes
-          description: cAdvisor recorded {{ $values.A.Value }} start-time changes for {{ $labels.name }} within 15m. Inspect docker logs and healthchecks.
+          summary: Container {{ $$labels.name }} restarted 3+ times in 15 minutes
+          description: cAdvisor recorded {{ $$values.A.Value }} start-time changes for {{ $$labels.name }} within 15m. Inspect docker logs and healthchecks.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
         labels:
@@ -208,7 +208,7 @@ groups:
         isPaused: false
         annotations:
           summary: Databasus or databasus-verifier logged error(s) in Loki
-          description: Service {{ $labels.service }} emitted {{ $values.A.Value }} error log(s) over the past 15m. Verify nightly pg_dump and ephemeral PG18 restore test status.
+          description: Service {{ $$labels.service }} emitted {{ $$values.A.Value }} error log(s) over the past 15m. Verify nightly pg_dump and ephemeral PG18 restore test status.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-logs-platform-host
         labels:

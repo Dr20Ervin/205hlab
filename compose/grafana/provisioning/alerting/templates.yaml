@@ -1,10 +1,10 @@
 apiVersion: 1
 
 templates:
-  - orgId: 1
-    name: hlab.discord.title
+  - orgID: 1
+    name: hlab-discord-templates
     template: |
-      {{- define "hlab.discord.title" -}}
+      {{ define "hlab.discord.title" }}
       {{- if eq .Status "resolved" -}}
       [✅ RESOLVED] {{ .CommonLabels.alertname }} ({{ len .Alerts.Resolved }})
       {{- else if eq .CommonLabels.severity "critical" -}}
@@ -12,12 +12,9 @@ templates:
       {{- else -}}
       [🟠 WARNING] {{ .CommonLabels.alertname }} ({{ len .Alerts.Firing }})
       {{- end -}}
-      {{- end -}}
+      {{ end }}
 
-  - orgId: 1
-    name: hlab.discord.message
-    template: |
-      {{- define "hlab.discord.message" -}}
+      {{ define "hlab.discord.message" }}
       {{- if gt (len .Alerts.Firing) 0 }}
       **🔥 Firing Alerts ({{ len .Alerts.Firing }}):**
       {{- range .Alerts.Firing }}
@@ -36,4 +33,4 @@ templates:
       - **{{ .Labels.alertname }}** (`{{ .Labels.category }}`) — {{ .Annotations.summary }} ([📊 Dashboard]({{ .Annotations.dashboard_url }}))
       {{- end }}
       {{- end }}
-      {{- end -}}
+      {{ end }}

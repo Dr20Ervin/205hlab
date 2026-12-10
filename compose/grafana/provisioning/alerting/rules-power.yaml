@@ -51,7 +51,7 @@ groups:
         isPaused: false
         annotations:
           summary: APC Back-UPS XS 950U switched to battery power
-          description: NUT input voltage dropped below the low-transfer threshold on {{ $labels.ups }}. Utility outage is in progress; monitor battery charge and graceful shutdown at 65%.
+          description: NUT input voltage dropped below the low-transfer threshold on {{ $$labels.ups }}. Utility outage is in progress; monitor battery charge and graceful shutdown at 65%.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -103,7 +103,7 @@ groups:
         isPaused: false
         annotations:
           summary: UPS estimated battery runtime dropped below 15 minutes
-          description: Remaining runtime on {{ $labels.ups }} is {{ $values.A.Value }}s (threshold < 900s). Prepare for automated NUT shutdown of Ubuntu Server.
+          description: Remaining runtime on {{ $$labels.ups }} is {{ $$values.A.Value }}s (threshold < 900s). Prepare for automated NUT shutdown of Ubuntu Server.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -155,7 +155,7 @@ groups:
         isPaused: false
         annotations:
           summary: UPS battery charge below 70% (NUT shutdown threshold at 65%)
-          description: Battery charge on {{ $labels.ups }} is {{ $values.A.Value }}%. Ubuntu Server NUT client triggers graceful container stop and ZFS export at 65%.
+          description: Battery charge on {{ $$labels.ups }} is {{ $$values.A.Value }}%. Ubuntu Server NUT client triggers graceful container stop and ZFS export at 65%.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -207,7 +207,7 @@ groups:
         isPaused: false
         annotations:
           summary: Mains AC input voltage sag or surge detected on UPS
-          description: Input voltage on {{ $labels.ups }} is {{ $values.A.Value }}V (outside nominal 205–250V EU mains band while online).
+          description: Input voltage on {{ $$labels.ups }} is {{ $$values.A.Value }}V (outside nominal 205–250V EU mains band while online).
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-apc-ups
         labels:

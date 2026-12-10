@@ -50,8 +50,8 @@ groups:
         for: 2m
         isPaused: false
         annotations:
-          summary: Technitium DNS server {{ $labels.server }} reported down
-          description: technitium_up is 0 for {{ $labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
+          summary: Technitium DNS server {{ $$labels.server }} reported down
+          description: technitium_up is 0 for {{ $$labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
         labels:
@@ -102,8 +102,8 @@ groups:
         for: 5m
         isPaused: false
         annotations:
-          summary: Technitium DNS SERVFAIL rate elevated on {{ $labels.server }}
-          description: Server {{ $labels.server }} is returning {{ $values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
+          summary: Technitium DNS SERVFAIL rate elevated on {{ $$labels.server }}
+          description: Server {{ $$labels.server }} is returning {{ $$values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
         labels:
@@ -154,8 +154,8 @@ groups:
         for: 5m
         isPaused: false
         annotations:
-          summary: Traefik backend {{ $labels.service }} sustained > 5% HTTP 5xx rate
-          description: Backend service {{ $labels.service }} is returning {{ $values.A.Value }}% HTTP 5xx errors over 5m. Pivot to Loki Security & Ingress logs and Tempo traces.
+          summary: Traefik backend {{ $$labels.service }} sustained > 5% HTTP 5xx rate
+          description: Backend service {{ $$labels.service }} is returning {{ $$values.A.Value }}% HTTP 5xx errors over 5m. Pivot to Loki Security & Ingress logs and Tempo traces.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
         labels:
@@ -206,8 +206,8 @@ groups:
         for: 10m
         isPaused: false
         annotations:
-          summary: Traefik TLS certificate {{ $labels.cn }} expires in < 14 days
-          description: Certificate {{ $labels.cn }} has {{ $values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
+          summary: Traefik TLS certificate {{ $$labels.cn }} expires in < 14 days
+          description: Certificate {{ $$labels.cn }} has {{ $$values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
         labels:

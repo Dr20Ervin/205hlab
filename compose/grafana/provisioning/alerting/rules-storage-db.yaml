@@ -51,7 +51,7 @@ groups:
         isPaused: false
         annotations:
           summary: OpenZFS pool is no longer ONLINE
-          description: ZFS pool {{ $labels.pool }} reported health state {{ $values.A.Value }} (> 0 means DEGRADED, FAULTED, OFFLINE, or UNAVAIL). Run zpool status immediately.
+          description: ZFS pool {{ $$labels.pool }} reported health state {{ $$values.A.Value }} (> 0 means DEGRADED, FAULTED, OFFLINE, or UNAVAIL). Run zpool status immediately.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
         labels:
@@ -104,7 +104,7 @@ groups:
         isPaused: false
         annotations:
           summary: OpenZFS ZED/ZFS journald reported checksum, I/O, or vdev errors
-          description: Detected {{ $values.A.Value }} ZFS error/warning events in Loki journald logs over the last 15m. Inspect zpool status -v and host logs.
+          description: Detected {{ $$values.A.Value }} ZFS error/warning events in Loki journald logs over the last 15m. Inspect zpool status -v and host logs.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-logs-platform-host
         labels:
@@ -156,7 +156,7 @@ groups:
         isPaused: false
         annotations:
           summary: OpenZFS pool utilization exceeded 85%
-          description: ZFS pool {{ $labels.pool }} is {{ $values.A.Value }}% full. Prune snapshots or clean up bulk data before fragmentation degrades pool write performance.
+          description: ZFS pool {{ $$labels.pool }} is {{ $$values.A.Value }}% full. Prune snapshots or clean up bulk data before fragmentation degrades pool write performance.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
         labels:
@@ -208,7 +208,7 @@ groups:
         isPaused: false
         annotations:
           summary: Ubuntu host SSD filesystem utilization exceeded 85%
-          description: Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $values.A.Value }}% full. Check Docker images, Loki/Tempo retention, and Mimir local TSDB.
+          description: Filesystem {{ $$labels.mountpoint }} on {{ $$labels.instance }} is {{ $$values.A.Value }}% full. Check Docker images, Loki/Tempo retention, and Mimir local TSDB.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
         labels:
@@ -260,7 +260,7 @@ groups:
         isPaused: false
         annotations:
           summary: Physical disk reports pending or uncorrectable S.M.A.R.T. sectors
-          description: Drive {{ $labels.device }} reported {{ $values.A.Value }} pending/uncorrectable sectors. Inspect smartctl -a /dev/{{ $labels.device }} and prepare replacement if on BinPool.
+          description: Drive {{ $$labels.device }} reported {{ $$values.A.Value }} pending/uncorrectable sectors. Inspect smartctl -a /dev/{{ $$labels.device }} and prepare replacement if on BinPool.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
         labels:
@@ -312,7 +312,7 @@ groups:
         isPaused: false
         annotations:
           summary: Physical disk reallocated sector count increased in the last 24h
-          description: Drive {{ $labels.device }} added {{ $values.A.Value }} reallocated sectors over 24h. Monitor closely for progressive media degradation.
+          description: Drive {{ $$labels.device }} added {{ $$values.A.Value }} reallocated sectors over 24h. Monitor closely for progressive media degradation.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
         labels:
@@ -369,7 +369,7 @@ groups:
         isPaused: false
         annotations:
           summary: PostgreSQL 18 detected page-level data checksum corruption
-          description: Database {{ $labels.datname }} reported {{ $values.A.Value }} checksum failure(s). Halt writes if spreading and restore from Databasus backup immediately.
+          description: Database {{ $$labels.datname }} reported {{ $$values.A.Value }} checksum failure(s). Halt writes if spreading and restore from Databasus backup immediately.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-postgresql
         labels:
@@ -421,7 +421,7 @@ groups:
         isPaused: false
         annotations:
           summary: PostgreSQL 18 active/used connections exceeded 85% of max_connections
-          description: PostgreSQL connection pool on {{ $labels.instance }} is at {{ $values.A.Value }}% saturation. Inspect idle-in-transaction sessions and app connection pools.
+          description: PostgreSQL connection pool on {{ $$labels.instance }} is at {{ $$values.A.Value }}% saturation. Inspect idle-in-transaction sessions and app connection pools.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-postgresql
         labels:
@@ -473,7 +473,7 @@ groups:
         isPaused: false
         annotations:
           summary: RustFS reports offline drive(s) in S3 erasure set
-          description: RustFS erasure set is missing {{ $values.A.Value }} online drive(s), risking Mimir block flushes and Databasus/Restic S3 backups.
+          description: RustFS erasure set is missing {{ $$values.A.Value }} online drive(s), risking Mimir block flushes and Databasus/Restic S3 backups.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-saas-rustfs
         labels:
