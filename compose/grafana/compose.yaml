@@ -22,11 +22,16 @@ services:
       - "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH=contains(entitlements[*], 'Grafana Admins') && 'Admin' || contains(entitlements[*], 'Grafana Editors') && 'Editor' || 'Viewer'"
       - GF_AUTH_OAUTH_AUTO_LOGIN=${GRAFANA_OAUTH_AUTO_LOGIN:-true}
       - GF_SERVER_ROOT_URL=https://grafana.${FQDN:?FQDN Not defined}
+      - GRAFANA_MIMIR_DS_UID=${GRAFANA_MIMIR_DS_UID:?GRAFANA_MIMIR_DS_UID Not defined}
+      - GRAFANA_LOKI_DS_UID=${GRAFANA_LOKI_DS_UID:?GRAFANA_LOKI_DS_UID Not defined}
+      - ALERT_DISCORD_CRITICAL_WEBHOOK_URL=${ALERT_DISCORD_CRITICAL_WEBHOOK_URL:?ALERT_DISCORD_CRITICAL_WEBHOOK_URL Not defined}
+      - ALERT_DISCORD_WARNING_WEBHOOK_URL=${ALERT_DISCORD_WARNING_WEBHOOK_URL:?ALERT_DISCORD_WARNING_WEBHOOK_URL Not defined}
     networks:
       - traefik_network
       - monitoring_network
     volumes:
       - grafana_data:/var/lib/grafana
+      - ${GRAFANA_ALERTING_DIR:?GRAFANA_ALERTING_DIR Not defined}:/etc/grafana/provisioning/alerting:ro
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s

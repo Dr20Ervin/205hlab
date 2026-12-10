@@ -1,0 +1,50 @@
+name: "Validate Grafana Alerts"
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "compose/grafana/provisioning/alerting/**"
+      - "docs/runbooks/**"
+      - "grafana-dashboards/**"
+      - ".github/workflows/validate-alerts.yml"
+      - ".github/scripts/validate-alerts.py"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "compose/grafana/provisioning/alerting/**"
+      - "docs/runbooks/**"
+      - "grafana-dashboards/**"
+      - ".github/workflows/validate-alerts.yml"
+      - ".github/scripts/validate-alerts.py"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: "Validate Alerting & PromQL Rules"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "Install PyYAML"
+        run: pip install --quiet pyyaml
+
+      - name: "Validate Grafana Alerting Provisioning"
+        run: python3 .github/scripts/validate-alerts.py --export-promql-rules "${RUNNER_TEMP}/mimir-rules-check.yaml"
+
+      - name: "Check PromQL Syntax with Mimirtool"
+        run: docker run --rm -v "${RUNNER_TEMP}/mimir-rules-check.yaml:/rules.yaml:ro" docker.io/grafana/mimirtool:3.2.7 rules check /rules.yaml

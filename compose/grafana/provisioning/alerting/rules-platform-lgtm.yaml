@@ -1,0 +1,216 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: 205hlab-platform-lgtm
+    folder: 205hlab Alerts
+    interval: 1m
+    rules:
+      - uid: hlab-alert-core-target-down
+        title: Core Platform or LGTM Scrape Target Down
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: up{job=~"traefik|authentik|postgres-exporter|crowdsec|technitium|mimir|loki|tempo|alloy|peanut"}
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: Core service scrape target {{ $labels.job }} is unreachable
+          description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
+        labels:
+          severity: critical
+          category: platform
+
+      - uid: hlab-alert-container-oom-memory
+        title: Container Memory Usage Above 90% of Cgroup Limit
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: (container_memory_working_set_bytes{job="cadvisor", name!=""} / container_spec_memory_limit_bytes{job="cadvisor", name!=""}) * 100 and on(name) (container_spec_memory_limit_bytes{job="cadvisor", name!=""} > 0)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 90
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        isPaused: false
+        annotations:
+          summary: Container {{ $labels.name }} memory usage exceeded 90% of its limit
+          description: Container {{ $labels.name }} working set is at {{ $values.A.Value }}% of its configured deploy.resources.limits.memory ceiling, risking OOM kill.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
+        labels:
+          severity: warning
+          category: platform
+
+      - uid: hlab-alert-container-crashloop
+        title: Container Crash-Looping — Multiple Restarts in 15m
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: changes(container_start_time_seconds{job="cadvisor", name!=""}[15m])
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 2
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: Container {{ $labels.name }} restarted 3+ times in 15 minutes
+          description: cAdvisor recorded {{ $values.A.Value }} start-time changes for {{ $labels.name }} within 15m. Inspect docker logs and healthchecks.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
+        labels:
+          severity: warning
+          category: platform
+
+      - uid: hlab-alert-databasus-backup-error
+        title: Databasus Backup or Restore Verification Failure
+        condition: B
+        data:
+          - refId: A
+            queryType: instant
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: ${GRAFANA_LOKI_DS_UID}
+            model:
+              editorMode: code
+              expr: sum by (service) (count_over_time({job="docker", service=~"databasus.*", level="error"}[15m]))
+              queryType: instant
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        isPaused: false
+        annotations:
+          summary: Databasus or databasus-verifier logged error(s) in Loki
+          description: Service {{ $labels.service }} emitted {{ $values.A.Value }} error log(s) over the past 15m. Verify nightly pg_dump and ephemeral PG18 restore test status.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-logs-platform-host
+        labels:
+          severity: critical
+          category: backup

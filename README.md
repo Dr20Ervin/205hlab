@@ -6,6 +6,7 @@
 
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
+[![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
 [![Security: Gitleaks](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml)
 [![Docs: Link Checker](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml)
 
@@ -298,8 +299,8 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ```text
 205hlab/
 ├── .github/
-│   ├── scripts/                          # CI helpers (prepare-test-env.py, validate-dashboards.py)
-│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, link-checker, gitleaks)
+│   ├── scripts/                          # CI helpers (prepare-test-env.py, validate-dashboards.py, validate-alerts.py)
+│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, validate-alerts, link-checker, gitleaks)
 │   ├── DISCUSSION_TEMPLATE/              # GitHub Discussions forms (Q&A, Ideas, General, Show & Tell)
 │   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Issue forms, Discussions chooser config & PR template
 ├── archived/                             # Retired stacks preserved for reference (compose/prometheus/, compose/scrutiny/)
@@ -337,7 +338,7 @@ flowchart LR
     CD <-.->|Telemetry only| Aux
 ```
 
-1. **Continuous Integration ([`validate-compose.yml`](.github/workflows/validate-compose.yml), [`validate-dashboards.yml`](.github/workflows/validate-dashboards.yml)):** On every push or PR touching `compose/**`, GitHub Actions discovers all stack folders, generates mock environment variables from each stack's `example.env`, and runs `docker compose config --quiet` to catch YAML syntax errors or missing variable references before merge. Similarly, changes under `grafana-dashboards/**` run [`validate-dashboards.py`](.github/scripts/validate-dashboards.py) to enforce Git Sync filename safety, `hlab-*` UID uniqueness, bounded tag taxonomy, crosshair/timezone defaults, and runbook links.
+1. **Continuous Integration ([`validate-compose.yml`](.github/workflows/validate-compose.yml), [`validate-dashboards.yml`](.github/workflows/validate-dashboards.yml), [`validate-alerts.yml`](.github/workflows/validate-alerts.yml)):** On every push or PR touching `compose/**`, GitHub Actions discovers all stack folders, generates mock environment variables from each stack's `example.env`, and runs `docker compose config --quiet` to catch YAML syntax errors or missing variable references before merge. Changes under `grafana-dashboards/**` run [`validate-dashboards.py`](.github/scripts/validate-dashboards.py) to enforce Git Sync schema and taxonomy rules, and changes under `compose/grafana/provisioning/alerting/**` run [`validate-alerts.py`](.github/scripts/validate-alerts.py) plus `mimirtool rules check` to validate all 21 Mimir/Loki alert rules and Discord routing policies.
 2. **GitOps Deployment (Dockhand):** Dockhand on the primary Ubuntu server polls `main`, injects encrypted credentials from its internal vault, and updates modified stacks. The auxiliary HAOS laptop is linked via a **Hawser agent** strictly for container status/log monitoring (HAOS manages its own add-on lifecycle natively).
 
 <a id="-manual-cli-deployment-fallback--disaster-recovery"></a>

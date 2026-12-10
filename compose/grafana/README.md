@@ -1,6 +1,7 @@
 # Grafana — Metrics Visualization & Observability Platform
 
 [![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
+[![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Telemetry](https://img.shields.io/badge/Metrics-Grafana%20Mimir-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 [![Logs](https://img.shields.io/badge/Logs-Loki-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../loki/README.md)
@@ -37,7 +38,8 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
   - `monitoring_network` (external bridge): Direct communication with Grafana Mimir, Grafana Loki, Grafana Tempo, and internal exporters.
 - **Resource Constraints:** Governed with `limits: cpus: '1.0'`, `memory: 2G`.
 - **Storage:** Named volume `grafana_data` mapped to `/var/lib/grafana` for SQLite configuration state, users, and installed plugins.
-- **Dashboard Backups & Version Control:** Version-controlled JSON dashboard exports organized by folder (`205hlab - Core`, `205hlab - Hardware`, `205hlab - SaaS`) are maintained in the repository root at [`grafana-dashboards/`](../../grafana-dashboards/).
+- **Dashboard Backups & Version Control:** Version-controlled JSON dashboard exports organized by folder (`core`, `hardware`, `saas`, `logs`, `traces`) are maintained in the repository root at [`grafana-dashboards/`](../../grafana-dashboards/).
+- **Declarative Unified Alerting:** 21 proactive alert rules (19 Mimir PromQL + 2 Loki LogQL), Discord contact points, notification templates, and severity routing policies live under [`provisioning/alerting/`](provisioning/alerting/) and mount read-only at `/etc/grafana/provisioning/alerting`. All rules reside in a dedicated non-Git-Sync folder (`205hlab Alerts`) and are validated in CI via [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml).
 
 ---
 
@@ -104,6 +106,11 @@ environment:
 | `GRAFANA_OAUTH_AUTO_LOGIN` | Bypass default login prompt | `true` |
 | `GRAFANA_OAUTH_CLIENT_ID` | Authentik OAuth2 Client ID | *(from Authentik provider)* |
 | `GRAFANA_OAUTH_CLIENT_SECRET` | Authentik OAuth2 Client Secret | *(from Authentik provider)* |
+| `GRAFANA_ALERTING_DIR` | Host directory containing `provisioning/alerting/*.yaml` | `/srv/config/grafana/alerting` |
+| `GRAFANA_MIMIR_DS_UID` | UID of existing Grafana Mimir (Prometheus) datasource | *(from Grafana Data sources URL)* |
+| `GRAFANA_LOKI_DS_UID` | UID of existing Grafana Loki datasource | *(from Grafana Data sources URL)* |
+| `ALERT_DISCORD_CRITICAL_WEBHOOK_URL` | Discord webhook URL for `#p1-critical` (`critical` alerts, Dockhand vault secret) | *(secret)* |
+| `ALERT_DISCORD_WARNING_WEBHOOK_URL` | Discord webhook URL for `#p2-warnings` (`warning`/default alerts, Dockhand vault secret) | *(secret)* |
 
 ---
 
@@ -114,23 +121,32 @@ environment:
 > In daily operations, this stack is deployed and maintained via **Dockhand** on the Ubuntu Server. Commits pushed to this repository are pulled automatically on a scheduled interval by Dockhand, triggering zero-downtime stack updates. (The auxiliary ASUS X540SA node running Home Assistant OS is connected via a **Hawser agent standard v0.2.52** for health observation and troubleshooting only).
 
 
-1. **Initialize Secrets & Environment**:
+1. **Provision Alerting Configs on Host (`/srv/config/grafana/alerting`)**:
+   ```bash
+   sudo mkdir -p /srv/config/grafana/alerting
+   sudo curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/grafana/provisioning/alerting/{contact-points,policies,templates,rules-power,rules-storage-db,rules-platform-lgtm,rules-dns-ingress}.yaml \
+     --output-dir /srv/config/grafana/alerting -O
+   ```
+   *(Or sync the `compose/grafana/provisioning/alerting/` directory via your Dockhand/GitOps host setup.)*
+
+2. **Initialize Secrets & Environment**:
    ```bash
    cd compose/grafana
    cp example.env .env
-   nano .env # Set FQDN, GRAFANA_OAUTH_CLIENT_ID, and GRAFANA_OAUTH_CLIENT_SECRET
+   nano .env # Set FQDN, Authentik OAuth vars, GRAFANA_MIMIR_DS_UID, GRAFANA_LOKI_DS_UID, and both ALERT_DISCORD_*_WEBHOOK_URL secrets
    ```
+   > **Finding Existing Datasource UIDs:** In Grafana, open **Connections → Data sources**, click your **Prometheus (Mimir)** and **Loki** datasources, and copy the UID segment from the browser URL (`/connections/datasources/edit/<UID>`).
 
-2. **Start the Stack**:
+3. **Start the Stack**:
    ```bash
    docker compose up -d
    ```
 
-3. **Add Data Sources & Git Sync (UI)**:
+4. **Add Data Sources & Git Sync (UI)**:
    - Add **Prometheus (Mimir)** (`http://mimir:9009/prometheus`, Prometheus type: `Mimir`), **Loki** (`http://loki:3100`, with `TraceID` Derived Field), and **Tempo** (`http://tempo:3200`, with Trace to Logs) under **Connections → Data sources**.
    - Dashboards in [`grafana-dashboards/`](../../grafana-dashboards/) sync via Grafana 13 Git Sync.
 
-4. **Verify SSO & Permissions**:
+5. **Verify SSO & Permissions**:
    Navigate to `https://grafana.205hlab.com`. Since `GF_AUTH_OAUTH_AUTO_LOGIN=true` is enabled, you are immediately routed through Authentik.
    - Users belonging to `grafana_admins` will have full Server Administration rights.
    - Users belonging to `grafana_editors` can build and edit dashboards.
@@ -149,3 +165,54 @@ environment:
 
 - **Container Health**: Evaluated every 30s via `wget --spider http://localhost:3000/api/health`.
 - **Prometheus Metrics**: Grafana internally exports runtime metrics at `:3000/metrics`.
+
+---
+
+## 🔔 Unified Alerting (Mimir + Loki → Discord)
+
+Grafana 13 Unified Alerting evaluates **21 provisioned alert rules** (`19` Mimir PromQL + `2` Loki LogQL) inside the dedicated non-Git-Sync **`205hlab Alerts`** folder and routes firing/resolved notifications to Discord via [`provisioning/alerting/`](provisioning/alerting/).
+
+### Notification Routing & Hysteresis
+
+| Severity | Contact Point | Discord Channel | `group_wait` | `group_interval` | `repeat_interval` | Behavior |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`critical`** | `205hlab-discord-critical` | `#p1-critical` | `15s` | `2m` | `1h` | Immediate page for power loss, ZFS/PG corruption, target down, backup failure, or TLS `< 14d`. |
+| **`warning`** | `205hlab-discord-warning` | `#p2-warnings` | `1m` | `5m` | `12h` | Actionable capacity, saturation, 5xx, `SERVFAIL`, or container restart alerts without noisy paging. |
+
+### Alert Rule Catalog (21 Rules)
+
+| Rule UID | Category | Severity | Backend | Condition & Hysteresis (`for:`) | Dashboard & Runbook |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `hlab-alert-ups-on-battery` | `power` | `critical` | Mimir | `ups_input_voltage < ups_input_transfer_low` (`30s`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-ups-low-runtime` | `power` | `critical` | Mimir | `ups_battery_runtime < 900s` (`1m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-ups-low-battery` | `power` | `critical` | Mimir | `ups_battery_charge < 70%` (`1m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-ups-input-voltage` | `power` | `warning` | Mimir | Online mains `< 205V` or `> 250V` (`2m`) | `hlab-hw-apc-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-zfs-pool-unhealthy` | `storage` | `critical` | Mimir | `zfs_pool_health > 0` (`1m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-zfs-zed-errors` | `storage` | `critical` | Loki | ZED/ZFS `journald` checksum/I/O errors in `15m` (`0s`) | `hlab-logs-platform-host` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-zfs-pool-capacity` | `storage` | `warning` | Mimir | `BinPool` allocated `> 85%` (`10m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-host-disk-capacity` | `storage` | `warning` | Mimir | `/` or `/srv` filesystem `> 85%` (`10m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-smart-sector-errors` | `storage` | `critical` | Mimir | Pending or uncorrectable S.M.A.R.T. sectors `> 0` (`5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-smart-reallocated-rising` | `storage` | `warning` | Mimir | `Reallocated_Sector_Ct` `increase(...[24h]) > 0` (`10m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-pg-checksum-failures` | `database` | `critical` | Mimir | `pg_stat_database_checksum_failures_total > 0` (`0s`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-pg-conn-saturation` | `database` | `warning` | Mimir | PG18 used/max connections `> 85%` (`5m`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-rustfs-offline-drives` | `storage` | `critical` | Mimir | RustFS erasure set offline drives `> 0` (`2m`) | `hlab-saas-rustfs` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-core-target-down` | `platform` | `critical` | Mimir | Core/LGTM `up < 1` or `NoData` (`2m`) | `hlab-hw-node-exporter` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
+| `hlab-alert-container-oom-memory` | `platform` | `warning` | Mimir | Container working set `> 90%` of limit (`5m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
+| `hlab-alert-container-crashloop` | `platform` | `warning` | Mimir | Container start-time changes `> 2` in `15m` (`2m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
+| `hlab-alert-databasus-backup-error` | `backup` | `critical` | Loki | `service=~"databasus.*"` `level="error"` in `15m` (`0s`) | `hlab-logs-platform-host` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-technitium-node-down` | `dns` | `critical` | Mimir | `technitium_up < 1` (`2m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
+| `hlab-alert-technitium-servfail-spike` | `dns` | `warning` | Mimir | `SERVFAIL` rate `> 0.5/s` over `5m` (`5m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
+| `hlab-alert-traefik-5xx-spike` | `ingress` | `warning` | Mimir | Traefik service 5xx `> 5%` (`> 0.1` RPS) (`5m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
+| `hlab-alert-traefik-tls-expiry` | `ingress` | `critical` | Mimir | ACME TLS cert remaining `< 14` days (`10m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
+
+### Silencing & Synthetic Test Notification
+
+- **Planned Maintenance Silences:** Open **Alerting → Silences → Add silence** in Grafana (`https://grafana.205hlab.com/alerting/silences`), set the maintenance window duration, and match on label `category` (e.g., `category=power` during a UPS battery test) or `alertname`. Provisioned rules and policies are read-only in the UI while silences remain editable at runtime.
+- **Synthetic End-to-End Test (UI):** Navigate to **Alerting → Contact points**, click **Edit / Test** on `205hlab-discord-critical` (or `205hlab-discord-warning`), select **Custom** message, and click **Send test notification** to verify Discord webhook delivery and Go template rendering.
+- **Synthetic End-to-End Test (CLI via Alertmanager API):**
+  ```bash
+  # Trigger a temporary 1-minute synthetic test alert inside Grafana's embedded Alertmanager
+  docker exec grafana sh -c 'wget -qO- --header="Content-Type: application/json" \
+    --post-data="[{\"labels\":{\"alertname\":\"SyntheticAlertTest\",\"severity\":\"warning\",\"category\":\"platform\"},\"annotations\":{\"summary\":\"Synthetic end-to-end Discord routing verification\",\"description\":\"Triggered manually to validate Grafana -> Discord pipeline.\",\"dashboard_url\":\"https://grafana.205hlab.com/d/hlab-hw-node-exporter\",\"runbook_url\":\"https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md\"}}]" \
+    http://localhost:3000/api/alertmanager/grafana/api/v2/alerts'
+  ```

@@ -1,0 +1,26 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: 205hlab-discord-critical
+    receivers:
+      - uid: hlab-cp-discord-critical
+        type: discord
+        disableResolveMessage: false
+        settings:
+          url: ${ALERT_DISCORD_CRITICAL_WEBHOOK_URL}
+          use_discord_username: false
+          title: '{{ template "hlab.discord.title" . }}'
+          message: '{{ template "hlab.discord.message" . }}'
+
+  - orgId: 1
+    name: 205hlab-discord-warning
+    receivers:
+      - uid: hlab-cp-discord-warning
+        type: discord
+        disableResolveMessage: false
+        settings:
+          url: ${ALERT_DISCORD_WARNING_WEBHOOK_URL}
+          use_discord_username: false
+          title: '{{ template "hlab.discord.title" . }}'
+          message: '{{ template "hlab.discord.message" . }}'

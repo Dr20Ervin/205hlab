@@ -163,3 +163,9 @@ zpool iostat BinPool 5
 | `MIMIR_S3_ACCESS_KEY` | Scoped `mimir-svc` access key (injected via Dockhand vault) | *(secret)* |
 | `MIMIR_S3_SECRET_KEY` | Scoped `mimir-svc` secret key (injected via Dockhand vault) | *(secret)* |
 | `MIMIR_RETENTION_PERIOD` | Compactor S3 block retention (`0` disables deletion; e.g. `365d`, `730d`) | `365d` |
+
+---
+
+## 🔔 Alerting Integration
+
+Mimir serves as the primary PromQL backend for **Grafana 13 Unified Alerting** (`19` PromQL rules alongside `2` Loki LogQL rules) provisioned declaratively in [`compose/grafana/provisioning/alerting/`](../grafana/provisioning/alerting/). Keeping rule evaluation in Grafana unifies Mimir metrics and Loki logs under a single Discord routing and silencing pipeline without duplicating Alertmanager state inside Mimir. All exported PromQL rules are syntax-checked on every PR via `docker.io/grafana/mimirtool:3.2.7 rules check` in [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml). See [`compose/grafana/README.md`](../grafana/README.md#-unified-alerting-mimir--loki--discord) for the full alert catalog and silencing runbook.

@@ -1,0 +1,481 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: 205hlab-storage-zfs
+    folder: 205hlab Alerts
+    interval: 1m
+    rules:
+      - uid: hlab-alert-zfs-pool-unhealthy
+        title: OpenZFS Pool Unhealthy — Degraded or Faulted
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: zfs_pool_health{job="zfs"}
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        isPaused: false
+        annotations:
+          summary: OpenZFS pool is no longer ONLINE
+          description: ZFS pool {{ $labels.pool }} reported health state {{ $values.A.Value }} (> 0 means DEGRADED, FAULTED, OFFLINE, or UNAVAIL). Run zpool status immediately.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
+        labels:
+          severity: critical
+          category: storage
+
+      - uid: hlab-alert-zfs-zed-errors
+        title: OpenZFS ZED or Kernel I/O & Checksum Errors
+        condition: B
+        data:
+          - refId: A
+            queryType: instant
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: ${GRAFANA_LOKI_DS_UID}
+            model:
+              editorMode: code
+              expr: sum(count_over_time({job="journald", service=~"zed|zfs.*", level=~"warn|error"} |~ "(?i)(checksum|cksum|io_error|vdev|degraded|faulted|scrub.*error)" [15m]))
+              queryType: instant
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        isPaused: false
+        annotations:
+          summary: OpenZFS ZED/ZFS journald reported checksum, I/O, or vdev errors
+          description: Detected {{ $values.A.Value }} ZFS error/warning events in Loki journald logs over the last 15m. Inspect zpool status -v and host logs.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-logs-platform-host
+        labels:
+          severity: critical
+          category: storage
+
+      - uid: hlab-alert-zfs-pool-capacity
+        title: OpenZFS Pool Capacity Exceeds 85%
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: (zfs_pool_allocated_bytes{job="zfs"} / zfs_pool_size_bytes{job="zfs"}) * 100
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 85
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        isPaused: false
+        annotations:
+          summary: OpenZFS pool utilization exceeded 85%
+          description: ZFS pool {{ $labels.pool }} is {{ $values.A.Value }}% full. Prune snapshots or clean up bulk data before fragmentation degrades pool write performance.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
+        labels:
+          severity: warning
+          category: storage
+
+      - uid: hlab-alert-host-disk-capacity
+        title: Host Root or /srv SSD Capacity Exceeds 85%
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: (1 - (node_filesystem_avail_bytes{job="node-exporter", mountpoint=~"/|/srv", fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node-exporter", mountpoint=~"/|/srv", fstype!~"tmpfs|overlay"})) * 100
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 85
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        isPaused: false
+        annotations:
+          summary: Ubuntu host SSD filesystem utilization exceeded 85%
+          description: Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $values.A.Value }}% full. Check Docker images, Loki/Tempo retention, and Mimir local TSDB.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
+        labels:
+          severity: warning
+          category: storage
+
+      - uid: hlab-alert-smart-sector-errors
+        title: S.M.A.R.T. Pending or Uncorrectable Sectors Detected
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: max by (device) (smartctl_device_attribute{job="smartctl-exporter", attribute_name=~"Current_Pending_Sector|Reported_Uncorrect|Offline_Uncorrectable|Uncorrectable_Error_Cnt", attribute_value_type="raw"})
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        isPaused: false
+        annotations:
+          summary: Physical disk reports pending or uncorrectable S.M.A.R.T. sectors
+          description: Drive {{ $labels.device }} reported {{ $values.A.Value }} pending/uncorrectable sectors. Inspect smartctl -a /dev/{{ $labels.device }} and prepare replacement if on BinPool.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
+        labels:
+          severity: critical
+          category: storage
+
+      - uid: hlab-alert-smart-reallocated-rising
+        title: S.M.A.R.T. Reallocated Sector Count Increasing
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: max by (device) (increase(smartctl_device_attribute{job="smartctl-exporter", attribute_name="Reallocated_Sector_Ct", attribute_value_type="raw"}[24h]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        isPaused: false
+        annotations:
+          summary: Physical disk reallocated sector count increased in the last 24h
+          description: Drive {{ $labels.device }} added {{ $values.A.Value }} reallocated sectors over 24h. Monitor closely for progressive media degradation.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-zfs
+        labels:
+          severity: warning
+          category: storage
+
+  - orgId: 1
+    name: 205hlab-database-s3
+    folder: 205hlab Alerts
+    interval: 1m
+    rules:
+      - uid: hlab-alert-pg-checksum-failures
+        title: PostgreSQL 18 Data Checksum Failures Detected
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: sum by (datname) (pg_stat_database_checksum_failures_total{job="postgres-exporter"})
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        isPaused: false
+        annotations:
+          summary: PostgreSQL 18 detected page-level data checksum corruption
+          description: Database {{ $labels.datname }} reported {{ $values.A.Value }} checksum failure(s). Halt writes if spreading and restore from Databasus backup immediately.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-postgresql
+        labels:
+          severity: critical
+          category: database
+
+      - uid: hlab-alert-pg-conn-saturation
+        title: PostgreSQL Connection Pool Saturation Above 85%
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: (pg_stat_activity_used_connections{job="postgres-exporter"} / clamp_min(pg_stat_activity_max_connections{job="postgres-exporter"}, 1)) * 100
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 85
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        isPaused: false
+        annotations:
+          summary: PostgreSQL 18 active/used connections exceeded 85% of max_connections
+          description: PostgreSQL connection pool on {{ $labels.instance }} is at {{ $values.A.Value }}% saturation. Inspect idle-in-transaction sessions and app connection pools.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-postgresql
+        labels:
+          severity: warning
+          category: database
+
+      - uid: hlab-alert-rustfs-offline-drives
+        title: RustFS S3 Erasure Set Drive Offline
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: rustfs_cluster_erasure_set_size - rustfs_cluster_erasure_set_online_drives_count
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: RustFS reports offline drive(s) in S3 erasure set
+          description: RustFS erasure set is missing {{ $values.A.Value }} online drive(s), risking Mimir block flushes and Databasus/Restic S3 backups.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-saas-rustfs
+        labels:
+          severity: critical
+          category: storage

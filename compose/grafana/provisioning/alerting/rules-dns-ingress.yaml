@@ -1,0 +1,215 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: 205hlab-dns-ingress
+    folder: 205hlab Alerts
+    interval: 1m
+    rules:
+      - uid: hlab-alert-technitium-node-down
+        title: Technitium DNS Primary or Auxiliary Node Down
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: technitium_up{job="technitium"}
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: Technitium DNS server {{ $labels.server }} reported down
+          description: technitium_up is 0 for {{ $labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
+        labels:
+          severity: critical
+          category: dns
+
+      - uid: hlab-alert-technitium-servfail-spike
+        title: Technitium DNS SERVFAIL Rate Elevated
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: sum by (server) (rate(technitium_dns_realtime_queries_total{job="technitium", category="servfail"}[5m]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0.5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        isPaused: false
+        annotations:
+          summary: Technitium DNS SERVFAIL rate elevated on {{ $labels.server }}
+          description: Server {{ $labels.server }} is returning {{ $values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
+        labels:
+          severity: warning
+          category: dns
+
+      - uid: hlab-alert-traefik-5xx-spike
+        title: Traefik Service HTTP 5xx Error Rate Above 5%
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: (sum by (service) (rate(traefik_service_requests_total{job="traefik", code=~"5.."}[5m])) / clamp_min(sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])), 0.001)) * 100 and on(service) (sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])) > 0.1)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        isPaused: false
+        annotations:
+          summary: Traefik backend {{ $labels.service }} sustained > 5% HTTP 5xx rate
+          description: Backend service {{ $labels.service }} is returning {{ $values.A.Value }}% HTTP 5xx errors over 5m. Pivot to Loki Security & Ingress logs and Tempo traces.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
+        labels:
+          severity: warning
+          category: ingress
+
+      - uid: hlab-alert-traefik-tls-expiry
+        title: Traefik TLS Certificate Expiring Within 14 Days
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: min by (cn) ((traefik_tls_certs_not_after{job="traefik"} - time()) / 86400)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 14
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        isPaused: false
+        annotations:
+          summary: Traefik TLS certificate {{ $labels.cn }} expires in < 14 days
+          description: Certificate {{ $labels.cn }} has {{ $values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
+        labels:
+          severity: critical
+          category: ingress
