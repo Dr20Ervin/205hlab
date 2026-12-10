@@ -164,4 +164,5 @@ Each database and role is initialized cleanly via [`db-init.sql`](db-init.sql).
 ## 🩺 Healthcheck & Monitoring
 
 - **Container Health**: Every service implements strict Docker health probes checking local HTTP ping endpoints (e.g. `curl -f http://localhost:8989/ping`).
+- **Byparr Liveness & Browser Resources**: Byparr probes `http://localhost:8191/docs` (lightweight FastAPI endpoint) rather than `/health` (which launches a full headless browser against `https://google.com` on each call) to prevent healthcheck timeouts and overlapping browser spawns. The container is provisioned with `shm_size: 1gb`, `cpus: '1.5'`, and `memory: 3G` to handle concurrent Prowlarr challenge-bypass bursts without `/dev/shm` exhaustion or OOM kills (operational tuning beyond the immutable baseline in [ADR-007](../../docs/adr/ADR-007-replace-flaresolverr-with-byparr.md)).
 - **Traffic Telemetry**: Traefik exports request rates and response status codes for each \*arr router into Prometheus.
