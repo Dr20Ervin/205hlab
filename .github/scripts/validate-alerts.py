@@ -171,6 +171,12 @@ def to_pascal_alert_name(uid: str) -> str:
     return "".join(part.capitalize() for part in uid.split("-") if part)
 
 
+def translate_annotation_for_mimir(text: str) -> str:
+    """Translate Grafana provisioning $$values.<ref>.Value / $$labels to Mimir $value / $labels."""
+    translated = re.sub(r"\$\$?values\.[A-Za-z0-9_]+\.Value", "$value", text)
+    return translated.replace("$$", "$")
+
+
 def validate_templates(path: Path, errors: list[str]) -> set[str]:
     """Validate templates.yaml and return defined template names."""
     defined: set[str] = set()
@@ -693,8 +699,12 @@ def validate_rule_files(
                                 k: str(v) for k, v in labels.items()
                             },
                             "annotations": {
-                                "summary": str((ann or {}).get("summary", "")).replace("$$", "$"),
-                                "description": str((ann or {}).get("description", "")).replace("$$", "$"),
+                                "summary": translate_annotation_for_mimir(
+                                    str((ann or {}).get("summary", ""))
+                                ),
+                                "description": translate_annotation_for_mimir(
+                                    str((ann or {}).get("description", ""))
+                                ),
                             },
                         }
                     )
