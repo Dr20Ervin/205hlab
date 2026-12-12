@@ -1,7 +1,7 @@
 ---
 services:
   rustfs:
-    image: rustfs/rustfs:1.0.5
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     container_name: rustfs
     hostname: 205hlab-rustfs
