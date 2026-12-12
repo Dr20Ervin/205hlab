@@ -1,7 +1,7 @@
 ---
 services:
   traefik:
-    image: docker.io/library/traefik:v3.8.0
+    image: docker.io/library/traefik:v3.8.2
     restart: unless-stopped
     container_name: traefik
     security_opt:
