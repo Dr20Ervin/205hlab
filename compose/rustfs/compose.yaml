@@ -34,12 +34,14 @@ services:
       - RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM=${RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM:-policy}
       - RUSTFS_IDENTITY_OPENID_ROLES_CLAIM=${RUSTFS_IDENTITY_OPENID_ROLES_CLAIM:-}
       - RUSTFS_IDENTITY_OPENID_DISPLAY_NAME=${RUSTFS_IDENTITY_OPENID_DISPLAY_NAME:-Authentik SSO}
-      # Observability -> Grafana Mimir native OTLP receiver
-      - RUSTFS_OBS_LOGGER_LEVEL=${RUSTFS_OBS_LOGGER_LEVEL:-info}
-      - RUSTFS_OBS_LOG_DIRECTORY=/logs
+      # Observability -> Mimir (OTLP metrics) + stdout (logs_docker.alloy -> Loki)
+      - RUSTFS_OBS_LOGGER_LEVEL=${RUSTFS_OBS_LOGGER_LEVEL:-warn}
+      - RUST_LOG=${RUSTFS_OBS_LOGGER_LEVEL:-warn}
+      - RUSTFS_OBS_LOG_STDOUT_ENABLED=true
+      - RUSTFS_OBS_LOGS_EXPORT_ENABLED=false
+      - RUSTFS_OBS_TRACES_EXPORT_ENABLED=false
       - RUSTFS_OBS_ENDPOINT=${RUSTFS_OBS_ENDPOINT:-http://mimir:9009/otlp}
       - RUSTFS_OBS_METRICS_EXPORT_ENABLED=${RUSTFS_OBS_METRICS_EXPORT_ENABLED:-true}
-      - OTEL_RESOURCE_ATTRIBUTES=service.name=rustfs,rustfs.cluster.id=205hlab-prod
     volumes:
       - ${RUSTFS_DATA_DIR:?RUSTFS_DATA_DIR Not defined}:/data
       - ${RUSTFS_LOGS_DIR:?RUSTFS_LOGS_DIR Not defined}:/logs
