@@ -51,10 +51,10 @@ jobs:
           TOTAL=0
           
           # Initialize GitHub Step Summary markdown report
-          echo "## 📊 Docker Compose Validation Report" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Stack | Compose File | Environment Template | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "| :--- | :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+          echo "## 📊 Docker Compose Validation Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Stack | Compose File | Environment Template | Status |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| :--- | :--- | :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
 
           # Dynamically iterate over all subdirectories in compose/
           for dir in compose/*/; do
@@ -65,27 +65,27 @@ jobs:
               [ -f "$compose_file" ] || compose_file="${dir}compose.yml"
               file_name=$(basename "$compose_file")
 
-              ENV_FLAG=""
+              ENV_ARGS=()
               has_env="None"
               ci_env="${dir}.env.ci"
 
               if [ -f "${dir}example.env" ]; then
                 has_env="\`example.env\`"
                 python3 .github/scripts/prepare-test-env.py "${dir}example.env" "${ci_env}"
-                ENV_FLAG="--env-file ${ci_env}"
+                ENV_ARGS=(--env-file "${ci_env}")
               fi
 
               # Validate compose syntax, schema formatting, and variable resolution
-              if docker compose -f "$compose_file" $ENV_FLAG config --quiet 2>&1; then
+              if docker compose -f "$compose_file" "${ENV_ARGS[@]}" config --quiet 2>&1; then
                 echo "✅ [${stack_name}] configuration is valid."
                 PASSED=$((PASSED + 1))
-                echo "| **\`${stack_name}\`** | \`${file_name}\` | ${has_env} | ✅ Valid |" >> $GITHUB_STEP_SUMMARY
+                echo "| **\`${stack_name}\`** | \`${file_name}\` | ${has_env} | ✅ Valid |" >> "$GITHUB_STEP_SUMMARY"
               else
                 echo "❌ [${stack_name}] validation failed!"
                 FAILED=$((FAILED + 1))
-                echo "| **\`${stack_name}\`** | \`${file_name}\` | ${has_env} | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+                echo "| **\`${stack_name}\`** | \`${file_name}\` | ${has_env} | ❌ Failed |" >> "$GITHUB_STEP_SUMMARY"
                 # Emit exact error to build log for fast debugging
-                docker compose -f "$compose_file" $ENV_FLAG config
+                docker compose -f "$compose_file" "${ENV_ARGS[@]}" config
               fi
 
               # Clean up temporary test environment
@@ -93,14 +93,14 @@ jobs:
             fi
           done
 
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Summary:** ${PASSED}/${TOTAL} stacks valid (${FAILED} failed)." >> $GITHUB_STEP_SUMMARY
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Summary:** ${PASSED}/${TOTAL} stacks valid (${FAILED} failed)." >> "$GITHUB_STEP_SUMMARY"
 
           echo "=========================================================="
           echo "📊 Results: Discovered ${TOTAL} stacks. Passed: ${PASSED}, Failed: ${FAILED}."
           echo "=========================================================="
 
-          if [ $FAILED -ne 0 ]; then
+          if [ "$FAILED" -ne 0 ]; then
             echo "❌ Validation failed on $FAILED stack(s)!"
             exit 1
           fi
