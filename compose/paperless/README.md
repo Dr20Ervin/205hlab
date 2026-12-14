@@ -10,11 +10,11 @@
 > **Upstream Project:** [paperless-ngx/paperless-ngx](https://github.com/paperless-ngx/paperless-ngx)  
 > **Category:** Household SaaS / Document Management
 
-Paperless-ngx is an enterprise-grade document management and archiving system that indexes, tags, and transforms physical paper and digital files into a searchable archive. In this homelab, Paperless-ngx runs a decoupled multi-container pipeline powered by Apache Tika, Gotenberg, Valkey 9, PostgreSQL 18, and native Authentik OpenID Connect (OIDC) authentication with automatic group-to-superuser synchronization.
+Paperless-ngx is a self-hosted document management and archiving system that indexes, tags, and transforms physical paper and digital files into a searchable archive. In this homelab, Paperless-ngx runs a decoupled multi-container pipeline powered by Apache Tika, Gotenberg, Valkey 9, PostgreSQL 18, and native Authentik OpenID Connect (OIDC) authentication with automatic group-to-superuser synchronization.
 
 ---
 
-## 🏗️ Architecture & Decoupled Subsystems
+## Architecture & Decoupled Subsystems
 
 ```
 [ Client Browser ] ──────────► [ Traefik Proxy (:443) ]
@@ -24,7 +24,7 @@ Paperless-ngx is an enterprise-grade document management and archiving system th
                                       │
             ┌─────────────────────────┼─────────────────────────┐
             ▼                         ▼                         ▼
-   [ Valkey 9 Broker ]       [ Gotenberg 9.10.2 ]       [ Apache Tika 4.2.0-2 ]
+   [ Valkey 9 Broker ]       [ Gotenberg 9.13.0 ]       [ Apache Tika 4.3.0 ]
     (Async Task Queue)       (Sandboxed PDF Engine)     (Content Extraction)
             │                         │                         │
             └─────────────────────────┼─────────────────────────┘
@@ -34,13 +34,13 @@ Paperless-ngx is an enterprise-grade document management and archiving system th
 
 - **Core Server (`paperless-server`)**: Runs the Django web application, OCR workers, indexers, and the consuming engine.
 - **Message Broker (`paperless-valkey`)**: Valkey 9 (open-source Redis fork) queues asynchronous OCR tasks, document parsing, and full-text indexing.
-- **Office & PDF Rendering Engine (`paperless-gotenberg`)**: Gotenberg 9.10.2 converts DOCX, XLSX, PPTX, and HTML into standardized PDF/A documents with strict security options (`--chromium-disable-javascript=true`).
-- **Metadata & Text Extraction (`paperless-tika`)**: Apache Tika 4.2.0-2 parses text and metadata from arbitrary binary formats.
+- **Office & PDF Rendering Engine (`paperless-gotenberg`)**: Gotenberg 9.13.0 converts DOCX, XLSX, PPTX, and HTML into standardized PDF/A documents with strict security options (`--chromium-disable-javascript=true`).
+- **Metadata & Text Extraction (`paperless-tika`)**: Apache Tika 4.3.0 parses text and metadata from arbitrary binary formats.
 - **Database Engine**: Central PostgreSQL 18 instance with dedicated schema and database `paperless`.
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC via Django Allauth)
+## Authentik Integration (Method 1: Native OIDC via Django Allauth)
 
 Paperless-ngx integrates natively with Authentik through `allauth.socialaccount.providers.openid_connect` with PKCE security and automatic group mapping.
 
@@ -80,7 +80,7 @@ environment:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -97,7 +97,7 @@ environment:
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -130,7 +130,7 @@ environment:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Document Archive**: Bound from host `${DOCS_PATH}/media` (original and archive PDFs) and `${DOCS_PATH}/export`.
 - **Database Metadata**: Tags, correspondents, document types, and OCR text reside in PostgreSQL (`paperless` database).
@@ -139,7 +139,7 @@ environment:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Web Server Health**: Probed every 30s via `curl -fs -S --max-time 2 http://localhost:8000/`.
 - **Gotenberg Health**: Evaluated every 30s via `curl -fs -S --max-time 2 http://localhost:3000/health`.

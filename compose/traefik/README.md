@@ -1,6 +1,6 @@
 # Traefik v3 — Edge Reverse Proxy & Automated TLS Ingress
 
-[![Traefik](https://img.shields.io/badge/Traefik-v3.8.0-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)
+[![Traefik](https://img.shields.io/badge/Traefik-v3.8.2-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)
 [![TLS](https://img.shields.io/badge/TLS-Let's%20Encrypt%20(DNS--01)-success?style=for-the-badge&logo=letsencrypt&logoColor=white)](https://letsencrypt.org/)
 [![Cloudflare](https://img.shields.io/badge/DNS-Cloudflare%20API-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
 [![Observability](https://img.shields.io/badge/Metrics-Prometheus%20Export-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io)
@@ -16,7 +16,7 @@ Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastruc
 
 ---
 
-## 🏗️ Architecture & Ingress Flow
+## Architecture & Ingress Flow
 
 ```
 [ Client Traffic (WAN / LAN) ]
@@ -48,7 +48,7 @@ Traefik v3 is the primary edge reverse proxy for the entire `205hlab` infrastruc
 
 ---
 
-## 🔐 TLS Automation via Cloudflare DNS-01 ACME
+## TLS Automation via Cloudflare DNS-01 ACME
 
 All SSL/TLS certificates are acquired and renewed automatically using Cloudflare DNS-01 challenges. **No inbound port 80 validation is required**, meaning the server never needs to open unauthenticated HTTP verification endpoints to the public internet:
 
@@ -66,7 +66,7 @@ Traefik trusts forwarded headers strictly from verified Cloudflare IP blocks and
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -84,7 +84,7 @@ Traefik trusts forwarded headers strictly from verified Cloudflare IP blocks and
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -117,14 +117,14 @@ Traefik trusts forwarded headers strictly from verified Cloudflare IP blocks and
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Certificate Storage:** SSL certificates and private keys are saved in named volume `traefik_certs` (`/var/traefik/certs/acme.json`).
 - **Permissions:** `acme.json` strictly enforces file permissions `600`.
 
 ---
 
-## 📊 Server-Side Analytics Middleware (`traefik-umami-feeder`)
+## Server-Side Analytics Middleware (`traefik-umami-feeder`)
 
 Traefik loads [`github.com/astappiev/traefik-umami-feeder`](https://github.com/astappiev/traefik-umami-feeder) (`v1.5.0`) via static `--experimental.plugins.umami-feeder.*` flags in [`compose.yaml`](compose.yaml) so non-portfolio services can stream server-side pageviews to the internal Umami collector (`http://umami:3000`) without altering upstream HTML or CSP policies. See [`../umami/README.md`](../umami/README.md) for the full hybrid telemetry topology.
 
@@ -139,7 +139,7 @@ Traefik loads [`github.com/astappiev/traefik-umami-feeder`](https://github.com/a
 
 ---
 
-## 🛡️ CrowdSec Bouncer Plugin (`crowdsec-bouncer`)
+## CrowdSec Bouncer Plugin (`crowdsec-bouncer`)
 
 Traefik loads [`github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin`](https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin) (`v1.8.2`) and attaches `crowdsec@docker` globally to the `websecure` entrypoint (`--entrypoints.websecure.http.middlewares=crowdsec@docker`) in [`compose.yaml`](compose.yaml):
 
@@ -150,7 +150,7 @@ Traefik loads [`github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin`](https:
 
 ---
 
-## 🩺 Healthcheck, Access Logging & Monitoring
+## Healthcheck, Access Logging & Monitoring
 
 - **Ping Healthcheck:** Evaluated every 30s via `wget --spider -q http://127.0.0.1:8082/ping`.
 - **Metrics & OTLP Tracing (`LGTM`):** Live request throughput, HTTP response codes (2xx, 4xx, 5xx), and backend latencies are exported on `:9090` (scraped by Alloy → Mimir and graphed in [`Traefik — Edge Ingress`](../../grafana-dashboards/core/traefik-ingress.json)), while OTLP gRPC spans (`--tracing.sampleRate=1.0`) ship to `alloy:4317` for tail-sampling into [`compose/tempo`](../tempo/README.md) and inject `"TraceId"` / `"trace_id"` into JSON access logs for Grafana **Loki ↔ Tempo** correlation.

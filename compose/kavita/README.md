@@ -13,7 +13,7 @@ Kavita is a fast, responsive self-hosted digital library and reader designed for
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser / Tachiyomi / OPDS Reader ]
@@ -38,7 +38,7 @@ Kavita is a fast, responsive self-hosted digital library and reader designed for
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC)
+## Authentik Integration (Method 1: Native OIDC)
 
 Kavita supports OpenID Connect out of the box through its internal authentication settings.
 
@@ -76,7 +76,7 @@ Once Kavita is deployed:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ Once Kavita is deployed:
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -114,14 +114,14 @@ Once Kavita is deployed:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Metadata & Progress**: Book metadata, bookmarks, reading progress, and local SQLite data are stored in named volume `kavita_config` (`/config`).
 - **Media Files**: Actual EPUB, CBZ, CBR, and PDF files reside safely on the host's OpenZFS pool (`${MEDIA_DIR}/books/`).
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Built-in HTTP health probe querying `http://localhost:5000/api/Health` every 30s.
 - **Ingress Telemetry**: Traefik metrics track request counts and response latency on port `:5000`.

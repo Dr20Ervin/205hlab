@@ -15,7 +15,7 @@ This stack provides high-performance, centralized relational persistence for the
 
 ---
 
-## 🏗️ Architecture & Database Segmentation
+## Architecture & Database Segmentation
 
 ```
              [ Traefik Proxy (Internal Ingress) ]
@@ -33,6 +33,7 @@ This stack provides high-performance, centralized relational persistence for the
         │             Shared Production Databases           │
         ├─────────────────────────┬─────────────────────────┤
         │ authentik               │ mealie                  │
+        │ crowdsec                │ vaultwarden             │
         │ paperless               │ freshrss                │
         │ sonarr-main / log       │ radarr-main / log       │
         │ lidarr-main / log       │ chaptarr-main/log/cache │
@@ -49,7 +50,7 @@ This stack provides high-performance, centralized relational persistence for the
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 The Adminer database web interface is strictly gated behind Authentik at the Traefik layer:
 
@@ -63,13 +64,14 @@ labels:
 
 ---
 
-## 🗄️ Application Database Catalog
+## Application Database Catalog
 
 Each application maintains an isolated database and restricted user. Provisioning scripts are version-controlled in each stack's `db-init.sql`:
 
 | Database Name | Application User | Owning Compose Stack |
 | :--- | :--- | :--- |
 | `authentik` | `authentik_app` | [`compose/authentik/`](../authentik/) |
+| `crowdsec` | `crowdsec_app` | [`compose/crowdsec/`](../crowdsec/) |
 | `mealie` | `mealie_app` | [`compose/mealie/`](../mealie/) |
 | `paperless` | `paperless_app` | [`compose/paperless/`](../paperless/) |
 | `freshrss` | `freshrss_app` | [`compose/freshrss/`](../freshrss/) |
@@ -82,11 +84,12 @@ Each application maintains an isolated database and restricted user. Provisionin
 | `reactive-resume` | `reactive-resume_app`| [`compose/reactive-resume/`](../reactive-resume/) |
 | `speedtest_tracker` | `speedtest_app` | [`compose/network-mon/`](../network-mon/) |
 | `umami` | `umami_app` | [`compose/umami/`](../umami/) |
+| `vaultwarden` | `vaultwarden_app` | [`compose/vaultwarden/`](../vaultwarden/) |
 | `vikunja` | `vikunja_app` | [`compose/vikunja/`](../vikunja/) |
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -98,7 +101,7 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -125,9 +128,9 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 ---
 
-## 💾 Backup & Disaster Recovery
+## Backup & Disaster Recovery
 
-- **Decoupled Automated Backups & Restore Verification (`compose/databasus/`):** Daily scheduled `pg_dump` backups (written to OpenZFS `BinPool` datasets and replicated to secondary offline storage) and automated post-backup restore verification (**`databasus-verifier`**) are managed in the dedicated [`compose/databasus/`](../databasus/) stack (`databasus.internal.205hlab.com`) so backup and verification workflows stay independent of primary `postgres` container uptime.
+- **Decoupled Automated Backups & Restore Verification (`compose/databasus/`):** Daily scheduled `pg_dump` backups (written to the versioned `databasus-backups` bucket on RustFS S3 on `BinPool/rustfs` over `s3_network`) and automated post-backup restore verification (**`databasus-verifier`**) are managed in the dedicated [`compose/databasus/`](../databasus/) stack (`databasus.internal.205hlab.com`) so backup and verification workflows stay independent of primary `postgres` container uptime.
 - **Step-by-Step Recovery Playbooks:** See [**`docs/runbooks/disaster-recovery.md`**](../../docs/runbooks/disaster-recovery.md) for RPO (`24h`) / RTO (`< 15m` single DB, `< 30m` full cluster) targets, automated verification, manual restore drills, single-app rollbacks, and cold bare-metal recovery.
 - **Physical Data Files:** All tables, indexes, and write-ahead logs (WAL) reside in Docker named volume `postgres_data` (`/var/lib/postgresql/data`).
 - **Manual Full Cluster Backup:**
@@ -137,7 +140,7 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **PostgreSQL Health**: Continuously probed every 10s via `pg_isready -U ${POSTGRES_USER}`.
 - **Adminer Health**: Probed every 30s via `wget --spider http://localhost:8080/`.

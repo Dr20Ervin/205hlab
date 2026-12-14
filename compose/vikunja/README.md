@@ -16,7 +16,7 @@
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser / CalDAV Client ]
@@ -41,7 +41,7 @@
 
 ---
 
-## 📋 Homelab Maintenance Workflow (The "Manual Backup & Drill" Schedule)
+## Homelab Maintenance Workflow (The "Manual Backup & Drill" Schedule)
 
 Vikunja is configured with a dedicated **"Homelab Operations & Disaster Recovery"** project tracking recurring tasks:
 
@@ -50,13 +50,13 @@ Vikunja is configured with a dedicated **"Homelab Operations & Disaster Recovery
 | **Weekly** | **Technitium DNS Backup Export** | Log in to primary (`technitium.internal.205hlab.com`) & auxiliary DNS admin consoles -> Export configuration `.zip` -> Store in `BinPool/backup-manual/technitium/`. | [ADR-003](../../docs/adr/ADR-003-split-horizon-technitium-dns.md) |
 | **Bi-Weekly** | **Home Assistant OS Snapshot Export** | Log in to HAOS appliance web UI -> Create full backup -> Download `.tar` archive to `BinPool/backup-manual/haos/` & offsite copy. | [ADR-005](../../docs/adr/ADR-005-decouple-smart-home-haos-appliance.md) |
 | **Monthly** | **OpenWrt Router Config Archive** | Navigate to LuCI -> *System* -> *Backup / Flash Firmware* -> *Generate archive* (`backup-OpenWrt-*.tar.gz`) -> Store in `BinPool/backup-manual/openwrt/`. | [Disaster Recovery](../../docs/runbooks/disaster-recovery.md) |
-| **Monthly** | **BinPool Offline Cold Copy** | Manually sync Databasus PostgreSQL dumps from `/BinPool/backups/postgres` and `/BinPool/backup-manual/` to external cold storage / offsite drive. | [Disaster Recovery](../../docs/runbooks/disaster-recovery.md) |
+| **Monthly** | **BinPool Offline Cold Copy** | Replicate Databasus PostgreSQL dumps from RustFS (`databasus-backups` on `BinPool/rustfs`) and `/BinPool/backup-manual/` to external cold storage / offsite bucket. | [Disaster Recovery](../../docs/runbooks/disaster-recovery.md) |
 | **Quarterly** | **ZFS Scrub Verification** | Check `zpool status -v BinPool` scrub results; schedule deep scrub if not auto-triggered. | [Power & Storage Runbook](../../docs/runbooks/power-outage-and-storage-health.md) |
 | **Semi-Annual** | **NUT UPS Self-Test & Battery Calibration** | Initiate self-test on APC Back-UPS XS 950U (`apc-950va`); verify charge cutoff limits (`65%` / `300s`). | [Power & Storage Runbook](../../docs/runbooks/power-outage-and-storage-health.md) |
 
 ---
 
-## 🔐 Authentik Integration (Native OIDC)
+## Authentik Integration (Native OIDC)
 
 Vikunja integrates natively with Authentik via OpenID Connect (OIDC) for single sign-on, allowing both web and desktop client authentication.
 
@@ -67,7 +67,7 @@ Vikunja integrates natively with Authentik via OpenID Connect (OIDC) for single 
    - **Name:** `Vikunja`
    - **Slug:** `vikunja`
    - **Group:** `Household SaaS`
-   - **Launch URL:** `https://vikunja.205hlab.com/login?redirectToProvider=authentik` *(triggers seamless 1-click SSO redirect directly to Authentik)*
+   - **Launch URL:** `https://vikunja.205hlab.com/login?redirectToProvider=authentik` *(triggers 1-click SSO redirect directly to Authentik)*
 4. Choose **OAuth2/OpenID Connect** as the provider type and configure the **Provider**:
    - **Name:** `Vikunja Provider`
    - **Authorization flow:** Default authorization flow
@@ -130,7 +130,7 @@ Vikunja supports two methods for automatically provisioning teams from Authentik
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -153,7 +153,7 @@ Vikunja supports two methods for automatically provisioning teams from Authentik
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -192,7 +192,7 @@ Vikunja supports two methods for automatically provisioning teams from Authentik
    ```
 
 5. **Verify First Login**:
-   Navigate to `https://vikunja.205hlab.com`. With `redirectToProvider=authentik` configured, you will be seamlessly redirected to Authentik for single sign-on. Log in once to create your user account in the database.
+   Navigate to `https://vikunja.205hlab.com`. With `redirectToProvider=authentik` configured, you will be redirected to Authentik for single sign-on. Log in once to create your user account in the database.
 
 6. **Promote Your User to Instance Administrator**:
    Because Vikunja provisions users via OIDC without external admin claim mapping, promote your user to administrator using either method:
@@ -210,7 +210,7 @@ Vikunja supports two methods for automatically provisioning teams from Authentik
 
 ---
 
-## 🔄 CalDAV Client Synchronization
+## CalDAV Client Synchronization
 
 Vikunja exposes a native CalDAV interface allowing two-way synchronization with mobile and desktop task clients (Apple Reminders, Thunderbird, iOS, Android via DAVx⁵):
 
@@ -219,9 +219,9 @@ Vikunja exposes a native CalDAV interface allowing two-way synchronization with 
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
-- **Database**: All task lists, kanban cards, checklists, and user mappings reside in PostgreSQL (`vikunja` database). Included in automated daily `pg_dump` jobs by **Databasus** to `/BinPool/backups/postgres` and validated by `databasus-verifier`.
+- **Database**: All task lists, kanban cards, checklists, and user mappings reside in PostgreSQL (`vikunja` database). Included in automated nightly `pg_dump` jobs by **Databasus** to the versioned `databasus-backups` bucket on RustFS (`BinPool/rustfs`) and validated by `databasus-verifier`.
 - **Files & Attachments**: Uploaded card attachments and avatars are stored in Docker volume `vikunja_data` (`/app/vikunja/files`).
 - **30-Day Trash (Vikunja 2.8.0+)**: Soft-deleted tasks and projects are moved to the Trash and can be restored for 30 days before permanent purging.
 - **Backup Command**:
@@ -232,7 +232,7 @@ Vikunja exposes a native CalDAV interface allowing two-way synchronization with 
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Service Health**: Vikunja exposes native unauthenticated health endpoints at `/health` and `/api/v2/health`.
 - **Prometheus Metrics**: Vikunja includes a built-in Prometheus metrics endpoint available at `/api/v1/metrics` (when enabled via `VIKUNJA_METRICS_ENABLED=true`).
@@ -240,7 +240,7 @@ Vikunja exposes a native CalDAV interface allowing two-way synchronization with 
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Volume Permission Denied (`mkdir /app/vikunja/files/.tmp: permission denied`)
 Because Vikunja runs as an unprivileged user (`uid=1000`) while Docker initializes named volumes as `root` (`uid=0`), Vikunja may fail to initialize its storage backend on fresh deployments or volume recreations:

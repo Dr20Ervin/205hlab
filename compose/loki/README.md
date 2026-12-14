@@ -15,7 +15,7 @@
 
 ---
 
-## 🏗️ Architecture & SSD/Acoustic Guardrails
+## Architecture & SSD/Acoustic Guardrails
 
 ```text
 [ Grafana Alloy (:12345) ] ──(HTTP Push /loki/api/v1/push)──► [ Grafana Loki (:3100) ]
@@ -40,7 +40,7 @@
 
 ---
 
-## 🚀 Host Prerequisites & Deployment
+## Host Prerequisites & Deployment
 
 ### Step 1 — Provision Config & Data on Ubuntu Server (`/srv/config/loki`, `/srv/loki-data`)
 
@@ -78,7 +78,7 @@ docker exec grafana wget -qO- http://loki:3100/loki/api/v1/labels
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |

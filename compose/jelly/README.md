@@ -14,7 +14,7 @@ This stack powers personal media streaming and user discovery for the household.
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Streaming Devices (Smart TV / Mobile / Browser) ]
@@ -43,7 +43,7 @@ This stack powers personal media streaming and user discovery for the household.
 
 ---
 
-## 🔐 Authentik Integration
+## Authentik Integration
 
 This stack combines **Method 1 (In-App SSO Plugin)** for streaming clients with **Method 2 (Traefik ForwardAuth)** for the web request UI:
 
@@ -70,7 +70,7 @@ Users must authenticate with an account belonging to `jellyfin-users` or `authen
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -84,7 +84,7 @@ Users must authenticate with an account belonging to `jellyfin-users` or `authen
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -115,7 +115,7 @@ Users must authenticate with an account belonging to `jellyfin-users` or `authen
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Jellyfin State**: Stored on host at `${JELLYFIN_CONFIG_DIR}` (holds SQLite databases `jellyfin.db`, plugin settings, image cache, and trickplay bif files).
 - **Seerr State**: Stored in named volume `seerr_config` (`/app/config`).
@@ -123,8 +123,8 @@ Users must authenticate with an account belonging to `jellyfin-users` or `authen
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Jellyfin Healthcheck**: Queried every 30s via `curl -f http://localhost:8096/health`.
 - **Seerr Healthcheck**: Queried every 15s via `wget --spider http://localhost:5055/api/v1/settings/public`.
-- **GPU Transcoding Metrics**: Monitored via Prometheus node-exporter GPU telemetry.
+- **GPU Transcoding Metrics**: Monitored via `node-exporter` telemetry (scraped by Alloy → Mimir).

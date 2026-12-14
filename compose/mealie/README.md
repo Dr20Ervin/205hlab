@@ -13,7 +13,7 @@ Mealie is a self-hosted recipe manager and meal planning platform for the househ
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser ]
@@ -37,7 +37,7 @@ Mealie is a self-hosted recipe manager and meal planning platform for the househ
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC)
+## Authentik Integration (Method 1: Native OIDC)
 
 Mealie integrates natively with Authentik via OpenID Connect (OIDC) using application entitlements for role mapping (`OIDC_GROUPS_CLAIM=entitlements`).
 
@@ -86,7 +86,7 @@ environment:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -108,7 +108,7 @@ environment:
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -137,11 +137,11 @@ environment:
    ```
 
 4. **Verify First Login**:
-   Navigate to `https://mealie.205hlab.com`. You should be seamlessly redirected to Authentik for single sign-on. Users belonging to `mealie_admins` will immediately have the **Admin** badge in Mealie settings.
+   Navigate to `https://mealie.205hlab.com`. You should be redirected to Authentik for single sign-on. Users belonging to `mealie_admins` will immediately have the **Admin** badge in Mealie settings.
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Database**: All recipes, meal plans, timelines, and user links reside in PostgreSQL (`mealie` database). Included in automated `pg_dump` schedules.
 - **Images & Files**: Recipe photos and assets are stored in Docker volume `mealie_data` (`/app/data/`).
@@ -153,7 +153,7 @@ environment:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Built-in HTTP healthcheck querying `http://localhost:9000/api/app/about` every 30s.
 - **Traefik Ingress**: Health and uptime metrics tracked via Traefik's Prometheus endpoint.

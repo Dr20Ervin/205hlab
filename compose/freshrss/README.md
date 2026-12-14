@@ -13,7 +13,7 @@ FreshRSS is a lightweight, responsive RSS and Atom feed aggregator. It enables a
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser / Mobile Reader App ]
@@ -38,7 +38,7 @@ FreshRSS is a lightweight, responsive RSS and Atom feed aggregator. It enables a
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC)
+## Authentik Integration (Method 1: Native OIDC)
 
 FreshRSS integrates natively with Authentik via Apache `mod_auth_openidc` built into the Debian-based FreshRSS container image.
 
@@ -77,7 +77,7 @@ environment:
 
 ---
 
-## 📡 Upstream Release Sentinel & OPML Feed Architecture
+## Upstream Release Sentinel & OPML Feed Architecture
 
 In `205hlab`, FreshRSS serves a dual purpose: beyond aggregating personal articles and technical blogs, it functions as an **Infrastructure Release Sentinel**. It continuously monitors upstream GitHub releases across all containers deployed in the homelab, acting as the primary early-warning system for application updates, security advisories, and breaking changes.
 
@@ -138,7 +138,7 @@ FreshRSS features native support for **Dynamic OPML** outlines (`xmlns:frss="htt
 
 1. The root `dynamic-subscriptions.opml` links to the raw GitHub URLs of `github-automatic-releases.opml` and `github-manual-releases.opml`.
 2. Whenever a new container or tool is added to `205hlab`, its `.atom` release feed is committed to the relevant OPML file in git.
-3. FreshRSS automatically pulls the updated OPML outlines from GitHub on its scheduled refresh interval, seamlessly importing new feeds without administrative overhead.
+3. FreshRSS automatically pulls the updated OPML outlines from GitHub on its scheduled refresh interval, importing new feeds without manual updates.
 
 ### 3. Update Lifecycle: Dockhand vs. Manual Intervention
 
@@ -177,7 +177,7 @@ To link your FreshRSS instance to the repository release feeds:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -197,7 +197,7 @@ To link your FreshRSS instance to the repository release feeds:
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -230,7 +230,7 @@ To link your FreshRSS instance to the repository release feeds:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Feed Articles & Subscriptions**: Persisted in PostgreSQL (`freshrss` database). Backed up with standard database snapshots.
 - **User Configurations & OPML**: Stored in named volume `freshrss_data` (`/var/www/FreshRSS/data`).
@@ -238,7 +238,7 @@ To link your FreshRSS instance to the repository release feeds:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Built-in CLI test `cli/health.php` executed every 60s.
 - **Log Management**: Output capped with `max-size: 10m` to avoid log disk inflation during intensive feed polling.

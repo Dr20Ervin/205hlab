@@ -13,7 +13,7 @@ Tracearr is a dedicated analytics and watch-history tracking engine for media se
 
 ---
 
-## 🏗️ Architecture & Time-Series Data Tier
+## Architecture & Time-Series Data Tier
 
 ```
 [ Jellyfin / Media Servers ]
@@ -37,7 +37,7 @@ Tracearr is a dedicated analytics and watch-history tracking engine for media se
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 Tracearr is protected at the reverse proxy edge by the Authentik ForwardAuth middleware:
 
@@ -51,7 +51,7 @@ labels:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ labels:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -90,7 +90,7 @@ labels:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Time-Series Metrics**: Persisted in Docker named volume `timescale_data` (`/home/postgres/pgdata/data`).
 - **Application Config & Backups**: Stored in named volumes `tracearr_data` and `tracearr_backups`.
@@ -98,7 +98,7 @@ labels:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **TimescaleDB Health**: Verified every 10s via `pg_isready -U tracearr_app`.
 - **Valkey Broker Health**: Verified every 10s via `valkey-cli ping`.

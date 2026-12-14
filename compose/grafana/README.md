@@ -1,6 +1,6 @@
 # Grafana — Metrics Visualization & Observability Platform
 
-[![Grafana](https://img.shields.io/badge/Grafana-13.3.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
+[![Grafana](https://img.shields.io/badge/Grafana-13.4.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Telemetry](https://img.shields.io/badge/Metrics-Grafana%20Mimir-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
@@ -16,7 +16,7 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser ]
@@ -43,7 +43,7 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OAuth2/OIDC)
+## Authentik Integration (Method 1: Native OAuth2/OIDC)
 
 Grafana integrates natively via Generic OAuth with Authentik using application entitlements to dynamically determine user roles (`Admin`, `Editor`, or `Viewer`).
 
@@ -97,7 +97,7 @@ environment:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -114,7 +114,7 @@ environment:
 
 ---
 
-## 🚀 Deployment & First-Time Setup
+## Deployment & First-Time Setup
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -154,21 +154,21 @@ environment:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **State Storage**: User preferences, local dashboards, and alerting rules reside in the `grafana_data` named volume (`/var/lib/grafana/grafana.db`).
 - **Dashboard Synchronization**: Custom dashboards should be exported as JSON and committed to [`grafana-dashboards/`](../../grafana-dashboards/) for version-controlled disaster recovery.
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Evaluated every 30s via `wget --spider http://localhost:3000/api/health`.
 - **Prometheus Metrics**: Grafana internally exports runtime metrics at `:3000/metrics`.
 
 ---
 
-## 🔔 Unified Alerting (Mimir + Loki → Discord)
+## Unified Alerting (Mimir + Loki → Discord)
 
 Grafana 13 Unified Alerting evaluates **21 provisioned alert rules** (`19` Mimir PromQL + `2` Loki LogQL) inside the dedicated non-Git-Sync **`205hlab Alerts`** folder and routes firing/resolved notifications to Discord via [`provisioning/alerting/`](provisioning/alerting/).
 

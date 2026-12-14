@@ -16,7 +16,7 @@
 
 ---
 
-## 🏗️ Architecture & Acoustic/SSD Guardrails
+## Architecture & Acoustic/SSD Guardrails
 
 ```text
 [ Grafana Alloy (:12345) ] ──(remote_write /api/v1/push)──┐
@@ -40,7 +40,7 @@
 
 ---
 
-## 🚀 Prerequisites & Deployment
+## Prerequisites & Deployment
 
 ### Step 1 — Create RustFS Bucket & Least-Privilege IAM (`s3-console.internal.205hlab.com`)
 
@@ -152,7 +152,7 @@ zpool iostat BinPool 5
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -166,6 +166,6 @@ zpool iostat BinPool 5
 
 ---
 
-## 🔔 Alerting Integration
+## Alerting Integration
 
-Mimir serves as the primary PromQL backend for **Grafana 13 Unified Alerting** (`19` PromQL rules alongside `2` Loki LogQL rules) provisioned declaratively in [`compose/grafana/provisioning/alerting/`](../grafana/provisioning/alerting/). Keeping rule evaluation in Grafana unifies Mimir metrics and Loki logs under a single Discord routing and silencing pipeline without duplicating Alertmanager state inside Mimir. All exported PromQL rules are syntax-checked on every PR via `docker.io/grafana/mimirtool:3.2.7 rules check` in [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml). See [`compose/grafana/README.md`](../grafana/README.md#-unified-alerting-mimir--loki--discord) for the full alert catalog and silencing runbook.
+Mimir serves as the primary PromQL backend for **Grafana 13 Unified Alerting** (`19` PromQL rules alongside `2` Loki LogQL rules) provisioned declaratively in [`compose/grafana/provisioning/alerting/`](../grafana/provisioning/alerting/). Keeping rule evaluation in Grafana unifies Mimir metrics and Loki logs under a single Discord routing and silencing pipeline without duplicating Alertmanager state inside Mimir. All exported PromQL rules are syntax-checked on every PR via `docker.io/grafana/mimirtool:3.2.7 rules check` in [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml). See [`compose/grafana/README.md`](../grafana/README.md#unified-alerting-mimir--loki--discord) for the full alert catalog and silencing runbook.

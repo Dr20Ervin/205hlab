@@ -16,7 +16,7 @@ This stack provides continuous performance auditing and diagnostics across both 
 
 ---
 
-## 🏗️ Architecture & Component Roles
+## Architecture & Component Roles
 
 ```
 [ Client Device ]
@@ -37,7 +37,7 @@ This stack provides continuous performance auditing and diagnostics across both 
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 Network monitoring interfaces are secured at the Traefik perimeter by Authentik:
 
@@ -52,7 +52,7 @@ Network monitoring interfaces are secured at the Traefik perimeter by Authentik:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Network monitoring interfaces are secured at the Traefik perimeter by Authentik:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -103,7 +103,7 @@ Network monitoring interfaces are secured at the Traefik perimeter by Authentik:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Historical Test Records**: All bandwidth records, ping latency, and server locations reside in PostgreSQL (`speedtest_tracker` database).
 - **Application Configuration**: Stored in Docker named volume `speedtest_config`.
@@ -111,7 +111,7 @@ Network monitoring interfaces are secured at the Traefik perimeter by Authentik:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Speedtest Health**: Monitored every 30s via `curl -f http://127.0.0.1:80/api/healthcheck`.
 - **OpenSpeedTest Health**: Probed every 30s via `wget --spider http://127.0.0.1:3000/`.

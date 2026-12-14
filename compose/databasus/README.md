@@ -1,6 +1,6 @@
 # Databasus & Automated Restore Verification — PostgreSQL Backups & Sanity Checks
 
-[![Databasus](https://img.shields.io/badge/Databasus-v3.65.0-336791?style=for-the-badge)](https://github.com/databasus/databasus)
+[![Databasus](https://img.shields.io/badge/Databasus-v3.79.0-336791?style=for-the-badge)](https://github.com/databasus/databasus)
 [![Verifier](https://img.shields.io/badge/Verifier-verification--agent%20run-4169E1?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/databasus/databasus)
 [![Checksums](https://img.shields.io/badge/Data%20Integrity-Automated%20Restore%20Check-success?style=for-the-badge)](../../docs/runbooks/disaster-recovery.md)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
@@ -14,7 +14,7 @@ This stack deliberately decouples **Databasus** (the automated PostgreSQL backup
 
 ---
 
-## 🏗️ Why Decoupled & Official Verification Architecture
+## Why Decoupled & Official Verification Architecture
 
 ```
                 [ Traefik Proxy (Internal Ingress) ]
@@ -39,18 +39,18 @@ This stack deliberately decouples **Databasus** (the automated PostgreSQL backup
 
 - **Failure Independence:** If the primary `postgres` container in `compose/postgres/` goes down or is stopped for major maintenance/recovery, **Databasus stays online** so you still have full UI access to backup snapshots and restore workflows.
 - **Docker-out-of-Docker (DooD) Loopback Resolution (`network_mode: host`):**  
-  When `databasus-verifier` uses the host's `/var/run/docker.sock` to spin up a temporary PostgreSQL test container, Docker binds that test database to the **host's** loopback interface (`127.0.0.1:<random-port>`). If the verifier container ran inside an isolated bridge network, `127.0.0.1` would resolve to the verifier's own container namespace where nothing is listening (causing connection timeouts). Running `databasus-verifier` in `network_mode: host` allows the verification agent to connect seamlessly to the ephemeral container on host loopback.
+  When `databasus-verifier` uses the host's `/var/run/docker.sock` to spin up a temporary PostgreSQL test container, Docker binds that test database to the **host's** loopback interface (`127.0.0.1:<random-port>`). If the verifier container ran inside an isolated bridge network, `127.0.0.1` would resolve to the verifier's own container namespace where nothing is listening (causing connection timeouts). Running `databasus-verifier` in `network_mode: host` allows the verification agent to connect directly to the ephemeral container on host loopback.
 - **Safe Internal API Exposure (`127.0.0.1:4005:4005`):**  
   Because the public Traefik route is protected by Authentik ForwardAuth (`authentik@docker`), the verification agent cannot call the public FQDN (Authentik would challenge the API call). By binding `databasus` to `127.0.0.1:4005:4005`, the agent accesses the Databasus API over unencrypted host loopback (`--allow-insecure-http`) completely isolated from the local LAN and the WAN.
 - **Native Automated Restore Verification:** `databasus-verifier` downloads the exact matching `verification-agent` Go binary from `http://127.0.0.1:4005/api/v1/system/verification-agent?arch=amd64` on startup and executes `./verification-agent run` as foreground `PID 1`.
   - Uses **`./verification-agent run`** (foreground process) instead of `start` (background daemon fork) so Docker monitors `PID 1`, streams live verification logs to Dockhand, and avoids restart loops.
   - Allocates **`--max-cpu=2`**, **`--max-ram-mb=2048`**, **`--max-disk-gb=25`**, and **`--max-concurrent-jobs=1`** so sequential *"After backup"* jobs run at full speed within Databasus's 1 CPU / 512 MB floor + 5 GB disk headroom requirement.
   - Note on least-privilege boundary: Only `databasus-verifier` mounts `/var/run/docker.sock` to spawn and tear down throwaway PostgreSQL containers; the core `databasus` backup server has zero Docker socket access.
-- **Seamless Volume Preservation:** Retains the exact external volume name (`databasus-data`) so migrating from `compose/postgres/` preserves existing backup schedules and Databasus configuration.
+- **Volume Preservation:** Retains the exact external volume name (`databasus-data`) so migrating from `compose/postgres/` preserves existing backup schedules and Databasus configuration.
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 Databasus is strictly internal (`databasus.internal.205hlab.com`) and guarded by Traefik ForwardAuth:
 
@@ -64,7 +64,7 @@ labels:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -79,7 +79,7 @@ labels:
 
 ---
 
-## 🚀 First-Time Setup & Operations
+## First-Time Setup & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -112,7 +112,7 @@ labels:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Databasus Readiness:** No container-level `healthcheck` is configured on `databasus`; its loopback API (`http://127.0.0.1:4005`) is polled by `databasus-verifier` on startup and monitored externally via Traefik/Uptime Kuma.
 - **Verifier Health:** Probed every 30s confirming `/tmp/verification-agent run` stays alive as foreground `PID 1`.

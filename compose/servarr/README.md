@@ -14,7 +14,7 @@ This compose stack houses the core automation engines that manage media acquisit
 
 ---
 
-## 🏗️ Architecture & Component Topology
+## Architecture & Component Topology
 
 ```
                          [ Ingress Traffic (Traefik Proxy) ]
@@ -48,7 +48,7 @@ This compose stack houses the core automation engines that manage media acquisit
 
 ---
 
-## 🔐 Authentik Integration
+## Authentik Integration
 
 This stack implements **Method 2 (Traefik ForwardAuth)** for the \*arr suite and **Method 1 (Native OIDC)** for Profilarr:
 
@@ -84,7 +84,7 @@ Profilarr natively connects to Authentik via OpenID Connect:
 
 ---
 
-## 🗄️ Database Architecture (PostgreSQL 18)
+## Database Architecture (PostgreSQL 18)
 
 Rather than using default embedded SQLite files which can suffer from database locks during concurrent I/O operations, all \*arr applications in this homelab are backed by **PostgreSQL 18**:
 
@@ -100,7 +100,7 @@ Each database and role is initialized cleanly via [`db-init.sql`](db-init.sql).
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -120,7 +120,7 @@ Each database and role is initialized cleanly via [`db-init.sql`](db-init.sql).
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -153,7 +153,7 @@ Each database and role is initialized cleanly via [`db-init.sql`](db-init.sql).
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **State & Profiles**: Stored in persistent Docker named volumes (`sonarr_data`, `radarr_data`, `lidarr_data`, `chaptarr_data`, `bazarr_data`, `prowlarr_data`, `profilarr_config`).
 - **Relational Databases**: Backed up via standard `pg_dump` schedules from the central PostgreSQL container.
@@ -161,8 +161,8 @@ Each database and role is initialized cleanly via [`db-init.sql`](db-init.sql).
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Every service implements strict Docker health probes checking local HTTP ping endpoints (e.g. `curl -f http://localhost:8989/ping`).
 - **Byparr Liveness & Browser Resources**: Byparr probes `http://localhost:8191/docs` (lightweight FastAPI endpoint) rather than `/health` (which launches a full headless browser against `https://google.com` on each call) to prevent healthcheck timeouts and overlapping browser spawns. The container is provisioned with `shm_size: 1gb`, `cpus: '1.5'`, and `memory: 3G` to handle concurrent Prowlarr challenge-bypass bursts without `/dev/shm` exhaustion or OOM kills (operational tuning beyond the immutable baseline in [ADR-007](../../docs/adr/ADR-007-replace-flaresolverr-with-byparr.md)).
-- **Traffic Telemetry**: Traefik exports request rates and response status codes for each \*arr router into Prometheus.
+- **Traffic Telemetry**: Traefik exports request rates and response status codes for each \*arr router into Grafana Mimir (via Alloy).

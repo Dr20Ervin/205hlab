@@ -6,7 +6,7 @@
 
 ## Overview
 
-**RustFS** (`rustfs/rustfs:1.0.5`, Apache 2.0) provides centralized, S3-compatible object storage for `205hlab` backed by the OpenZFS mirror pool (`BinPool`). It serves as the unified local S3 tier for:
+**RustFS** (`rustfs/rustfs:1.0.7`, Apache 2.0) provides centralized, S3-compatible object storage for `205hlab` backed by the OpenZFS mirror pool (`BinPool`). It serves as the unified local S3 tier for:
 
 - **Databasus** nightly PostgreSQL 18 backup archives (`databasus-backups`)
 - **Dockhand** Restic volume snapshots (`dockhand-backups`)

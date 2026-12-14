@@ -14,7 +14,7 @@ This stack deploys a complete local voice assistant pipeline on the primary `205
 
 ---
 
-## 🏗️ Overview & Architecture
+## Overview & Architecture
 
 ```text
 [ Home Assistant OS (ASUS X540SA) ]
@@ -40,7 +40,7 @@ This stack deploys a complete local voice assistant pipeline on the primary `205
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -59,7 +59,7 @@ This stack deploys a complete local voice assistant pipeline on the primary `205
 
 ---
 
-## 🎙️ Custom Jarvis Voice Model Setup (Required Before First Start)
+## Custom Jarvis Voice Model Setup (Required Before First Start)
 
 Because `jarvis-medium` is a custom community model rather than a built-in Piper catalog voice, download both `jarvis-medium.onnx` and its matching `jarvis-medium.onnx.json` directly into `${PIPER_DATA_DIR}` (`/srv/wyoming/piper`) on `205hlab-AIO` **before** starting `wyoming-piper`:
 
@@ -82,7 +82,7 @@ ls -lh /srv/wyoming/piper
 
 ---
 
-## 🛡️ Network Exposure & Firewall Rules
+## Network Exposure & Firewall Rules
 
 Wyoming communicates over raw TCP rather than HTTP, so **no Traefik router labels or Cloudflare DNS records** are configured. All three ports bind explicitly to `${MNGT_IP}` (`MNGT_VLAN`) rather than `0.0.0.0` or the general household `LAN_IP`.
 
@@ -94,7 +94,7 @@ Wyoming communicates over raw TCP rather than HTTP, so **no Traefik router label
 
 ---
 
-## 🏠 Home Assistant Integration (Wyoming Protocol)
+## Home Assistant Integration (Wyoming Protocol)
 
 Connect (or reload) all three endpoints in Home Assistant (**Settings → Devices & Services → Wyoming Protocol**):
 
@@ -114,7 +114,7 @@ Connect (or reload) all three endpoints in Home Assistant (**Settings → Device
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**
@@ -131,7 +131,7 @@ docker compose up -d
 
 ---
 
-## 💾 Data Persistence
+## Data Persistence
 
 - **Piper Custom Voice Models (`${PIPER_DATA_DIR}`):** Bind-mounted from `/srv/wyoming/piper` on the 480 GB `/srv` App SSD so manually downloaded custom models (`jarvis-medium.onnx` and `jarvis-medium.onnx.json`) persist cleanly outside container lifecycles.
 - **Whisper & openWakeWord Volumes:** Stored in named volumes `wyoming-whisper-data` (`/data`) and `wyoming-openwakeword-data` (`/data`) on `/srv` so downloaded STT and wake-word models survive container recreations.
@@ -139,7 +139,7 @@ docker compose up -d
 
 ---
 
-## 🩺 Healthcheck & Verification
+## Healthcheck & Verification
 
 - **Container Healthchecks:** All three containers run native Python TCP socket probes against `127.0.0.1:10300`, `127.0.0.1:10200`, and `127.0.0.1:10400` every `30s`.
 - **CLI Verification:**

@@ -14,7 +14,7 @@
 
 ---
 
-## 🏗️ Architecture & Security Model
+## Architecture & Security Model
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,7 @@ flowchart TD
 
 ---
 
-## 🔐 Authentik OIDC Configuration (Method 1)
+## Authentik OIDC Configuration (Method 1)
 
 Follow the official Authentik integration steps on `https://authentik.205hlab.com`:
 
@@ -86,7 +86,7 @@ Vaultwarden requires the `email` scope to return `email_verified: True` (Authent
 
 ---
 
-## 🗄️ PostgreSQL 18 Initialization
+## PostgreSQL 18 Initialization
 
 Execute [`db-init.sql`](db-init.sql) against the centralized PostgreSQL 18 instance before first launch (replace `your_secure_password` with the output of `./setup_secrets.sh`):
 
@@ -96,7 +96,7 @@ docker exec -i postgres psql -U postgres < compose/vaultwarden/db-init.sql
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ docker exec -i postgres psql -U postgres < compose/vaultwarden/db-init.sql
 
 ---
 
-## 🚀 First-Time Deployment & Verification
+## First-Time Deployment & Verification
 
 1. **Technitium DNS (`technitium.internal.205hlab.com`):** Add an `A` (or `CNAME`) record for `vault.internal.205hlab.com` in the local `internal.205hlab.com` zone.
 2. **Database:** Run `db-init.sql` against `postgres`.
@@ -134,7 +134,7 @@ docker exec -i postgres psql -U postgres < compose/vaultwarden/db-init.sql
 
 ---
 
-## 💾 Backups & Disaster Recovery
+## Backups & Disaster Recovery
 
 Vaultwarden state is protected across **both** automated backup tiers writing to **RustFS S3** (`BinPool/rustfs`):
 

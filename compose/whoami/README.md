@@ -16,7 +16,7 @@ This stack deploys [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami) (`g
 
 ---
 
-## 🏗️ Architecture & Defense-in-Depth Flow
+## Architecture & Defense-in-Depth Flow
 
 ```text
 [ Public / LAN Client ]
@@ -45,7 +45,7 @@ This stack deploys [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami) (`g
 
 ---
 
-## 🛡️ Container, Nginx & Traefik Hardening
+## Container, Nginx & Traefik Hardening
 
 | Layer | Enforcement |
 | :--- | :--- |
@@ -57,7 +57,7 @@ This stack deploys [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami) (`g
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ This stack deploys [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami) (`g
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -94,14 +94,14 @@ docker compose up -d
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Zero Persistent State:** The container mounts no volumes and stores no user data or databases. All site assets, Nginx hardening configs, and build scripts are versioned in [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami).
 - **Disaster Recovery:** Re-pulling `ghcr.io/dr20ervin/whoami:latest` and running `docker compose up -d` restores full service immediately.
 
 ---
 
-## 🩺 Healthcheck & Verification
+## Healthcheck & Verification
 
 - **Container Probe:** Evaluated every 30s via `wget -q -O /dev/null http://127.0.0.1:8080/healthz` (`200 OK`, `Cache-Control: no-store`).
 - **Uptime Kuma Monitoring Note:** Nginx's `default.conf` enables a `default_server` catch-all that silently drops any request (`444`) whose `Host` header is not `me.205hlab.com`, `localhost`, or `127.0.0.1`. Because of this:

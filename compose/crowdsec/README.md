@@ -1,6 +1,6 @@
 # CrowdSec — Behavioral IPS, Community Blocklist & Traefik Bouncer
 
-[![CrowdSec](https://img.shields.io/badge/CrowdSec-v1.7.8-1b1f23?style=for-the-badge&logo=crowdsec&logoColor=white)](https://www.crowdsec.net/)
+[![CrowdSec](https://img.shields.io/badge/CrowdSec-v1.8.3-1b1f23?style=for-the-badge&logo=crowdsec&logoColor=white)](https://www.crowdsec.net/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](../postgres/README.md)
 [![Traefik Plugin](https://img.shields.io/badge/Bouncer-traefik--plugin%20v1.8.2-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](../traefik/README.md)
 [![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A6060-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
@@ -15,7 +15,7 @@
 
 ---
 
-## 🏗️ Architecture & Security Flow
+## Architecture & Security Flow
 
 ```text
 [ WAN Client ] ──► [ Cloudflare Edge (CF-Connecting-IP) ] ──► [ Traefik v3.8 (websecure) ]
@@ -25,9 +25,9 @@
                         [ crowdsec-bouncer v1.8.2 ]                             [ JSON access.log:ro ]
                         • stream mode (60s RAM cache)                                          │
                         • clientTrustedIPs bypasses LAN                                        ▼
-                        • fails open on LAPI restart                            [ CrowdSec Engine (v1.7.8) ]
+                        • fails open on LAPI restart                            [ CrowdSec Engine (v1.8.3) ]
                                        ▲                                          • pgx ──► PostgreSQL 18
-                                       └───────── LAPI :8080 (BOUNCER_KEY) ───────┼──► Prometheus :6060
+                                       └───────── LAPI :8080 (BOUNCER_KEY) ───────┼──► Metrics :6060 (Alloy → Mimir)
                                                                                   └──► Traefik Manager UI
 ```
 
@@ -39,7 +39,7 @@
 
 ---
 
-## 🚀 End-to-End Setup & Rebuild Runbook
+## End-to-End Setup & Rebuild Runbook
 
 Follow these steps in order when deploying from scratch or rebuilding on a fresh Ubuntu Server.
 
@@ -137,7 +137,7 @@ docker exec grafana wget -qO- http://crowdsec:6060/metrics | head -n 5
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -154,7 +154,7 @@ docker exec grafana wget -qO- http://crowdsec:6060/metrics | head -n 5
 
 ---
 
-## 💾 Backups & Healthcheck
+## Backups & Healthcheck
 
 - **Healthcheck:** Evaluates `cscli lapi status` every 30s (`start_period: 30s`).
 - **Database Backups:** `crowdsec` in PostgreSQL 18 is automatically included in Databasus's nightly `pg_dump` + restore-verification cycle ([ADR-001](../../docs/adr/ADR-001-centralized-postgresql-18.md)).

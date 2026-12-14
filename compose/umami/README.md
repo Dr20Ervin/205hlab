@@ -14,7 +14,7 @@
 
 ---
 
-## 🏗️ Hybrid Telemetry Architecture & Stealth Isolation
+## Hybrid Telemetry Architecture & Stealth Isolation
 
 ```
 [ Portfolio Visitor (me.205hlab.com) ]         [ Public App Visitor (e.g. uptime.205hlab.com/status/public) ]
@@ -70,7 +70,7 @@
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -88,7 +88,7 @@
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 1. Log in to Authentik (`https://authentik.205hlab.com`) and create a **Proxy Provider** (`Forward auth (single application)`) with external host `https://umami.internal.205hlab.com` and internal host `http://umami:3000`.
 2. Create an **Application** (`umami`) bound to the **`umami_admins`** group.
@@ -96,7 +96,7 @@
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -127,14 +127,14 @@
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Zero Local Container Volumes:** All analytics events, website definitions, and user accounts live inside PostgreSQL 18 (`umami` database).
 - **Automated Backups (`Databasus`):** Register the `umami` database in `databasus.internal.205hlab.com` so nightly `pg_dump` archives are written to `BinPool` and restore-verified by `databasus-verifier`.
 
 ---
 
-## 🩺 Healthcheck & Verification
+## Healthcheck & Verification
 
 - **Container Healthcheck:** Evaluated every 30s via `curl -fsS http://127.0.0.1:3000/api/heartbeat || exit 1`.
 - **Live Edge & Stealth Verification:**

@@ -17,7 +17,7 @@ This stack manages encrypted network egress, torrent client execution, and YouTu
 
 ---
 
-## 🏗️ Architecture & Network Namespace Sharing
+## Architecture & Network Namespace Sharing
 
 ```
                         [ Traefik Reverse Proxy ]
@@ -47,7 +47,7 @@ This stack manages encrypted network egress, torrent client execution, and YouTu
 
 ---
 
-## 🔐 Authentik Integration
+## Authentik Integration
 
 This stack implements both **Method 1 (Native OIDC)** and **Method 2 (Traefik ForwardAuth)**:
 
@@ -77,7 +77,7 @@ Both `metube.205hlab.com` and `qbittorrent.205hlab.com` are gated at Traefik wit
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ Both `metube.205hlab.com` and `qbittorrent.205hlab.com` are gated at Traefik wit
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -132,7 +132,7 @@ Both `metube.205hlab.com` and `qbittorrent.205hlab.com` are gated at Traefik wit
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **qBittorrent Fastresume & State**: Stored in named volume `qbittorrent_config`.
 - **qui Client & Tag State**: Stored in PostgreSQL database `qui` and named volume `qui_config`.
@@ -140,7 +140,7 @@ Both `metube.205hlab.com` and `qbittorrent.205hlab.com` are gated at Traefik wit
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **VPN Tunnel Health**: Gluetun executes `/gluetun-entrypoint healthcheck` every 10s. If the tunnel disconnects, dependent containers pause traffic.
 - **qBittorrent Health**: Checked every 30s via HTTP ping to local WebUI.

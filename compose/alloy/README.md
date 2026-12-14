@@ -1,6 +1,6 @@
 # Grafana Alloy — Unified Telemetry Collector (Logs, Metrics & Traces)
 
-[![Alloy](https://img.shields.io/badge/Alloy-v1.22.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
+[![Alloy](https://img.shields.io/badge/Alloy-v1.22.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../authentik/README.md)
 [![Routing](https://img.shields.io/badge/Access-LAN--Only%20Split%20DNS-2ea44f?style=for-the-badge)](../technitium/README.md)
 [![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A9009-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
@@ -17,7 +17,7 @@
 
 ---
 
-## 🏗️ Modular Pipeline Architecture (`/etc/alloy/alloy.d/`)
+## Modular Pipeline Architecture (`/etc/alloy/alloy.d/`)
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -56,7 +56,7 @@
 │                    OpenTelemetry Traces (Tail-Sampled)                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ • traces_tempo.alloy   ──► OTLP gRPC (:4317) / HTTP (:4318)             │
-│                            • Traefik v3.8.0 (gRPC :4317, sampleRate=1.0)│
+│                            • Traefik v3.8.2 (gRPC :4317, sampleRate=1.0)│
 │                            • Authentik 2026.11 (HTTP :4318, rate=1.0)   │
 │                            • tail_sampling: 100% ERR / >500ms, 10% OK   │
 └──────────────────────────────────┬──────────────────────────────────────┘
@@ -73,7 +73,7 @@
 
 ---
 
-## 🚀 Host Prerequisites & Deployment
+## Host Prerequisites & Deployment
 
 ### Step 1 — Provision Config Modules on Ubuntu Server (`/srv/config/alloy`)
 
@@ -113,7 +113,7 @@ Open `https://alloy.internal.205hlab.com` (Authentik ForwardAuth) to inspect liv
 
 ---
 
-## 🔍 LogQL Quick Reference (Query-Time JSON Parsing)
+## LogQL Quick Reference (Query-Time JSON Parsing)
 
 ```logql
 # Traefik 5xx / 4xx errors with client IP, host, path, and status
@@ -137,7 +137,7 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |

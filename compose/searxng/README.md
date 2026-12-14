@@ -13,7 +13,7 @@ SearXNG is a free, privacy-respecting metasearch engine that aggregates search r
 
 ---
 
-## 🏗️ Architecture & VPN Isolation
+## Architecture & VPN Isolation
 
 ```
 [ Client Browser ]
@@ -43,7 +43,7 @@ SearXNG is a free, privacy-respecting metasearch engine that aggregates search r
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 SearXNG is protected at the Traefik edge via Authentik ForwardAuth to prevent public web crawlers, bots, or unauthorized visitors from abusing your VPN bandwidth or search engine quotas:
 
@@ -58,7 +58,7 @@ labels:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ labels:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -104,7 +104,7 @@ labels:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Zero-Logging Policy:** SearXNG is configured with zero query logging, zero tracking cookies, and zero search history retention.
 - **Cache Volatility:** Named volume `valkey-data` is purely volatile.
@@ -112,7 +112,7 @@ labels:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **VPN Health**: Gluetun tests tunnel connectivity every 15s.
 - **Valkey Health**: Probed every 5s via `valkey-cli ping`.

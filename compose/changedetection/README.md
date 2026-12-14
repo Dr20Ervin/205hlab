@@ -13,7 +13,7 @@ ChangeDetection.io provides automated website change monitoring, notification di
 
 ---
 
-## 🏗️ Architecture & Decoupled Browser Scraping
+## Architecture & Decoupled Browser Scraping
 
 ```
 [ Client Browser (Internal LAN) ]
@@ -40,7 +40,7 @@ ChangeDetection.io provides automated website change monitoring, notification di
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 ChangeDetection operates on the internal split-horizon domain (`changedetection.internal.205hlab.com`) and is protected by Authentik ForwardAuth:
 
@@ -54,7 +54,7 @@ labels:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ labels:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -89,13 +89,13 @@ labels:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Watch Lists & Diff History**: All monitored targets, snapshot history, visual diffs, and notification configurations are persisted in Docker named volume `changedetection_config` (`/config`).
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Application Health**: Queried every 30s via `curl -f http://localhost:5000/`.
 - **Browser Health**: Playwright health evaluated every 30s via `curl -fsS http://localhost:3000/`.

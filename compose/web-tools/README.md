@@ -18,7 +18,7 @@ This compose stack hosts a hardened collection of client-side engineering, diagr
 
 ---
 
-## 🏗️ Architecture & Defense-in-Depth Container Hardening
+## Architecture & Defense-in-Depth Container Hardening
 
 Every container in this suite is strictly isolated to prevent lateral movement or persistence:
 - **`read_only: true` Root Filesystem:** Prevents malware or hijacked processes from writing binaries or tampering with Nginx configurations.
@@ -49,7 +49,7 @@ Every container in this suite is strictly isolated to prevent lateral movement o
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth)
+## Authentik Integration (Method 2: Traefik ForwardAuth)
 
 Because these applications are purely static web frontends without built-in authentication systems, they are protected at the Traefik perimeter by the Authentik ForwardAuth middleware:
 
@@ -64,7 +64,7 @@ labels:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -75,7 +75,7 @@ labels:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -103,14 +103,14 @@ labels:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Stateless Infrastructure:** None of these services persist user data on disk. All documents and diagrams are created and saved directly to the user's local workstation or cloud storage (e.g. Draw.io export).
 - **Disaster Recovery:** If the container or host dies, spinning up the compose file restores full functionality instantly.
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **IT-Tools & Omni-Tools:** HTTP probe `wget --spider -q http://127.0.0.1:80/` evaluated every 30s.
 - **Draw.io:** Probed every 30s via `curl -fsS http://127.0.0.1:8080/`.

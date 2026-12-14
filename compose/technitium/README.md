@@ -15,7 +15,7 @@ Technitium DNS Server is the primary internal nameserver for the `205hlab` infra
 
 ---
 
-## 🏗️ Architecture & Dual-Instance High Availability
+## Architecture & Dual-Instance High Availability
 
 ```
 [ LAN & IoT Clients ]
@@ -48,7 +48,7 @@ Technitium DNS Server is the primary internal nameserver for the `205hlab` infra
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC with Role Mapping)
+## Authentik Integration (Method 1: Native OIDC with Role Mapping)
 
 Technitium DNS v15+ supports native OpenID Connect authentication with local group mapping via the `roles` token claim.
 
@@ -95,7 +95,7 @@ Technitium evaluates group membership via the `roles` claim.
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -106,7 +106,7 @@ Technitium evaluates group membership via the `roles` claim.
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -136,7 +136,7 @@ Technitium evaluates group membership via the `roles` claim.
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Zones & Configuration**: Stored in Docker named volume `technitium_config` (`/etc/dns`).
 - **Query Logs**: Stored in Docker named volume `technitium_logs` (`/var/log/technitium/dns`).
@@ -144,7 +144,7 @@ Technitium evaluates group membership via the `roles` claim.
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Container Health**: Built-in HTTP probe checking `http://localhost:5380/` every 30s.
 - **Prometheus Telemetry**: Scraped continuously by `technitium_exporter` on port `:9105`, feeding query volume, cache hit ratios, and ad-blocking rate metrics into [`Technitium — DNS Resolution`](../../grafana-dashboards/core/technitium-dns.json).

@@ -14,7 +14,7 @@ Reactive Resume is a free, open-source, privacy-respecting resume builder. It en
 
 ---
 
-## 🏗️ Architecture & Dependencies
+## Architecture & Dependencies
 
 ```
 [ Client Browser ]
@@ -40,7 +40,7 @@ Reactive Resume is a free, open-source, privacy-respecting resume builder. It en
 
 ---
 
-## 🔐 Authentik Integration (Method 1: Native OIDC)
+## Authentik Integration (Method 1: Native OIDC)
 
 Reactive Resume natively integrates with Authentik via OIDC authorization code flow.
 
@@ -77,7 +77,7 @@ environment:
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ environment:
 
 ---
 
-## 🚀 Deployment & Operations
+## Deployment & Operations
 
 > [!TIP]
 > **Production GitOps CI/CD via Dockhand:**  
@@ -124,7 +124,7 @@ environment:
 
 ---
 
-## 💾 Backup & Data Persistence
+## Backup & Data Persistence
 
 - **Resume Content & Sections**: Persisted in PostgreSQL database `reactive-resume`.
 - **Uploaded Assets & Profile Photos**: Stored in Docker named volume `app_data` (`/app/data`).
@@ -132,8 +132,8 @@ environment:
 
 ---
 
-## 🩺 Healthcheck & Monitoring
+## Healthcheck & Monitoring
 
 - **Broker Health**: Evaluated every 10s via `valkey-cli ping`.
 - **Application Health**: Probed every 30s via `wget --spider http://127.0.0.1:3000/`.
-- **Ingress Telemetry**: Traefik exports response times and status codes to Prometheus.
+- **Ingress Telemetry**: Traefik exports response times and status codes to Grafana Mimir (via Alloy).

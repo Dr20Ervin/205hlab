@@ -17,7 +17,7 @@ Uptime Kuma serves as the primary blackbox monitoring sentinel and status report
 
 ---
 
-## 🏗️ Architecture & Dual-Instance Sentinel Topology
+## Architecture & Dual-Instance Sentinel Topology
 
 ```
 [ Public / Household Visitors ]               [ Administrator ]
@@ -71,7 +71,7 @@ Uptime Kuma serves as the primary blackbox monitoring sentinel and status report
 
 ---
 
-## 🗄️ Dedicated MariaDB Architecture (Why Not SQLite?)
+## Dedicated MariaDB Architecture (Why Not SQLite?)
 
 While `205hlab` standardizes centrally on PostgreSQL 18 ([ADR-001](../../docs/adr/ADR-001-centralized-postgresql-18.md)), upstream Uptime Kuma does not support PostgreSQL. Instead, it supports **SQLite** and **MariaDB** (introduced officially in v2).
 
@@ -84,7 +84,7 @@ A dedicated **MariaDB 11.6** sidecar is deployed for Uptime Kuma for critical re
 
 ---
 
-## 🔐 Authentik Integration (Method 2: Traefik ForwardAuth / Proxy Provider)
+## Authentik Integration (Method 2: Traefik ForwardAuth / Proxy Provider)
 
 Uptime Kuma does not provide native OIDC. It integrates with Authentik via a **Proxy Provider** running behind Traefik ForwardAuth:
 
@@ -148,7 +148,7 @@ Uptime Kuma does not provide native OIDC. It integrates with Authentik via a **P
 
 ---
 
-## 📢 Discord Webhook Alerting Strategy
+## Discord Webhook Alerting Strategy
 
 Both Uptime Kuma instances dispatch alerts to private Discord channels via Discord Webhooks:
 
@@ -159,7 +159,7 @@ Both Uptime Kuma instances dispatch alerts to private Discord channels via Disco
 
 ---
 
-## ⚙️ Environment Configuration
+## Environment Configuration
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
@@ -175,7 +175,7 @@ Both Uptime Kuma instances dispatch alerts to private Discord channels via Disco
 
 ---
 
-## 🚀 Standard Operating Procedures (SOP)
+## Standard Operating Procedures (SOP)
 
 ### First-Time Initialization
 1. Generate secure credentials:
@@ -186,7 +186,7 @@ Both Uptime Kuma instances dispatch alerts to private Discord channels via Disco
    ```bash
    docker compose up -d
    ```
-3. Follow the [Authentik Integration Guide](#-authentik-integration-method-2-traefik-forwardauth--proxy-provider) to link `https://uptime.205hlab.com` and disable local authentication.
+3. Follow the [Authentik Integration Guide](#authentik-integration-method-2-traefik-forwardauth--proxy-provider) to link `https://uptime.205hlab.com` and disable local authentication.
 
 ### PostgreSQL Cluster Healthcheck Setup
 To enable synthetic PostgreSQL probing from Uptime Kuma without exposing superuser privileges:
