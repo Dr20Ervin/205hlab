@@ -174,6 +174,7 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-010](docs/adr/ADR-010-centralized-loki-alloy-logging.md)** | Lean, Silent Centralized Logging (Loki + Alloy) | Deploys local-SSD Loki 3.7 (RAM `tmpfs` WAL, 14-day compactor) + opt-in Alloy (`loki.enable=true`, Traefik JSON, curated `journald`) keeping `BinPool` HDDs silent. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md)** | Long-Term Mimir S3 Metrics (Full LGTM) | Replaces local-SSD Prometheus with monolithic Mimir 3.2 backed by RustFS S3 (`mimir-blocks`, `365d`, 6h compactor) and unifies 20 metric scrapes into Grafana Alloy. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
 | **[ADR-012](docs/adr/ADR-012-lightweight-tempo-otel-tracing.md)** | Lightweight Tempo & OTel Tracing (Full LGTM) | Deploys zero-Kafka monolithic Tempo 3.1 on local SSD (`7d`) fed by Alloy tail-sampling (`100%` error/`>500ms`, `10%` OK) from Traefik v3.8.0 & Authentik 2026.11 for end-to-end distributed waterfalls & clickable Logs ↔ Traces correlation. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
+| **[ADR-013](docs/adr/ADR-013-defer-continuous-profiling-pyroscope.md)** | Defer Continuous Profiling (Grafana Pyroscope) | Intentionally caps production observability at full LGTM (`Loki + Grafana + Tempo + Mimir + Alloy`), avoiding eBPF host privilege expansion (`CAP_BPF`/`pid: host`) and compaction overhead for third-party containers. | *— (Non-deployment boundary)* |
 
 ---
 
@@ -307,7 +308,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
 ├── compose/                              # 34 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
-│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-012)
+│   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-013)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
 ├── grafana-dashboards/                   # 18 versioned JSON dashboards (core, hardware, saas, logs, traces)
 └── README.md
