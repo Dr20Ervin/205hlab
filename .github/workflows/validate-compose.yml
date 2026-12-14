@@ -51,10 +51,12 @@ jobs:
           TOTAL=0
           
           # Initialize GitHub Step Summary markdown report
-          echo "## 📊 Docker Compose Validation Report" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Stack | Compose File | Environment Template | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| :--- | :--- | :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## 📊 Docker Compose Validation Report"
+            echo ""
+            echo "| Stack | Compose File | Environment Template | Status |"
+            echo "| :--- | :--- | :--- | :--- |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           # Dynamically iterate over all subdirectories in compose/
           for dir in compose/*/; do
@@ -93,8 +95,10 @@ jobs:
             fi
           done
 
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Summary:** ${PASSED}/${TOTAL} stacks valid (${FAILED} failed)." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo ""
+            echo "**Summary:** ${PASSED}/${TOTAL} stacks valid (${FAILED} failed)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
           echo "=========================================================="
           echo "📊 Results: Discovered ${TOTAL} stacks. Passed: ${PASSED}, Failed: ${FAILED}."
