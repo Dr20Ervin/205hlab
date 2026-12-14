@@ -7,6 +7,7 @@ alert rules under compose/grafana/provisioning/alerting/, enforces non-Git-Sync
 folder isolation, validates docs/runbooks/ and hlab-* dashboard links, writes
 $GITHUB_STEP_SUMMARY, and optionally exports Mimir rules for mimirtool.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -227,13 +228,13 @@ def validate_templates(path: Path, errors: list[str]) -> set[str]:
         defs = TEMPLATE_DEFINE_RE.findall(body)
         if not defs:
             errors.append(
-                f"{path.name}: template {name!r} must contain a {{{{ define \"...\" }}}} block"
+                f'{path.name}: template {name!r} must contain a {{{{ define "..." }}}} block'
             )
-        if TEMPLATE_TRIMMED_DEFINE_RE.search(body) or TEMPLATE_TRIMMED_OUTER_END_RE.search(
-            body.strip()
-        ):
+        if TEMPLATE_TRIMMED_DEFINE_RE.search(
+            body
+        ) or TEMPLATE_TRIMMED_OUTER_END_RE.search(body.strip()):
             errors.append(
-                f"{path.name}: template {name!r} must use standard {{{{ define \"...\" }}}} / "
+                f'{path.name}: template {name!r} must use standard {{{{ define "..." }}}} / '
                 "{{{{ end }}}} without outer '-' trim markers (Grafana invalidFormat guard)"
             )
         defined.update(defs)
@@ -494,7 +495,9 @@ def validate_rule_files(
                 uid = str(rule.get("uid") or "")
                 title = str(rule.get("title") or "")
                 for_dur = str(rule.get("for") or "")
-                labels = rule.get("labels") if isinstance(rule.get("labels"), dict) else {}
+                labels = (
+                    rule.get("labels") if isinstance(rule.get("labels"), dict) else {}
+                )
                 severity = str(labels.get("severity") or "—")
 
                 rs = RuleSummary(
@@ -540,7 +543,9 @@ def validate_rule_files(
                 condition = rule.get("condition")
                 data_list = rule.get("data")
                 if not isinstance(data_list, list) or len(data_list) < 2:
-                    rs.errors.append("data must contain at least query A and threshold B")
+                    rs.errors.append(
+                        "data must contain at least query A and threshold B"
+                    )
                     summaries.append(rs)
                     continue
 
@@ -550,7 +555,9 @@ def validate_rule_files(
                     if isinstance(item, dict) and item.get("refId")
                 }
                 if condition not in by_ref:
-                    rs.errors.append(f"condition {condition!r} missing from data refIds")
+                    rs.errors.append(
+                        f"condition {condition!r} missing from data refIds"
+                    )
 
                 item_a = by_ref.get("A")
                 item_b = by_ref.get("B")
@@ -579,7 +586,9 @@ def validate_rule_files(
                         or rtr.get("from", 0) <= 0
                         or rtr.get("to") != 0
                     ):
-                        rs.errors.append("refId A relativeTimeRange must be {from > 0, to: 0}")
+                        rs.errors.append(
+                            "refId A relativeTimeRange must be {from > 0, to: 0}"
+                        )
 
                     model_a = item_a.get("model")
                     if not isinstance(model_a, dict):
@@ -611,9 +620,17 @@ def validate_rule_files(
                         if not isinstance(conds, list) or not conds:
                             rs.errors.append("refId B conditions must be non-empty")
                         else:
-                            ev = conds[0].get("evaluator", {}) if isinstance(conds[0], dict) else {}
+                            ev = (
+                                conds[0].get("evaluator", {})
+                                if isinstance(conds[0], dict)
+                                else {}
+                            )
                             eval_type = str(ev.get("type") or "")
-                            eval_params = ev.get("params") if isinstance(ev.get("params"), list) else []
+                            eval_params = (
+                                ev.get("params")
+                                if isinstance(ev.get("params"), list)
+                                else []
+                            )
                             if eval_type not in ALLOWED_EVALUATOR_TYPES:
                                 rs.errors.append(
                                     f"refId B evaluator.type {eval_type!r} invalid"
@@ -695,9 +712,7 @@ def validate_rule_files(
                             "alert": to_pascal_alert_name(uid),
                             "expr": f"({expr_a}) {op} {eval_params[0]}",
                             "for": for_dur,
-                            "labels": {
-                                k: str(v) for k, v in labels.items()
-                            },
+                            "labels": {k: str(v) for k, v in labels.items()},
                             "annotations": {
                                 "summary": translate_annotation_for_mimir(
                                     str((ann or {}).get("summary", ""))
@@ -794,7 +809,9 @@ def run_validation(
     promql_groups: list[dict[str, Any]] = []
 
     if not alerting_dir.is_dir():
-        global_errors.append(f"Alerting provisioning directory not found: {alerting_dir}")
+        global_errors.append(
+            f"Alerting provisioning directory not found: {alerting_dir}"
+        )
     else:
         git_sync_folders, dashboard_uids = discover_git_sync_context(repo_root)
         defined_templates = validate_templates(

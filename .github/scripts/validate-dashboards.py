@@ -7,6 +7,7 @@ UID identity, zero transient export fields, title conventions, bounded
 4-dimension tag taxonomy, cursor sync / timezone / LGTM defaults, and valid
 runbook & cross-pillar navigation links.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -293,9 +294,7 @@ def validate_tags(
 
     unknown = [t for t in raw_tags if t not in ALL_APPROVED_TAGS]
     if unknown:
-        res.errors.append(
-            f"spec.tags contains unapproved tag(s): {unknown}"
-        )
+        res.errors.append(f"spec.tags contains unapproved tag(s): {unknown}")
 
     signals = [t for t in raw_tags if t in SIGNAL_TAGS]
     domains = [t for t in raw_tags if t in DOMAIN_TAGS]
@@ -317,9 +316,7 @@ def validate_tags(
             )
 
     if not (1 <= len(domains) <= 2):
-        res.errors.append(
-            f"spec.tags must contain 1 to 2 domain tags, found {domains}"
-        )
+        res.errors.append(f"spec.tags must contain 1 to 2 domain tags, found {domains}")
 
     if len(origins) != 1:
         res.errors.append(
@@ -457,9 +454,7 @@ def validate_dashboard(
     res = DashboardResult(folder=folder_name, filename=filename)
 
     if not DASHBOARD_FILENAME_RE.match(filename):
-        res.errors.append(
-            f"Filename {filename!r} must match ^[a-z0-9-]+\\.json$"
-        )
+        res.errors.append(f"Filename {filename!r} must match ^[a-z0-9-]+\\.json$")
 
     data, load_err = load_json_object(dash_path)
     if load_err or data is None:
@@ -476,9 +471,7 @@ def validate_dashboard(
         res.schema = api_version.rsplit("/", 1)[-1]
 
     if data.get("kind") != "Dashboard":
-        res.errors.append(
-            f"kind must be 'Dashboard', got {data.get('kind')!r}"
-        )
+        res.errors.append(f"kind must be 'Dashboard', got {data.get('kind')!r}")
 
     meta = check_clean_metadata(data.get("metadata"), res.errors, "manifest")
     if meta is not None:
@@ -488,9 +481,7 @@ def validate_dashboard(
         else:
             res.uid = uid
             if not DASHBOARD_UID_RE.match(uid):
-                res.errors.append(
-                    f"metadata.name {uid!r} must match ^hlab-[a-z0-9-]+$"
-                )
+                res.errors.append(f"metadata.name {uid!r} must match ^hlab-[a-z0-9-]+$")
             if len(uid) > 32:
                 res.errors.append(
                     f"metadata.name {uid!r} exceeds 32 chars ({len(uid)})"
@@ -610,8 +601,10 @@ def write_step_summary(
     """Append a Markdown validation report to GITHUB_STEP_SUMMARY (or target file)."""
     passed_folders = sum(1 for r in folder_results if r.passed)
     passed_dashboards = sum(1 for r in dashboard_results if r.passed)
-    total_errors = len(root_errors) + sum(len(r.errors) for r in folder_results) + sum(
-        len(r.errors) for r in dashboard_results
+    total_errors = (
+        len(root_errors)
+        + sum(len(r.errors) for r in folder_results)
+        + sum(len(r.errors) for r in dashboard_results)
     )
 
     lines: list[str] = [
@@ -703,7 +696,9 @@ def run_validation(
             key=lambda p: p.name,
         )
         if not subdirs:
-            root_errors.append("No managed folder directories found under grafana-dashboards/")
+            root_errors.append(
+                "No managed folder directories found under grafana-dashboards/"
+            )
 
         for folder_dir in subdirs:
             fr, dash_files = validate_folder(folder_dir, seen_uids)
@@ -742,8 +737,10 @@ def run_validation(
 
     passed_folders = sum(1 for r in folder_results if r.passed)
     passed_dashboards = sum(1 for r in dashboard_results if r.passed)
-    total_errors = len(root_errors) + sum(len(r.errors) for r in folder_results) + sum(
-        len(r.errors) for r in dashboard_results
+    total_errors = (
+        len(root_errors)
+        + sum(len(r.errors) for r in folder_results)
+        + sum(len(r.errors) for r in dashboard_results)
     )
 
     if summary_file is not None:
