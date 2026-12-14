@@ -1,9 +1,9 @@
 # Grafana Dashboards — Production Observability & Telemetry
 
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
-[![Grafana](https://img.shields.io/badge/Grafana-13.3-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
+[![Grafana](https://img.shields.io/badge/Grafana-13.4-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Dashboards](https://img.shields.io/badge/Dashboards-18%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
-[![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#-grafana-folder-organization)
+[![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#grafana-folder-organization--master-inventory)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
@@ -15,7 +15,7 @@ Dashboards are synced automatically into Grafana 13 via **Git Sync** (`dashboard
 
 ---
 
-## 🏗️ Observability Architecture
+## Observability Architecture
 
 ```mermaid
 flowchart TD
@@ -77,7 +77,7 @@ flowchart TD
 
 ---
 
-## 📁 Grafana Folder Organization & Master Inventory
+## Grafana Folder Organization & Master Inventory
 
 In Grafana 13 Git Sync, dashboards are organized into five standardized folders, each with an immutable `_folder.json` manifest and a native inline folder `README.md`: [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
 
@@ -104,9 +104,9 @@ In Grafana 13 Git Sync, dashboards are organized into five standardized folders,
 
 ---
 
-## 🔍 Category Deep-Dive
+## Category Deep-Dive
 
-Per-folder operational standards, variable contracts, upstream provenance, and backend guardrails live in each folder's native Grafana 13.3 `README.md`:
+Per-folder operational standards, variable contracts, upstream provenance, and backend guardrails live in each folder's native Grafana 13.4 `README.md`:
 
 - [**`core/README.md` — `Core Platform`**](core/README.md): **Authentik**, **CrowdSec**, **PostgreSQL 18**, **Speedtest Tracker**, **Technitium DNS**, **Traefik**, and **cAdvisor** (RED + Saturation & USE).
 - [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **OpenWrt**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
@@ -116,7 +116,7 @@ Per-folder operational standards, variable contracts, upstream provenance, and b
 
 ---
 
-## 📥 Git Sync Provisioning & Disaster Recovery Workflow
+## Git Sync Provisioning & Disaster Recovery Workflow
 
 All dashboards and folder documentation deploy declaratively via **Grafana 13 Git Sync** (`Administration → General → Provisioning`). If importing manually during offline recovery:
 
@@ -126,7 +126,7 @@ All dashboards and folder documentation deploy declaratively via **Grafana 13 Gi
 
 ---
 
-## 🔐 Access Control & Role-Based Access Control (RBAC)
+## Access Control & Role-Based Access Control (RBAC)
 
 Dashboards are access-controlled via **Authentik OpenID Connect**:
 

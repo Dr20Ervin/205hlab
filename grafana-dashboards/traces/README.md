@@ -12,7 +12,7 @@
 
 ## Purpose & Scope
 
-This folder provides Full-LGTM trace + short-term log correlation dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.0** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.0**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
+This folder provides Full-LGTM trace + short-term log correlation dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.2** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.0**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
 
 ### Datasource Correlation Config (`tracesToLogsV2` ↔ Derived Field)
 
@@ -34,7 +34,7 @@ flowchart LR
 
 ## Dashboard Inventory
 
-*(Relative `./` links open live dashboards inside Grafana 13.3 Git Sync and JSON manifests on GitHub.)*
+*(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
 | Dashboard | UID (`metadata.name`) | Datasources | Primary SLIs / Signals | Tags |
 | :--- | :--- | :--- | :--- | :--- |

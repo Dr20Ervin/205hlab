@@ -28,7 +28,7 @@ flowchart LR
 
 ## Dashboard Inventory
 
-*(Relative `./` links open live dashboards inside Grafana 13.3 Git Sync and JSON manifests on GitHub.)*
+*(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
 | Dashboard | UID (`metadata.name`) | Datasource | Primary SLIs / Signals | Tags |
 | :--- | :--- | :--- | :--- | :--- |
