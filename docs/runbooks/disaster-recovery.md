@@ -16,7 +16,7 @@
 | **Tier 2: Central Relational Tier** | PostgreSQL 18 (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `*arr`, `qui`, `resume`, `speedtest`, `vikunja`, `umami`) | Automated **daily** scheduled dumps to `BinPool` datasets + **After backup** restore verification via **Databasus** (`databasus-verifier`) | **24 hours** *(Daily schedule)* | **< 15 min** *(Single DB rollback)* / **< 30 min** *(Full PG18 cluster rebuild)* |
 | **Tier 3: Network & Appliance Configs** | OpenWrt router `.tar.gz`, HAOS `.tar`, Technitium `.zip`, Dockhand `/app/data` + master key | Manual LuCI exports, HAOS snapshots, Technitium admin backups, Dockhand volume archives | **Manual cadence** *(Weekly / monthly export)* | **< 15 min** *(Upload / restore archive)* |
 | **Tier 4: File Assets & Non-DB State** | Paperless-ngx source PDFs (`media/`), `*arr` `<ApiKey>` values, Bazarr SQLite config | OpenZFS `BinPool` storage datasets + manual multi-device copies + personal password manager | **Manual cadence** *(Multi-device sync)* | **15–30 min** *(File copy / key paste)* |
-| **Tier 5: Bulk Media & OpenZFS Pool** | Jellyfin / Servarr media libraries on `BinPool` | OpenZFS 2× 4 TB mirror (hardware redundancy against single-drive loss) | **0 min** *(Single drive fault)* | **30–60 min** *(Drive replacement & scrub)* |
+| **Tier 5: Bulk Media & OpenZFS Pool** | Jellyfin / Servarr media libraries on `BinPool` | OpenZFS 2× 4 TB mirror (hardware redundancy against single-drive loss) + [`zfs-pool-recovery.md`](zfs-pool-recovery.md) | **0 min** *(Single-drive fault or RO rescue)* | **30–60 min** *(Single-drive swap & resilver)* / **~5–10h** *(Mirror-split pool rebuild)* |
 
 ---
 
@@ -50,7 +50,7 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
   - `dockhand-backups` — Encrypted Restic repository for Dockhand volume snapshots (`FEAT_BACKUPS_ENABLED=true`).
   - `mimir-blocks` — Unversioned long-term TSDB blocks (`365d` retention) for Grafana Mimir (`compose/mimir/`, `mimir-rw` IAM policy). Pointing a fresh Mimir container to this bucket automatically restores all historical metrics without manual import.
   - `immich-backups` *(planned)* — Future Restic/Rclone backup repository for photo/media libraries.
-- **3-2-1 Failure Domain Note:** Because `BinPool/rustfs` resides on the primary server's OpenZFS mirror, local S3 provides IAM isolation, versioning, and an S3-native interface — **not** an offsite copy. True 3-2-1 resilience still requires secondary offline LAN copies and scheduled encrypted replication (`rclone`) from RustFS buckets to offsite cloud object storage (Backblaze B2 / Cloudflare R2).
+- **3-2-1 Failure Domain Note:** Because `BinPool/rustfs` resides on the primary server's OpenZFS mirror, local S3 provides IAM isolation, versioning, and an S3-native interface — **not** an offsite copy. Pool-level OpenZFS metadata corruption affects `BinPool/rustfs` simultaneously (see [`zfs-pool-recovery.md`](zfs-pool-recovery.md) for emergency read-only extraction and Tier-1 `/srv` SSD staging). True 3-2-1 resilience still requires secondary offline LAN copies and scheduled encrypted replication (`rclone`) from RustFS buckets to offsite cloud object storage (Backblaze B2 / Cloudflare R2).
 
 ### 5. Dockhand GitOps Engine & Credentials Vault
 - **Data Volume (`dockhand_data`):** Dockhand stores its internal SQLite database, Git repository connections, sync schedules, and encrypted secret provider vault inside `/app/data`.

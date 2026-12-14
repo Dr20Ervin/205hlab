@@ -15,6 +15,7 @@
 | **[`dns-failover-and-sync.md`](dns-failover-and-sync.md)** | Technitium Split-Horizon Failover (`technitium-aux`), RFC Catalog Zone AXFR Sync, & DNSSEC | `SEV-1 / SEV-2` DNS Resolution Failure / Zone Drift | `RPO: ~0m` · `RTO: 0m` *(auto-failover to HAOS)* | [`ADR-003`](../adr/ADR-003-split-horizon-technitium-dns.md) · [`technitium`](../../compose/technitium/) · [`prom-exporters`](../../compose/prom-exporters/) |
 | **[`stack-upgrade-and-rollback.md`](stack-upgrade-and-rollback.md)** | FreshRSS Release Sentinel -> Databasus Pre-Upgrade Snapshot -> Dockhand GitOps -> Rollback & Hawser | `MAINT / SEV-2` Planned Upgrades & Regressions | `RTO: < 5m` *(Git revert)* / `< 15m` *(with DB restore)* | [`ADR-004`](../adr/ADR-004-dockhand-gitops-continuous-deployment.md) · [CI](../../.github/workflows/validate-compose.yml) · [`freshrss`](../../compose/freshrss/) |
 | **[`power-outage-and-storage-health.md`](power-outage-and-storage-health.md)** | APC Back-UPS XS 950U Events, Post-Outage Boot, OpenZFS Scrubs, S.M.A.R.T., & PG18 Checksums | `SEV-1 / MAINT` Utility Outage / Disk Alert | `RPO: 0m` *(ZFS mirror)* · `RTO: < 15m` *(post-boot audit)* | [`ADR-005`](../adr/ADR-005-decouple-smart-home-haos-appliance.md) · [`ADR-010`](../adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-012`](../adr/ADR-012-lightweight-tempo-otel-tracing.md) · [`prom-exporters`](../../compose/prom-exporters/) · [`loki`](../../compose/loki/) · [`tempo`](../../compose/tempo/) · [`alloy`](../../compose/alloy/) · [Dashboards](../../grafana-dashboards/README.md) |
+| **[`zfs-pool-recovery.md`](zfs-pool-recovery.md)** | OpenZFS `BinPool` Boot-Loop Isolation, `zdb` Uberblock Triage, RO Rescue, Mirror-Split Rebuild, & `zpool replace` | `SEV-1` Unimportable Pool / Kernel Panic / Failed Mirror HDD | `RPO: 0 B` · `RTO: < 15m` *(RO rescue)* / `~5–10h` *(full mirror-split rebuild & resilver)* | [`ADR-005`](../adr/ADR-005-decouple-smart-home-haos-appliance.md) · [`ADR-009`](../adr/ADR-009-centralized-rustfs-s3-object-storage.md) · [`ADR-011`](../adr/ADR-011-long-term-mimir-s3-metrics.md) · [`rustfs`](../../compose/rustfs/) · [`mimir`](../../compose/mimir/) · [`prom-exporters`](../../compose/prom-exporters/) |
 
 ---
 
@@ -24,7 +25,7 @@ To guarantee that recovery procedures are tested and validated before emergencie
 
 | Cadence | Domain / Type | Activity & Objective | Governing Runbook | Target Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Monthly** | 🐧 *Maintenance* | **Host OS Security Updates & Dockhand Audit** | [`stack-upgrade-and-rollback.md`](stack-upgrade-and-rollback.md) | Ubuntu kernel security patches, apt cleanup, Dockhand image scan review |
+| **Monthly** | 🐧 *Maintenance* | **Host OS Security Updates & Dockhand Audit** | [`stack-upgrade-and-rollback.md`](stack-upgrade-and-rollback.md) | Ubuntu kernel security patches, OpenZFS DKMS compatibility check before major HWE kernel jumps, apt cleanup, Dockhand image scan review |
 | **Monthly** | 🗄️ *Maintenance* | **Post-Scrub Storage & S.M.A.R.T. Health Audit** | [`power-outage-and-storage-health.md`](power-outage-and-storage-health.md) | Auto-scrub `0 errors`, drive SMART attributes, NVMe wear level, pool capacity |
 | **Monthly** | 💾 *Maintenance* | **Databasus Backup Retention & Health Review** | [`disaster-recovery.md`](disaster-recovery.md) | Green backup status across all tenants, `databasus-verifier` row matches |
 | **Monthly** | 🌐 *Drill* | **Technitium Split-Horizon Failover Drill** | [`dns-failover-and-sync.md`](dns-failover-and-sync.md) | Stop primary DNS; confirm zero LAN downtime via `technitium-aux` on HAOS |
@@ -34,6 +35,7 @@ To guarantee that recovery procedures are tested and validated before emergencie
 | **Quarterly** | 🚪 *Drill* | **Management VLAN (`MNGT_VLAN`) Bypass Audit** | [`iam-and-ingress-recovery.md`](iam-and-ingress-recovery.md) | Direct `${MNGT_IP}` console access without Traefik, Cloudflare, or Authentik SSO |
 | **Semi-Annual** | 🔑 *Drill* | **Authentik Admin CLI Recovery Key Test** | [`iam-and-ingress-recovery.md`](iam-and-ingress-recovery.md) | `ak create_recovery_key` generates working incognito admin session |
 | **Semi-Annual** | ⏪ *Drill* | **GitOps Fast Rollback & Revert Test** | [`stack-upgrade-and-rollback.md`](stack-upgrade-and-rollback.md) | Git revert on `main` triggers zero-downtime Dockhand rollback |
+| **Semi-Annual** | 🧠 *Maintenance* | **Non-ECC DDR3 RAM Health Validation (`MemTest86+`)** | [`zfs-pool-recovery.md`](zfs-pool-recovery.md) | 2–4 full `MemTest86+` passes on Fujitsu ESPRIMO P710 DDR3 DIMMs; zero memory errors |
 | **Annual** | 🧊 *Drill* | **Cold Bare-Metal Rebuild Readiness Dry-Run** | [`disaster-recovery.md`](disaster-recovery.md) | Verify offline USB boot, external passwords, and bootstrap script readiness |
 
 ---
@@ -49,6 +51,7 @@ flowchart TD
     Q1 -->|"*.internal.205hlab.com or LAN DNS fails"| RB3["dns-failover-and-sync.md\n(ADR-003 · Catalog AXFR & AUX)"]
     Q1 -->|"Deploying updates or rolling back broken release"| RB4["stack-upgrade-and-rollback.md\n(ADR-004 · FreshRSS & Dockhand)"]
     Q1 -->|"Power outage, UPS alert, ZFS error, or S.M.A.R.T."| RB5["power-outage-and-storage-health.md\n(ADR-005 · APC UPS & OpenZFS)"]
+    Q1 -->|"ZFS pool won't import, kernel panic, or failed mirror HDD"| RB6["zfs-pool-recovery.md\n(BinPool RO Rescue & Mirror-Split Rebuild)"]
 ```
 
 ---

@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Operational Purpose:**  
 > Standard operating procedures for **grid power events** monitored via the **APC Back-UPS XS 950U** on Home Assistant OS, post-outage primary server boot recovery, **OpenZFS mirrored pool scrubbing (`zpool status -v` / `zpool scrub`)**, **S.M.A.R.T. drive diagnostics**, and **PostgreSQL 18 `--data-checksums` verification**.  
-> **Navigation:** [`Runbooks Index`](README.md) · **Related Architecture:** [`ADR-005`](../adr/ADR-005-decouple-smart-home-haos-appliance.md) · [`ADR-001`](../adr/ADR-001-centralized-postgresql-18.md) · [`compose/prom-exporters/`](../../compose/prom-exporters/) · [Dashboards](../../grafana-dashboards/README.md)
+> **Navigation:** [`Runbooks Index`](README.md) · [`zfs-pool-recovery.md`](zfs-pool-recovery.md) · **Related Architecture:** [`ADR-005`](../adr/ADR-005-decouple-smart-home-haos-appliance.md) · [`ADR-001`](../adr/ADR-001-centralized-postgresql-18.md) · [`compose/prom-exporters/`](../../compose/prom-exporters/) · [Dashboards](../../grafana-dashboards/README.md)
 
 ---
 
@@ -116,6 +116,10 @@ The **2× 4 TB Hitachi Enterprise HDDs** operate as an OpenZFS mirrored pool nam
 
 3. **Verify via Grafana Telemetry:**
    - Check [`grafana-dashboards/hardware/zfs-storage.json`](../../grafana-dashboards/hardware/zfs-storage.json) (fed by `zfs-exporter` in [`compose/prom-exporters/`](../../compose/prom-exporters/)) for ARC hit ratios, pool state, and error counters.
+
+> [!WARNING]
+> **Escalation to ZFS Emergency Recovery:**
+> If `BinPool` fails to import, triggers a boot-loop or kernel `D`-state deadlock (`PANIC` in `dmesg`), or reports a faulted drive or space-map error that `zpool scrub` cannot repair, escalate immediately to **[`zfs-pool-recovery.md`](zfs-pool-recovery.md)** (**Branch A** for single-drive `zpool replace`, **Branch B** for GRUB/systemd isolation, TXG rewind triage, read-only rescue, and zero-extra-hardware mirror-split rebuild).
 
 ---
 
