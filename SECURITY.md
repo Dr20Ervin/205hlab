@@ -42,7 +42,7 @@ This policy covers the contents of this repository only — Docker Compose confi
 
 ## General Security Notes
 
-For an overview of the security measures applied across this homelab, see the [Security Posture section of the README](README.md#-security-posture).
+For an overview of the security measures applied across this homelab, see the [Security Posture section of the README](README.md#security-posture).
 
 ---
 

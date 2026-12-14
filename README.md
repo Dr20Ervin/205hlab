@@ -26,7 +26,7 @@
 
 <br/>
 
-**[🖥️ Hardware](#-physical-infrastructure) · [🏗️ Architecture](#-system-architecture) · [📜 ADRs](docs/adr/README.md) · [🚨 Runbooks](docs/runbooks/README.md) · [📦 Services & DNS](#-services-routing--dns) · [🔒 Security](#-security-posture) · [🚀 Operations & Backups](#-operations-cicd--backups) · [👤 Author](#-author)**
+**[Hardware](#physical-infrastructure) · [Architecture](#system-architecture) · [ADRs](docs/adr/README.md) · [Runbooks](docs/runbooks/README.md) · [Services & DNS](#services-routing--dns) · [Security](#security-posture) · [Operations & Backups](#operations-cicd--backups) · [Author](#author)**
 
 <br/>
 
@@ -36,13 +36,7 @@
 
 ---
 
-> [!NOTE]
-> **On AI-Assisted Documentation**
-> All code, configurations, and infrastructure design in this repository were **written and engineered by me**. AI tooling was used exclusively for repetitive, non-creative tasks — such as standardizing formatting across compose files, cross-checking for missing environment variables, and drafting documentation from my own notes and descriptions. Every architectural decision, service selection, security design, and line of configuration reflects my own work and understanding. This README and accompanying docs were written with AI assistance to accelerate documentation — the production infrastructure itself was not.
-
----
-
-## 📌 About This Repository
+## About This Repository
 
 This repository is both my **live home production environment** and my **systems engineering portfolio**. Everything documented here runs 24/7 in my apartment—handling DNS, identity management, document archival, task tracking, network monitoring, and media automation for my household.
 
@@ -50,7 +44,8 @@ Because my household relies on these services daily, I treat the setup like a re
 
 ---
 
-## 🖥️ Physical Infrastructure
+<a id="-physical-infrastructure"></a>
+## Physical Infrastructure
 
 ### Primary Server — Fujitsu ESPRIMO P710
 
@@ -89,7 +84,7 @@ Because my household relies on these services daily, I treat the setup like a re
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -121,7 +116,7 @@ flowchart TD
         end
 
         subgraph Data["Data Tier"]
-            PG[("PostgreSQL 18\n--data-checksums\n10 Isolated App DBs")]
+            PG[("PostgreSQL 18\n--data-checksums\n22 Isolated App DBs (12 Stacks)")]
             TSB[("TimescaleDB pg18\nTracearr TSDB")]
             VLK[("Valkey 9\nIn-Memory Queues")]
         end
@@ -156,14 +151,14 @@ flowchart TD
     CF -.->|Isolated CF Tunnel · HAOS Web UI| HA
 ```
 
-### 📜 Architecture Decision Records (ADRs) & Runbooks
+### Architecture Decision Records (ADRs) & Runbooks
 
 Key architectural trade-offs and the alternatives I rejected are documented in [`docs/adr/`](docs/adr/README.md), each paired with a recovery procedure in [`docs/runbooks/`](docs/runbooks/README.md):
 
 | ADR | Decision | Why I Built It This Way | Operational Runbook |
 | :--- | :--- | :--- | :--- |
 | **[ADR-001](docs/adr/ADR-001-centralized-postgresql-18.md)** | Centralized PostgreSQL 18 (`--data-checksums`) | Running 1 shared Postgres container instead of 9 separate DB instances saves ~2.5 GB of idle RAM on a 32 GB host and simplifies nightly backups. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
-| **[ADR-002](docs/adr/ADR-002-authentik-unified-iam.md)** | Unified Authentik SSO & ForwardAuth | Puts a single login and RBAC layer in front of all 35 services (native OIDC where supported, Traefik ForwardAuth everywhere else). | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
+| **[ADR-002](docs/adr/ADR-002-authentik-unified-iam.md)** | Unified Authentik SSO & ForwardAuth | Puts a single login and RBAC layer in front of all routed services (native OIDC where supported, Traefik ForwardAuth everywhere else). | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
 | **[ADR-003](docs/adr/ADR-003-split-horizon-technitium-dns.md)** | Split-Horizon Technitium DNS + Catalog HA | Keeps admin UIs (`*.internal.205hlab.com`) completely off public DNS while automatically syncing zones to the HAOS backup node. | [**`dns-failover-and-sync.md`**](docs/runbooks/dns-failover-and-sync.md) |
 | **[ADR-004](docs/adr/ADR-004-dockhand-gitops-continuous-deployment.md)** | Dockhand GitOps & Runtime Secrets | Syncs compose stacks from GitHub and injects secrets from an encrypted DB at container startup so plaintext `.env` files never sit on disk. | [**`stack-upgrade-and-rollback.md`**](docs/runbooks/stack-upgrade-and-rollback.md) |
 | **[ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md)** | Decoupled HAOS Appliance (ASUS X540SA) | Isolates Zigbee, UPS monitoring (NUT), and backup DNS onto low-power battery-backed hardware so server maintenance doesn't impact the house. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
@@ -172,15 +167,16 @@ Key architectural trade-offs and the alternatives I rejected are documented in [
 | **[ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)** | Self-Hosted Public Portfolio (`whoami`) | Hosts the zero-app-JS portfolio (`me.205hlab.com`) in a read-only `101:101` Nginx container with Traefik HSTS/rate-limiting as a bounded exception to ADR-002. | [**`iam-and-ingress-recovery.md`**](docs/runbooks/iam-and-ingress-recovery.md) |
 | **[ADR-009](docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)** | Centralized RustFS S3 Object Storage | Deploys RustFS (SNSD on `BinPool/rustfs`) with isolated `s3_network`, LAN-only OIDC console, SigV4 S3 API, and native Prometheus OTLP metrics for Databasus & Dockhand backups. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) · [**`zfs-pool-recovery.md`**](docs/runbooks/zfs-pool-recovery.md) |
 | **[ADR-010](docs/adr/ADR-010-centralized-loki-alloy-logging.md)** | Lean, Silent Centralized Logging (Loki + Alloy) | Deploys local-SSD Loki 3.7 (RAM `tmpfs` WAL, 14-day compactor) + opt-in Alloy (`loki.enable=true`, Traefik JSON, curated `journald`) keeping `BinPool` HDDs silent. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
-| **[ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md)** | Long-Term Mimir S3 Metrics (Full LGTM) | Replaces local-SSD Prometheus with monolithic Mimir 3.2 backed by RustFS S3 (`mimir-blocks`, `365d`, 6h compactor) and unifies 20 metric scrapes into Grafana Alloy. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
-| **[ADR-012](docs/adr/ADR-012-lightweight-tempo-otel-tracing.md)** | Lightweight Tempo & OTel Tracing (Full LGTM) | Deploys zero-Kafka monolithic Tempo 3.1 on local SSD (`7d`) fed by Alloy tail-sampling (`100%` error/`>500ms`, `10%` OK) from Traefik v3.8.0 & Authentik 2026.11 for end-to-end distributed waterfalls & clickable Logs ↔ Traces correlation. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
+| **[ADR-011](docs/adr/ADR-011-long-term-mimir-s3-metrics.md)** | Long-Term Mimir S3 Metrics (Full LGTM) | Replaces local-SSD Prometheus with monolithic Mimir 3.2 backed by RustFS S3 (`mimir-blocks`, `365d`, 6h compactor) and unifies 21 metric scrape jobs into Grafana Alloy. | [**`disaster-recovery.md`**](docs/runbooks/disaster-recovery.md) |
+| **[ADR-012](docs/adr/ADR-012-lightweight-tempo-otel-tracing.md)** | Lightweight Tempo & OTel Tracing (Full LGTM) | Deploys zero-Kafka monolithic Tempo 3.1 on local SSD (`7d`) fed by Alloy tail-sampling (`100%` error/`>500ms`, `10%` OK) from Traefik v3.8 & Authentik 2026.11 for end-to-end distributed waterfalls & clickable Logs ↔ Traces correlation. | [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md) |
 | **[ADR-013](docs/adr/ADR-013-defer-continuous-profiling-pyroscope.md)** | Defer Continuous Profiling (Grafana Pyroscope) | Intentionally caps production observability at full LGTM (`Loki + Grafana + Tempo + Mimir + Alloy`), avoiding eBPF host privilege expansion (`CAP_BPF`/`pid: host`) and compaction overhead for third-party containers. | *— (Non-deployment boundary)* |
 
 ---
 
-## 📦 Services, Routing & DNS
+## Services, Routing & DNS
 
-### 🧭 Technitium DNS — Dual-Instance Architecture
+<a id="-technitium-dns--dual-instance-architecture"></a>
+### Technitium DNS — Dual-Instance Architecture
 
 Services are split into two routing tiers enforced by **Technitium DNS** and **Traefik v3**:
 
@@ -193,42 +189,19 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Catalog (34 Compose Stacks)
+### Service Overview (34 Compose Stacks)
 
-> Full stack configurations, environment templates, and per-service documentation live in **[`compose/`](compose/README.md)**.
+> Complete stack definitions, ingress routes, authentication models, environment templates, and per-service documentation live in **[`compose/README.md`](compose/README.md)**.
 
-#### 🔀 Ingress, Identity, Data & Management
-
-| Stack | Services & Role | Route | Auth / Access |
-| :--- | :--- | :--- | :--- |
-| [`traefik`](compose/traefik/) | **Traefik v3.8** — Reverse proxy, Cloudflare DNS-01 ACME TLS, ForwardAuth chaining, Prometheus metrics (`:9090`), OTLP tracing (`→ Alloy`). | — | Edge Ingress |
-| [`traefik-manager`](compose/traefik-manager/) | **Traefik Manager 1.16** — LAN-only Traefik web UI, route map, dynamic YAML editor, and JSON access log analytics. | `traefik.internal.205hlab.com` | LAN + OIDC |
-| [`crowdsec`](compose/crowdsec/) | **CrowdSec v1.7.8** — Behavioral IPS tailing Traefik JSON logs, PostgreSQL 18 (`pgx`), Traefik stream bouncer (`v1.8.2`), Prometheus metrics (`:6060`). | Internal LAPI (`:8080`) | Internal IPS / Bouncer |
-| [`authentik`](compose/authentik/) | **Authentik 2026.11** — Central IdP providing OIDC, OAuth2, Traefik ForwardAuth outpost, group RBAC, and local-only OTLP tracing (`→ Alloy`). | `authentik.205hlab.com` | IdP Root |
-| [`technitium`](compose/technitium/) | **Technitium DNS 15.6** — Primary split-horizon resolver, DNSSEC, Catalog sync to HAOS `technitium-aux`. | `technitium.internal.205hlab.com` | LAN-only (`:5380` mngt) |
-| [`postgres`](compose/postgres/) | **PostgreSQL 18.3** (`--data-checksums`, per-app DBs provisioned via `db-init.sql`) + **Adminer** web UI. | `adminer.internal.205hlab.com` | LAN-only |
-| [`databasus`](compose/databasus/) | **Databasus** + **`databasus-verifier`** — Nightly `pg_dump` backups with automated test restores into ephemeral PG18 containers. | `databasus.internal.205hlab.com` | LAN + ForwardAuth |
-| [`rustfs`](compose/rustfs/) | **RustFS 1.0.5** — Centralized S3-compatible object storage (SNSD on OpenZFS `BinPool/rustfs`) for Databasus, Dockhand Restic, and future app backups. | `s3-console.internal.205hlab.com`<br>`s3.internal.205hlab.com` | LAN + OIDC<br>LAN + SigV4 |
-| [`vaultwarden`](compose/vaultwarden/) | **Vaultwarden 1.37.5** — Bitwarden-compatible internal password & API key vault backed by PostgreSQL 18. | `vault.internal.205hlab.com` | LAN + OIDC |
-| — (Host) | **Dockhand** — GitOps engine on Ubuntu Server + remote **Hawser agent (v0.2.52)** observing HAOS containers. | `dockhand.internal.205hlab.com` | LAN + ForwardAuth |
-
-#### 📊 Observability & Network Diagnostics
-
-| Stack | Services & Role | Route | Auth / Access |
-| :--- | :--- | :--- | :--- |
-| [`mimir`](compose/mimir/) | **Grafana Mimir 3.2** — Monolithic TSDB (`24h` SSD + `365d` RustFS S3 `mimir-blocks`, 6h compactor). *(Legacy Prometheus archived in [`archived/compose/prometheus/`](archived/compose/prometheus/).)* | Internal (`:9009`) | `monitoring_network` + `s3_network` |
-| [`loki`](compose/loki/) | **Grafana Loki 3.7** — Single-binary TSDB `v13` log store on SSD with RAM `tmpfs` WAL and 14-day compactor retention. | Internal (`:3100`) | `monitoring_network` only |
-| [`tempo`](compose/tempo/) | **Grafana Tempo 3.1** — Zero-Kafka monolithic trace backend on SSD (`/srv/tempo-data`, `7d` retention, zero `BinPool` HDD I/O). | Internal (`:3200`) | `monitoring_network` only |
-| [`alloy`](compose/alloy/) | **Grafana Alloy v1.22** — Unified LGTM collector (`alloy.d/`): 21 metric scrapes (`→ Mimir`), Traefik/Docker/`journald` logs (`→ Loki`), and tail-sampled OTel traces (`→ Tempo`). | `alloy.internal.205hlab.com` | LAN + ForwardAuth |
-| [`grafana`](compose/grafana/) | **Grafana 13.3** — Dashboards with Authentik OIDC role mapping (`Admin`, `Editor`, `Viewer`), Git Sync (`grafana-dashboards/`), and Mimir + Loki + Tempo datasources. | `grafana.205hlab.com` | OIDC |
-| [`prom-exporters`](compose/prom-exporters/) | **6 Metric Exporters** — `node-exporter`, `cadvisor`, `postgres`, `technitium`, `zfs`, `smartctl` (+ OpenWrt & NUT scrapes). | Internal scrape network | Internal |
-| [`network-mon`](compose/network-mon/) | **Speedtest Tracker** (3-hour WAN tests on PG18), **OpenSpeedTest** (LAN throughput on `:3000`), and **MyIP** (leak diagnostics on `:18966`). | `speedtest.205hlab.com`<br>`openspeed.internal.205hlab.com`<br>`myip.internal.205hlab.com` | ForwardAuth<br>LAN-only<br>LAN + ForwardAuth |
-| [`uptime-kuma`](compose/uptime-kuma/) | **Uptime Kuma v2** + **MariaDB 11.6** — Blackbox service sentinel, container healthchecks, and slug-whitelisted public status page. Probed out-of-band by HAOS watchdog. | `uptime.205hlab.com`<br>`uptime.205hlab.com/status/public` | ForwardAuth<br>Public (`/status/public`) |
-| [`umami`](compose/umami/) | **Umami v3** — Self-hosted, privacy-first web analytics backed by PostgreSQL 18 (stealth collector + Traefik `umami-feeder` plugin). | `umami.internal.205hlab.com`<br>`analytics.205hlab.com` | LAN + ForwardAuth<br>Public Stealth (`/pulse.js`, `/api/collect`) |
-| [`peanut`](compose/peanut/) | **PeaNUT** — Real-time Network UPS Tools (NUT) dashboard for live `apc-950va` telemetry and instant UPS test commands (`instcmds`). | `nut.internal.205hlab.com` | LAN + ForwardAuth |
+| Category | Stacks | Key Services |
+| :--- | :---: | :--- |
+| **Core Platform** | 9 (+ Host Dockhand) | `traefik` (v3.8), `traefik-manager`, `crowdsec`, `authentik`, `technitium`, `postgres` (PG18), `databasus`, `rustfs` (S3), `vaultwarden`, and host `dockhand` (+ HAOS `hawser`). |
+| **Observability & Diagnostics** | 10 | Full Grafana LGTM (`mimir`, `loki`, `tempo`, `alloy`, `grafana` 13.4), `prom-exporters` (6 exporters), `network-mon` (Speedtest, OpenSpeedTest, MyIP), `uptime-kuma` v2, `umami` v3, and `peanut`. |
+| **Household SaaS & Utilities** | 10 | `paperless` (OCR), `mealie`, `freshrss` (Release Sentinel), `reactive-resume`, `vikunja`, `searxng` (VPN), `changedetection`, `web-tools` (4 client-side WASM tools), `wyoming` (voice AI), and `whoami` (`me.205hlab.com`). |
+| **Media Automation & Delivery** | 5 | `jelly` (Jellyfin VAAPI + Seerr), `kavita`, `servarr` (`*arr` suite + Byparr), `downloaderr` (Gluetun + qBittorrent/qui + MeTube), and `tracearr` (TimescaleDB). |
 
 <details>
-<summary><strong>📈 Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
+<summary><strong>Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
 18 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five standardized Git Sync folders (each with a deterministic `hlab-folder-*` `_folder.json` and inline `README.md`):
@@ -240,7 +213,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 </details>
 
-#### 🏠 Household SaaS & Utilities
+#### Household SaaS & Utilities
 
 | Stack | Services & Engineering Notes | Route | Auth |
 | :--- | :--- | :--- | :--- |
@@ -255,7 +228,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | [`wyoming`](compose/wyoming/) | **Wyoming Whisper** (`base-int8` STT on `:10300`) + **Wyoming Piper** (`jarvis-medium` TTS on `:10200`) + **openWakeWord** (`hey_jarvis` on `:10400`) — Local CPU Jarvis voice pipeline offloaded from the HAOS appliance. | `${MNGT_IP}:10300`<br>`${MNGT_IP}:10200`<br>`${MNGT_IP}:10400` | MNGT VLAN TCP Only |
 | [`whoami`](compose/whoami/) | **whoami** — Hardened, zero-app-JS static personal portfolio (`nginx-unprivileged`, `read_only: true`, UID `101:101`, stealth Umami telemetry). | `me.205hlab.com` | Public ([ADR-008](docs/adr/ADR-008-self-hosted-public-portfolio-whoami.md)) |
 
-#### 🎬 Media Automation & Delivery
+#### Media Automation & Delivery
 
 | Stack | Services & Engineering Notes | Route | Auth |
 | :--- | :--- | :--- | :--- |
@@ -267,7 +240,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-## 🔒 Security Posture
+## Security Posture
 
 Security is handled in layers from the Cloudflare edge down to individual container definitions:
 
@@ -295,7 +268,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 205hlab/
@@ -316,9 +289,10 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 
 ---
 
-## 🚀 Operations, CI/CD & Backups
+## Operations, CI/CD & Backups
 
-### 🔄 Production CI/CD Pipeline (GitHub Actions & Dockhand GitOps)
+<a id="-production-cicd-pipeline-github-actions--dockhand-gitops"></a>
+### Production CI/CD Pipeline (GitHub Actions & Dockhand GitOps)
 
 ```mermaid
 flowchart LR
@@ -345,7 +319,7 @@ flowchart LR
 <a id="-manual-cli-deployment-fallback--disaster-recovery"></a>
 <a id="recommended-stack-startup-order"></a>
 <details>
-<summary><strong>🛠️ Manual CLI Bootstrap & Startup Order (Disaster Recovery Fallback)</strong></summary>
+<summary><strong>Manual CLI Bootstrap & Startup Order (Disaster Recovery Fallback)</strong></summary>
 <br/>
 
 If bootstrapping from a fresh Ubuntu Server install without Dockhand:
@@ -369,7 +343,7 @@ nano .env && docker compose up -d
 
 ---
 
-### 💾 Backup Strategy & Power Resilience
+### Backup Strategy & Power Resilience
 
 > Step-by-step restore commands and RPO/RTO targets are maintained in [**`docs/runbooks/disaster-recovery.md`**](docs/runbooks/disaster-recovery.md), [**`power-outage-and-storage-health.md`**](docs/runbooks/power-outage-and-storage-health.md), and [**`zfs-pool-recovery.md`**](docs/runbooks/zfs-pool-recovery.md).
 
@@ -380,7 +354,7 @@ nano .env && docker compose up -d
 
 ---
 
-## 👤 Author
+## Author
 
 <div align="center">
 
@@ -402,13 +376,13 @@ nano .env && docker compose up -d
 
 <br>
 
-### 🎓 About Me
+### About Me
 
 I am an undergraduate engineering student at the **Technical University of Cluj-Napoca (UTCN)** in the Faculty of Electronics, Telecommunications and Information Technology (**ETTI**), specializing in **Communications**. My coursework covers physical-layer communications, signal processing, networking protocols, and telecommunications systems.
 
 Outside of university, I spend my time building and operating **real Linux, networking, and container infrastructure**. For me, running a 24/7 production homelab is the best way to bridge academic theory with hands-on systems engineering—dealing with real constraints like RAM budgeting, silent disk corruption, DNS failover, TLS lifecycle automation, and disaster recovery drills.
 
-### 🧠 My Homelab Evolution (3–4 Years of Iteration)
+### My Homelab Evolution (3–4 Years of Iteration)
 
 While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is the result of 3–4 years of building, breaking, and iterating through different stacks in my homelab and virtualized test environments (documented in detail across [`docs/adr/`](docs/adr/README.md)):
 
@@ -423,7 +397,7 @@ While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is t
 - **Smart Home Fault Isolation (`Main-Server VM` → `Dedicated HAOS Appliance`):** After running Home Assistant inside a **VM on my main server** for years—where every host reboot or maintenance window took down apartment lighting and Zigbee sensors—I moved **Home Assistant OS (HAOS)**, the **NUT UPS server**, and the **auxiliary Technitium DNS replica** onto the dedicated, battery-backed **ASUS X540SA** appliance ([ADR-005](docs/adr/ADR-005-decouple-smart-home-haos-appliance.md)).
 - **Current Staging / R&D Lab:** In isolated VMs on separate test hardware, I actively experiment with **Kubernetes (K3s)**, **ArgoCD**, **HashiCorp Vault**, **Terraform**, and **Ansible**.
 
-### 🛠️ Technical Toolkit
+### Technical Toolkit
 
 | Area | Tools & Technologies |
 | :--- | :--- |
@@ -433,9 +407,17 @@ While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is t
 | **Identity & Databases** | Authentik (OIDC/OAuth2/ForwardAuth), FreeIPA, Active Directory, PostgreSQL 18, TimescaleDB, Valkey / Redis, Databasus |
 | **Observability & Virtualization** | Grafana Mimir, Grafana, Grafana Loki, Grafana Tempo, Grafana Alloy, Node/cAdvisor/ZFS/PG Exporters, Proxmox VE (KVM, LXC, PBS) |
 
-### 🎯 Looking for Opportunities
+### Looking for Opportunities
 
 I am actively looking for **Internships or Junior roles** in **DevOps, Infrastructure Engineering, Systems Administration, or Network/Cloud Engineering**. If you need someone who enjoys digging into how networks, Linux hosts, and containers work under the hood—feel free to reach out!
+
+---
+
+## Documentation Note
+
+All infrastructure, Compose manifests, configurations, and Architecture Decision Records in this repository are hand-engineered and operated in production; AI tooling is used strictly for formatting consistency and documentation drafting from the author's notes.
+
+---
 
 <div align="center">
 
@@ -445,6 +427,6 @@ I am actively looking for **Internships or Junior roles** in **DevOps, Infrastru
 <br>
 
 **License:** [MIT](LICENSE) · © 2026 [Vajda Ervin-Olivér](https://github.com/Dr20Ervin)  
-*If you found this repository useful or interesting, consider giving it a ⭐!*
+*If you found this repository useful or interesting, consider giving it a star.*
 
 </div>
