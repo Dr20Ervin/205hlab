@@ -10,7 +10,7 @@ Rather than recording only *what* is deployed, each ADR captures the real-world 
 
 ---
 
-## 📜 ADR Lifecycle & Governance
+## ADR Lifecycle & Governance
 
 `205hlab` follows a **Hybrid MADR (Markdown Any Decision Records) + Michael Nygard** format paired with an **Immutable Snapshot Policy**:
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ---
 
-## 🗂️ Architecture Decision Log
+## Architecture Decision Log
 
 | ID | Title | Domain | Status | Date |
 | :--- | :--- | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ flowchart LR
 
 ---
 
-## 📋 Hybrid ADR Template (Copy for `ADR-008+`)
+## Hybrid ADR Template (Copy for New ADRs)
 
 ```markdown
 # ADR-XXX: [Imperative Decision Title]

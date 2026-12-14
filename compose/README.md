@@ -3,17 +3,17 @@
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
 [![Stacks](https://img.shields.io/badge/Production%20Stacks-34%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
-[![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#-network-topology--microsegmentation)
-[![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#-production-engineering-standards)
+[![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#network-topology--microsegmentation)
+[![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
-[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--012-blue?style=for-the-badge)](../docs/adr/README.md)
-[![Runbooks](https://img.shields.io/badge/Operations-5%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
+[![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--013-blue?style=for-the-badge)](../docs/adr/README.md)
+[![Runbooks](https://img.shields.io/badge/Operations-6%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory houses the **34 production Docker Compose stacks** powering the `205hlab` bare-metal infrastructure. Every stack is engineered as an autonomous, self-contained unit adhering to uniform DevOps standards: strict cgroup resource constraints, standardized healthchecks, isolated bridge networks, centralized persistence, and zero-trust edge authentication.
+This directory holds the **34 production Docker Compose stacks** running on the `205hlab` Ubuntu Server host. Each stack enforces explicit cgroup CPU/RAM limits, container healthchecks, scoped bridge networks, centralized persistence, and Authentik edge authentication.
 
 ---
 
-## 📑 Master Stack Catalog
+## Master Stack Catalog
 
 | Stack | Category | Primary Ingress URL | Auth Model | Data & Persistence | Dedicated Runbook |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -54,16 +54,16 @@ This directory houses the **34 production Docker Compose stacks** powering the `
 
 ---
 
-## 🏗️ Cross-Stack Architecture & Dependency Graph
+## Cross-Stack Architecture & Dependency Graph
 
 The stacks operate in a layered topology where foundational services (Ingress, DNS, IAM, and Databases) provision shared capabilities to application workloads:
 
 ```mermaid
 flowchart TD
     subgraph Layer0["Tier 0: Edge Ingress & Network Hardening"]
-        Traefik["traefik (v3.8.0)\nEdge Proxy & ACME TLS"]
-        TraefikManager["traefik-manager (1.16.0)\nTraefik Web UI & Log Analytics"]
-        CrowdSec["crowdsec (v1.7.8)\nBehavioral IPS & LAPI"]
+        Traefik["traefik (v3.8.2)\nEdge Proxy & ACME TLS"]
+        TraefikManager["traefik-manager (1.16.2)\nTraefik Web UI & Log Analytics"]
+        CrowdSec["crowdsec (v1.8.3)\nBehavioral IPS & LAPI"]
         Technitium["technitium (15.6.2)\nSplit-Horizon Authoritative DNS"]
         TraefikManager -->|Internal API :8081| Traefik
         Traefik <-->|Stream Bouncer :8080| CrowdSec
@@ -72,8 +72,8 @@ flowchart TD
     subgraph Layer1["Tier 1: Identity & Centralized State"]
         Authentik["authentik (2026.11.0)\nCentralized OIDC & ForwardAuth"]
         Postgres["postgres (18.3)\nCentralized DB with Checksums"]
-        Databasus["databasus (v3.65.0)\nBackups & databasus-verifier Agent"]
-        RustFS["rustfs (1.0.5)\nCentralized S3 Object Storage (BinPool)"]
+        Databasus["databasus (v3.79.0)\nBackups & databasus-verifier Agent"]
+        RustFS["rustfs (1.0.7)\nCentralized S3 Object Storage (BinPool)"]
         Vaultwarden["vaultwarden (1.37.5)\nInternal Password & API Vault"]
         Timescale["tracearr-timescaledb\nTimescaleDB HA Cluster"]
         Postgres -.->|Daily Backups| Databasus
@@ -87,11 +87,11 @@ flowchart TD
         Exporters["prom-exporters\n(Node, cAdvisor, ZFS, S.M.A.R.T.)"]
         Loki["loki (3.7.11)\nSSD TSDB + RAM tmpfs WAL"]
         Tempo["tempo (3.1.1)\nSSD Trace Store (7d, No Kafka)"]
-        Alloy["alloy (v1.22.0)\nLogs + 21 Metric Scrapes + OTel Traces"]
-        Grafana["grafana (13.3.2)\nTelemetry Dashboards"]
+        Alloy["alloy (v1.22.1)\nLogs + 21 Metric Scrapes + OTel Traces"]
+        Grafana["grafana (13.4.0)\nTelemetry Dashboards"]
         UptimeKuma["uptime-kuma (v2)\nMariaDB & Ingress Sentinel"]
         Umami["umami (v3)\nPrivacy Analytics & Collector"]
-        PeaNUT["peanut (latest)\nReal-Time NUT UPS UI"]
+        PeaNUT["peanut (6.2.0)\nReal-Time NUT UPS UI"]
         Exporters -->|Scrape| Alloy
         UptimeKuma -.->|Metrics| Alloy
         PeaNUT -.->|Metrics| Alloy
@@ -149,7 +149,7 @@ flowchart TD
 
 ---
 
-## 🔒 Two-Tier Authentication Strategy
+## Two-Tier Authentication Strategy
 
 Every container in this repository follows a strict access hierarchy defined in [`compose/authentik/`](authentik/README.md):
 
@@ -180,7 +180,7 @@ Every container in this repository follows a strict access hierarchy defined in 
 
 ---
 
-## 🌐 Network Topology & Microsegmentation
+## Network Topology & Microsegmentation
 
 Containers never share a single flat Docker bridge network. Instead, external bridge networks segregate distinct architectural responsibilities:
 
@@ -196,7 +196,7 @@ Containers never share a single flat Docker bridge network. Instead, external br
 
 ---
 
-## 🛡️ Production Engineering Standards
+## Production Engineering Standards
 
 All 34 compose stacks enforce standardized operational rules:
 
@@ -224,7 +224,7 @@ All 34 compose stacks enforce standardized operational rules:
 
 ---
 
-## 🚀 Standard Operating Procedures (SOP)
+## Standard Operating Procedures (SOP)
 
 ### 1. Primary Lifecycle: Automated CI/CD (GitHub Actions + Dockhand GitOps)
 
@@ -311,6 +311,6 @@ docker compose down --remove-orphans
 
 #### D. Database & Data Backup Runbook
 
-- **PostgreSQL Databases & Automated Restore Verification:** Backed up automatically via **Databasus** (`databasus.internal.205hlab.com`) in [`compose/databasus/`](databasus/), which schedules daily `pg_dump` jobs onto dedicated datasets on OpenZFS mirror pool **`BinPool`** (`${DATABASUS_BACKUP}`) alongside an official containerized **`databasus-verifier`** agent (`./verification-agent run`) that validates restores into ephemeral containers after each backup (**RPO:** `24h` · **Target RTO:** `< 15m` single DB / `< 30m` full cluster). Database dumps are manually replicated from `BinPool` to secondary offline LAN storage. See [**`docs/runbooks/disaster-recovery.md`**](../docs/runbooks/disaster-recovery.md) for verification checks, single-DB rollbacks, and cold bare-metal recovery procedures.
-- **Critical State & Appliance Configs:** High-value documents (Paperless-ngx `media/`), appliance snapshots (OpenWrt `.tar.gz`, HAOS `.tar`, Technitium `.zip`), and Dockhand state (`/app/data` + master encryption key) are backed up to `BinPool` and copied to secondary LAN devices as part of the intermediate data protection posture.
-- **Storage Roadmap:** Future expansion will introduce an upgraded OpenZFS pool and a fully automated 3-2-1 backup pipeline (local SSD $\rightarrow$ mechanical ZFS pool `BinPool` $\rightarrow$ encrypted offsite cloud storage).
+- **Automated Database Backups & Restore Verification (`24h RPO`):** **Databasus** (`databasus.internal.205hlab.com` in [`compose/databasus/`](databasus/)) runs nightly encrypted backups across PostgreSQL 18 (`postgres_network`), MariaDB 11.6 (`uptime-kuma-db`), and TimescaleDB (`tracearr-db`, via `db_backup`), writing directly to the versioned `databasus-backups` bucket on **RustFS** (`BinPool/rustfs` over `s3_network`). After each PostgreSQL dump, **`databasus-verifier`** (`./verification-agent run`) restores the archive into an ephemeral PostgreSQL 18 container to verify schemas and row counts (**Target RTO:** `< 15m` single DB / `< 30m` full cluster). See [**`docs/runbooks/disaster-recovery.md`**](../docs/runbooks/disaster-recovery.md) for verification checks, single-DB rollbacks, and cold bare-metal recovery procedures.
+- **Automated Volume & State Backups (Dockhand Restic → RustFS S3):** **19 scheduled, encrypted Restic jobs** (`Keep 7d/4w/6m`, staggered 03:30–05:15 AM with monthly prune and integrity checks) snapshot stateful non-database volumes (`dockhand-data`, `vaultwarden-data`, `paperless` `/media`, `mealie`, `vikunja`, `authentik`, `technitium`, `databasus`, `kavita`, `seerr`, `grafana`, `uptime-kuma`, and related app state) into the `dockhand-backups` bucket on **RustFS** ([ADR-009](../docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md)).
+- **Appliance Exports & Remaining 3-2-1 Step:** OpenWrt `.tar.gz`, HAOS `.tar`, and Technitium `.zip` exports are archived alongside offline copies. With database and volume backups standardized on encrypted RustFS S3 buckets on `BinPool/rustfs`, the remaining 3-2-1 step is adding scheduled offsite bucket replication (`rclone` / RustFS Bucket Replication) to Backblaze B2 or Cloudflare R2.
