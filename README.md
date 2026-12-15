@@ -274,9 +274,10 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 205hlab/
 ├── .github/
 │   ├── scripts/                          # CI helpers (prepare-test-env.py, validate-dashboards.py, validate-alerts.py)
-│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, validate-alerts, link-checker, gitleaks)
+│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, validate-alerts, link-checker, lint-automation, gitleaks)
 │   ├── DISCUSSION_TEMPLATE/              # GitHub Discussions forms (Q&A, Ideas, General, Show & Tell)
-│   └── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Issue forms, Discussions chooser config & PR template
+│   ├── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Issue forms, Discussions chooser config & PR template
+│   └── renovate.json                     # Renovate config (weekly review-gated Docker Compose & GitHub Actions PRs)
 ├── archived/                             # Retired stacks preserved for reference (compose/prometheus/, compose/scrutiny/)
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
 ├── compose/                              # 34 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
@@ -315,6 +316,7 @@ flowchart LR
 
 1. **Continuous Integration ([`validate-compose.yml`](.github/workflows/validate-compose.yml), [`validate-dashboards.yml`](.github/workflows/validate-dashboards.yml), [`validate-alerts.yml`](.github/workflows/validate-alerts.yml)):** On every push or PR touching `compose/**`, GitHub Actions discovers all stack folders, generates mock environment variables from each stack's `example.env`, and runs `docker compose config --quiet` to catch YAML syntax errors or missing variable references before merge. Changes under `grafana-dashboards/**` run [`validate-dashboards.py`](.github/scripts/validate-dashboards.py) to enforce Git Sync schema and taxonomy rules, and changes under `compose/grafana/provisioning/alerting/**` run [`validate-alerts.py`](.github/scripts/validate-alerts.py) plus `mimirtool rules check` to validate all 21 Mimir/Loki alert rules and Discord routing policies.
 2. **GitOps Deployment (Dockhand):** Dockhand on the primary Ubuntu server polls `main`, injects encrypted credentials from its internal vault, and updates modified stacks. The auxiliary HAOS laptop is linked via a **Hawser agent** strictly for container status/log monitoring (HAOS manages its own add-on lifecycle natively).
+3. **Automated Dependency Tracking ([`renovate.json`](.github/renovate.json)):** **Renovate** runs weekly on Monday mornings (`Europe/Bucharest`) across pinned `compose/*/compose.yaml` images and `.github/workflows/*.yml` actions with `automerge: false` globally so Dockhand GitOps stays strictly review-gated. Routine minor/patch updates and GitHub Actions are grouped into single weekly PRs, while major bumps and 8 critical services (`postgres`, `authentik`, `rustfs`, `mimir`, `loki`, `tempo`, `traefik`, `technitium`) are isolated into dedicated PRs with Databasus snapshot reminders. Rolling `:latest` and partial-tag images remain managed directly by Dockhand.
 
 <a id="-manual-cli-deployment-fallback--disaster-recovery"></a>
 <a id="recommended-stack-startup-order"></a>
@@ -402,7 +404,7 @@ While `205hlab` represents my current bare-metal Ubuntu Server baseline, it is t
 | Area | Tools & Technologies |
 | :--- | :--- |
 | **Linux & Storage** | Ubuntu Server LTS, Debian, OpenZFS, TrueNAS Core/SCALE, systemd, Bash scripting, S.M.A.R.T. & UPS (NUT) monitoring |
-| **Containers & CI/CD** | Docker, Docker Compose v2, GitHub Actions, Dockhand GitOps, Kubernetes (K3s in staging), Terraform & Ansible (learning/lab) |
+| **Containers & CI/CD** | Docker, Docker Compose v2, GitHub Actions, Renovate, Dockhand GitOps, Kubernetes (K3s in staging), Terraform & Ansible (learning/lab) |
 | **Networking & Security** | OpenWrt, VLANs, `iptables`/`nftables`, WireGuard (Gluetun), Traefik v3, Cloudflare (WAF, CDN, DNS-01 ACME), Technitium DNS, BIND9 |
 | **Identity & Databases** | Authentik (OIDC/OAuth2/ForwardAuth), FreeIPA, Active Directory, PostgreSQL 18, TimescaleDB, Valkey / Redis, Databasus |
 | **Observability & Virtualization** | Grafana Mimir, Grafana, Grafana Loki, Grafana Tempo, Grafana Alloy, Node/cAdvisor/ZFS/PG Exporters, Proxmox VE (KVM, LXC, PBS) |
