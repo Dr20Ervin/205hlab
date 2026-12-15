@@ -104,7 +104,7 @@ jobs:
                 status="✅ Clean"
               fi
 
-              printf '| `%s` | %s | %s | %s |\n' "${image}" "${crit_count}" "${high_count}" "${status}" >> "${GITHUB_STEP_SUMMARY}"
+              printf "| \`%s\` | %s | %s | %s |\n" "${image}" "${crit_count}" "${high_count}" "${status}" >> "${GITHUB_STEP_SUMMARY}"
             else
               skipped_images=$((skipped_images + 1))
               err_msg=$(head -c 300 "${err_file}" | tr '\n' ' ')
@@ -115,7 +115,7 @@ jobs:
                 status="⚠️ Scan Error"
                 echo "::warning::Failed to scan ${image}; continuing (${err_msg})"
               fi
-              printf '| `%s` | — | — | %s |\n' "${image}" "${status}" >> "${GITHUB_STEP_SUMMARY}"
+              printf "| \`%s\` | — | — | %s |\n" "${image}" "${status}" >> "${GITHUB_STEP_SUMMARY}"
             fi
           done
 
