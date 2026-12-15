@@ -1,0 +1,67 @@
+name: "Validate Grafana Alloy"
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "compose/alloy/**"
+      - ".github/workflows/validate-alloy.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "compose/alloy/**"
+      - ".github/workflows/validate-alloy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: "Validate Alloy River Configs"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Resolve Pinned Alloy Image"
+        id: alloy-image
+        run: |
+          image=$(python3 -c '
+          import re
+          with open("compose/alloy/compose.yaml", "r", encoding="utf-8") as f:
+              for line in f:
+                  m = re.match(r"^\s*image:\s*(\S+)", line)
+                  if m:
+                      print(m.group(1))
+                      break
+          ')
+          if [ -z "$image" ]; then
+            echo "Could not resolve grafana/alloy image from compose/alloy/compose.yaml" >&2
+            exit 1
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "Using pinned Alloy image: $image"
+
+      - name: "Check Alloy Config Formatting (fmt --test)"
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/compose/alloy/config:/etc/alloy/alloy.d:ro" \
+            "${{ steps.alloy-image.outputs.image }}" \
+            fmt --test /etc/alloy/alloy.d/
+
+      - name: "Validate Alloy River Configs (validate)"
+        run: |
+          docker run --rm \
+            -e DOCKHAND_API_KEY=ci-dummy-dockhand-key \
+            -e HASS_API_TOKEN=ci-dummy-hass-token \
+            -e HAOS_EXPORTER_USER=ci-dummy-user \
+            -e HAOS_EXPORTER_PASSWORD=ci-dummy-password \
+            -v "${{ github.workspace }}/compose/alloy/config:/etc/alloy/alloy.d:ro" \
+            "${{ steps.alloy-image.outputs.image }}" \
+            validate /etc/alloy/alloy.d/
