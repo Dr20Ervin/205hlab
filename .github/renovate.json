@@ -8,8 +8,10 @@
     "before 5am on monday"
   ],
   "automerge": false,
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Dependency Dashboard",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency Dashboard"
+  },
   "prConcurrentLimit": 10,
   "prHourlyLimit": 5,
   "ignorePaths": [
@@ -75,19 +77,19 @@
       "description": "Group routine minor and patch Docker Compose updates into a single weekly PR",
       "matchManagers": ["docker-compose"],
       "matchUpdateTypes": ["minor", "patch"],
-      "excludePackageNames": [
-        "docker.io/library/postgres",
-        "ghcr.io/goauthentik/server",
-        "rustfs/rustfs",
-        "docker.io/grafana/mimir",
-        "docker.io/grafana/loki",
-        "docker.io/grafana/tempo",
-        "docker.io/library/traefik",
-        "docker.io/technitium/dns-server"
-      ],
       "groupName": "docker-compose minor/patch dependencies",
       "groupSlug": "docker-compose-minor-patch",
-      "labels": ["dependencies", "docker"]
+      "labels": ["dependencies", "docker"],
+      "matchPackageNames": [
+        "!docker.io/library/postgres",
+        "!ghcr.io/goauthentik/server",
+        "!rustfs/rustfs",
+        "!docker.io/grafana/mimir",
+        "!docker.io/grafana/loki",
+        "!docker.io/grafana/tempo",
+        "!docker.io/library/traefik",
+        "!docker.io/technitium/dns-server"
+      ]
     }
   ]
 }
