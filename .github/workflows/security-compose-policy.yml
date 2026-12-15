@@ -1,0 +1,63 @@
+name: "Security: Compose Policy & Trivy IaC"
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "compose/**"
+      - "!compose/archived/**"
+      - ".github/workflows/security-compose-policy.yml"
+      - ".github/scripts/check-compose-policy.py"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "compose/**"
+      - "!compose/archived/**"
+      - ".github/workflows/security-compose-policy.yml"
+      - ".github/scripts/check-compose-policy.py"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compose-policy:
+    name: "Custom Compose Hardening Policy"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "Install PyYAML"
+        run: pip install --quiet pyyaml
+
+      - name: "Run Compose Hardening & Parity Policy Checks"
+        run: python3 .github/scripts/check-compose-policy.py
+
+  trivy-iac:
+    name: "Trivy IaC Misconfiguration Scan"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Run Trivy Config Scan on Compose Stacks"
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "config"
+          scan-ref: "compose"
+          skip-dirs: "compose/archived"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
+          format: "table"
