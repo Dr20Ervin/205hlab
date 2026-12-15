@@ -51,9 +51,10 @@ jobs:
       - name: "Check Alloy Config Formatting (fmt --test)"
         run: |
           docker run --rm \
+            --entrypoint sh \
             -v "${{ github.workspace }}/compose/alloy/config:/etc/alloy/alloy.d:ro" \
             "${{ steps.alloy-image.outputs.image }}" \
-            fmt --test /etc/alloy/alloy.d/
+            -c 'set -e; for f in /etc/alloy/alloy.d/*.alloy; do echo "Checking $f"; alloy fmt --test "$f"; done'
 
       - name: "Validate Alloy River Configs (validate)"
         run: |
