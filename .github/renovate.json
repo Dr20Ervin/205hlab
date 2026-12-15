@@ -1,0 +1,93 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Bucharest",
+  "schedule": [
+    "before 5am on monday"
+  ],
+  "automerge": false,
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Dependency Dashboard",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 5,
+  "ignorePaths": [
+    "archived/**"
+  ],
+  "docker-compose": {
+    "managerFilePatterns": [
+      "/^compose/[^/]+/compose\\.ya?ml$/"
+    ]
+  },
+  "github-actions": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Ignore non-standard, composite, or partial-tag images managed directly by Dockhand",
+      "matchManagers": ["docker-compose"],
+      "matchPackageNames": [
+        "docker.io/valkey/valkey",
+        "docker.io/library/docker",
+        "docker.io/library/mariadb",
+        "docker.io/louislam/uptime-kuma",
+        "timescale/timescaledb-ha",
+        "docker.io/openspeedtest/latest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Group all GitHub Actions updates into a single weekly PR",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions dependencies",
+      "groupSlug": "github-actions",
+      "labels": ["dependencies", "ci"]
+    },
+    {
+      "description": "Isolate critical stateful, IAM, ingress, and DNS services into dedicated PRs",
+      "matchManagers": ["docker-compose"],
+      "matchPackageNames": [
+        "docker.io/library/postgres",
+        "ghcr.io/goauthentik/server",
+        "rustfs/rustfs",
+        "docker.io/grafana/mimir",
+        "docker.io/grafana/loki",
+        "docker.io/grafana/tempo",
+        "docker.io/library/traefik",
+        "docker.io/technitium/dns-server"
+      ],
+      "groupName": null,
+      "separateMajorMinor": true,
+      "labels": ["dependencies", "docker", "critical-service"],
+      "prBodyNotes": [
+        "⚠️ **Critical Service Upgrade:** Take a **Databasus snapshot** and verify upstream breaking changes before merging to `main` (merge triggers Dockhand GitOps)."
+      ]
+    },
+    {
+      "description": "Isolate major updates for all remaining Docker Compose images",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "labels": ["dependencies", "docker", "major-update"]
+    },
+    {
+      "description": "Group routine minor and patch Docker Compose updates into a single weekly PR",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "excludePackageNames": [
+        "docker.io/library/postgres",
+        "ghcr.io/goauthentik/server",
+        "rustfs/rustfs",
+        "docker.io/grafana/mimir",
+        "docker.io/grafana/loki",
+        "docker.io/grafana/tempo",
+        "docker.io/library/traefik",
+        "docker.io/technitium/dns-server"
+      ],
+      "groupName": "docker-compose minor/patch dependencies",
+      "groupSlug": "docker-compose-minor-patch",
+      "labels": ["dependencies", "docker"]
+    }
+  ]
+}
