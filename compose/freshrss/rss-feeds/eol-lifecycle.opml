@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opml xmlns:frss="https://freshrss.org/opml" version="2.0">
+  <head>
+    <title>205hlab - EOL &amp; Lifecycle</title>
+  </head>
+  <body>
+    <outline text="205hlab - EOL &amp; Lifecycle" frss:opmlUrl="https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/freshrss/rss-feeds/eol-lifecycle.opml">
+      <outline type="rss" text="EOL lifecycle for Ubuntu" title="EOL lifecycle for Ubuntu" xmlUrl="https://endoflife.date/ubuntu.atom" htmlUrl="https://endoflife.date/ubuntu"/>
+      <outline type="rss" text="EOL lifecycle for PostgreSQL" title="EOL lifecycle for PostgreSQL" xmlUrl="https://endoflife.date/postgresql.atom" htmlUrl="https://endoflife.date/postgresql" icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/postgres.svg" favicon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/postgres.svg" frss:icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/postgres.svg"/>
+      <outline type="rss" text="EOL lifecycle for MariaDB" title="EOL lifecycle for MariaDB" xmlUrl="https://endoflife.date/mariadb.atom" htmlUrl="https://endoflife.date/mariadb" icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/mariadb.svg" favicon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/mariadb.svg" frss:icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/mariadb.svg"/>
+      <outline type="rss" text="EOL lifecycle for OpenWrt" title="EOL lifecycle for OpenWrt" xmlUrl="https://endoflife.date/openwrt.atom" htmlUrl="https://endoflife.date/openwrt"/>
+      <outline type="rss" text="EOL lifecycle for Traefik" title="EOL lifecycle for Traefik" xmlUrl="https://endoflife.date/traefik.atom" htmlUrl="https://endoflife.date/traefik" icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/traefik.svg" favicon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/traefik.svg" frss:icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/traefik.svg"/>
+      <outline type="rss" text="EOL lifecycle for Grafana" title="EOL lifecycle for Grafana" xmlUrl="https://endoflife.date/grafana.atom" htmlUrl="https://endoflife.date/grafana" icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/grafana.svg" favicon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/grafana.svg" frss:icon="https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/grafana.svg"/>
+      <outline type="rss" text="EOL lifecycle for Docker Engine" title="EOL lifecycle for Docker Engine" xmlUrl="https://endoflife.date/docker-engine.atom" htmlUrl="https://endoflife.date/docker-engine"/>
+    </outline>
+  </body>
+</opml>
