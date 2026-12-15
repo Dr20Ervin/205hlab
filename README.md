@@ -7,6 +7,7 @@
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
 [![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
+[![CI: Validate Alloy](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alloy.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alloy.yml)
 [![Security: Gitleaks](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml)
 [![Docs: Link Checker](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml)
 
