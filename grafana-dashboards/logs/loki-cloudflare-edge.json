@@ -32,6 +32,20 @@
         "includeVars": true,
         "keepTime": true,
         "tags": [
+          "svc:cloudflare"
+        ],
+        "targetBlank": false,
+        "title": "Cloudflare LGTM",
+        "tooltip": "Jump to Cloudflare Metrics, Logs, and Traces preserving time range",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
           "svc:traefik"
         ],
         "targetBlank": false,
@@ -316,7 +330,7 @@
               "type": "loki",
               "uid": "${DS_LOKI}"
             },
-            "expr": "sum(count_over_time({job=\"cloudflare\"} |= \"traceid\" [$__interval]))",
+            "expr": "sum(count_over_time({job=\"cloudflare\"} |~ \"(?i)trace_?id\" [$__interval]))",
             "queryType": "range",
             "refId": "A"
           }
@@ -457,7 +471,6 @@
       "logs",
       "security",
       "edge",
-      "cloudflare",
       "custom",
       "production",
       "svc:cloudflare"
@@ -506,9 +519,14 @@
               "selected": false,
               "text": "info",
               "value": "info"
+            },
+            {
+              "selected": false,
+              "text": "debug",
+              "value": "debug"
             }
           ],
-          "query": "error,warn,info",
+          "query": "error,warn,info,debug",
           "type": "custom"
         },
         {
