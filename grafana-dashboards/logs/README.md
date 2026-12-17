@@ -31,6 +31,7 @@ flowchart LR
 
 | Dashboard | UID (`metadata.name`) | Datasource | Primary SLIs / Signals | Tags |
 | :--- | :--- | :--- | :--- | :--- |
+| [**Loki — Cloudflare Edge & Workers Logs**](./loki-cloudflare-edge.json) | `hlab-logs-cloudflare-edge` | Loki (`loki`) | Cloudflare OTLP log streams, errors/warnings, traced events (`trace_id`), level volume | `logs`, `security`, `edge`, `custom`, `production`, `svc:cloudflare` |
 | [**Loki — Security & Ingress Logs**](./loki-security-ingress.json) | `hlab-logs-security-ingress` | Loki (`loki`) | Traefik JSON access logs (`4xx`/`5xx`, routers, client IPs, `trace_id`), CrowdSec bans, Authentik errors | `logs`, `security`, `edge`, `custom`, `production`, `svc:traefik`, `svc:authentik` |
 | [**Loki — Platform & Host Logs**](./loki-platform-host.json) | `hlab-logs-platform-host` | Loki (`loki`) | PG18 warnings, Databasus + `databasus-verifier`, RustFS `warn`/`error`, Ubuntu `journald` | `logs`, `hardware`, `compute`, `custom`, `production`, `svc:host` |
 
