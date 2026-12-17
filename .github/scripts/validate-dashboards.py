@@ -62,7 +62,7 @@ DOMAIN_TAGS = {
 }
 ORIGIN_TAGS = {"custom", "community-tuned", "upstream-unmodified"}
 MATURITY_TAGS = {"production", "draft"}
-SERVICE_TAGS = {"svc:traefik", "svc:authentik", "svc:host"}
+SERVICE_TAGS = {"svc:traefik", "svc:authentik", "svc:host", "svc:cloudflare"}
 ALL_APPROVED_TAGS = (
     SIGNAL_TAGS | DOMAIN_TAGS | ORIGIN_TAGS | MATURITY_TAGS | SERVICE_TAGS
 )
