@@ -54,6 +54,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_network
+      # Alloy Web UI (internal)
       - traefik.http.services.alloy_web.loadBalancer.server.port=12345
       - traefik.http.routers.alloy_http.service=alloy_web
       - "traefik.http.routers.alloy_http.rule=Host(`alloy.internal.${FQDN:?FQDN Not defined}`)"
@@ -64,6 +65,22 @@ services:
       - traefik.http.routers.alloy_https.tls=true
       - traefik.http.routers.alloy_https.tls.certresolver=cloudflare
       - traefik.http.routers.alloy_https.middlewares=authentik@docker
+      # Cloudflare OTLP Logs receiver (HTTPS-only; BasicAuth via Dockhand vault)
+      - traefik.http.services.alloy_cf_otlp.loadBalancer.server.port=14318
+      - traefik.http.routers.alloy_cf_otlp.service=alloy_cf_otlp
+      - "traefik.http.routers.alloy_cf_otlp.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && PathPrefix(`/v1/logs`)"
+      - traefik.http.routers.alloy_cf_otlp.entrypoints=websecure
+      - traefik.http.routers.alloy_cf_otlp.tls=true
+      - traefik.http.routers.alloy_cf_otlp.tls.certresolver=cloudflare
+      - traefik.http.routers.alloy_cf_otlp.middlewares=cf_otlp_ratelimit@docker,cf_otlp_limit@docker,cf_otlp_auth@docker
+      # Rate limit & payload cap run before bcrypt auth to prevent CPU/body DoS
+      - traefik.http.middlewares.cf_otlp_ratelimit.ratelimit.average=20
+      - traefik.http.middlewares.cf_otlp_ratelimit.ratelimit.burst=50
+      - traefik.http.middlewares.cf_otlp_ratelimit.ratelimit.period=1s
+      - traefik.http.middlewares.cf_otlp_limit.buffering.maxRequestBodyBytes=5242880
+      # BasicAuth verified against Cloudflare Custom Authorization header (stripped before forwarding)
+      - traefik.http.middlewares.cf_otlp_auth.basicauth.users=${CF_OTLP_BASICAUTH:?CF_OTLP_BASICAUTH Not defined}
+      - traefik.http.middlewares.cf_otlp_auth.basicauth.removeHeader=true
 
 networks:
   monitoring_network:
