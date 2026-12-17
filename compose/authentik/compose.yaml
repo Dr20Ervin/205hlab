@@ -7,14 +7,16 @@ services:
     container_name: authentik-server
     command: server
     deploy:
-          resources:
-            limits:
-              cpus: '2.0'
-              memory: 2G
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
     environment:
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY Not defined}
-      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-true}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-false}
       - AUTHENTIK_ERROR_REPORTING__SEND_PII=false
+      - AUTHENTIK_DISABLE_STARTUP_ANALYTICS=true
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
       - AUTHENTIK_ERROR_REPORTING__OTEL_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://alloy:4318}
       - AUTHENTIK_ERROR_REPORTING__SAMPLE_RATE=${OTEL_SAMPLE_RATE:-1.0}
       - AUTHENTIK_POSTGRESQL__HOST=${DATABASE_HOST:?DATABASE_HOST Not defined}
@@ -75,14 +77,16 @@ services:
     container_name: authentik-worker
     command: worker
     deploy:
-          resources:
-            limits:
-              cpus: '1.0'
-              memory: 1G
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
     environment:
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY Not defined}
-      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-true}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=${ERROR_REPORTING_ENABLED:-false}
       - AUTHENTIK_ERROR_REPORTING__SEND_PII=false
+      - AUTHENTIK_DISABLE_STARTUP_ANALYTICS=true
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
       - AUTHENTIK_ERROR_REPORTING__OTEL_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://alloy:4318}
       - AUTHENTIK_ERROR_REPORTING__SAMPLE_RATE=${OTEL_SAMPLE_RATE:-1.0}
       - AUTHENTIK_POSTGRESQL__HOST=${DATABASE_HOST:?DATABASE_HOST Not defined}
@@ -117,7 +121,7 @@ networks:
   traefik_network:
     external: true
   postgres_network:
-     external: true 
+    external: true
   monitoring_network:
     external: true
 
