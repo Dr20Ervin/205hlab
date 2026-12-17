@@ -1,0 +1,56 @@
+// Receive OTLP HTTP logs pushed from Cloudflare via Traefik (otlp-cf.<FQDN>/v1/logs -> :14318)
+otelcol.receiver.otlp "cloudflare_logs" {
+	http {
+		endpoint = "0.0.0.0:14318"
+	}
+
+	output {
+		logs = [otelcol.processor.batch.cloudflare_logs.input]
+	}
+}
+
+otelcol.processor.batch "cloudflare_logs" {
+	timeout         = "5s"
+	send_batch_size = 512
+
+	output {
+		logs = [otelcol.exporter.loki.cloudflare.input]
+	}
+}
+
+otelcol.exporter.loki "cloudflare" {
+	forward_to = [loki.process.cloudflare_logs.receiver]
+}
+
+// Enforce 205hlab 5-label budget (host, job, service, level) on converted OTLP log entries
+loki.process "cloudflare_logs" {
+	stage.label_drop {
+		values = ["exporter"]
+	}
+
+	stage.static_labels {
+		values = {
+			job     = "cloudflare",
+			service = "cloudflare",
+		}
+	}
+
+	stage.json {
+		expressions = {
+			severity = "severity",
+		}
+	}
+
+	stage.template {
+		source   = "level"
+		template = "{{ $s := lower .severity }}{{ if regexMatch \"^(err|fatal|crit|emerg|alert)\" $s }}error{{ else if regexMatch \"^warn\" $s }}warn{{ else if regexMatch \"^(debug|trace)\" $s }}debug{{ else }}info{{ end }}"
+	}
+
+	stage.labels {
+		values = {
+			level = "",
+		}
+	}
+
+	forward_to = [loki.write.default.receiver]
+}
