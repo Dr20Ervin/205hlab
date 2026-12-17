@@ -6,6 +6,7 @@
 [![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A9009-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)
 
 > **Web UI (Component Graph):** `https://alloy.internal.205hlab.com` *(LAN-only + Authentik ForwardAuth)*  
+> **Cloudflare OTLP Endpoint:** `https://otlp-cf.205hlab.com/v1/logs` *(HTTPS + Traefik BasicAuth → `:14318`)*  
 > **Internal Metrics Endpoint:** `http://alloy:12345/metrics` *(Docker `monitoring_network`)*  
 > **Loki Target:** `http://loki:3100/loki/api/v1/push` (`5s` / `1MiB` batching)  
 > **Mimir Target:** `http://mimir:9009/api/v1/push` (`remote_write`)  
@@ -13,7 +14,7 @@
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`ADR-012`](../../docs/adr/ADR-012-lightweight-tempo-otel-tracing.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana Tempo`](../tempo/README.md) · [`Grafana`](../grafana/README.md)
 
-**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`, `traces_tempo.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), scrapes all 21 Prometheus metric targets for [`compose/mimir`](../mimir/README.md), and tail-samples OTLP traces for [`compose/tempo`](../tempo/README.md).
+**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `logs_cloudflare.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`, `traces_tempo.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), scrapes all 21 Prometheus metric targets for [`compose/mimir`](../mimir/README.md), and tail-samples OTLP traces for [`compose/tempo`](../tempo/README.md).
 
 ---
 
@@ -26,8 +27,10 @@
 │ 1. logs_traefik.alloy  ──► /var/log/traefik/access.log:ro (UTC JSON)   │
 │ 2. logs_docker.alloy   ──► /var/run/docker.sock:ro (loki.enable=true)  │
 │                            • RustFS filtered to warn/error/fatal only   │
-│ 3. logs_journald.alloy ──► /var/log/journal:ro (ssh, sudo, docker,      │
-│                            zfs/zed, nut/upsmon, kernel)                 │
+│ 3. logs_journald.alloy   ──► /var/log/journal:ro (ssh, sudo, docker,    │
+│                              zfs/zed, nut/upsmon, kernel)               │
+│ 4. logs_cloudflare.alloy ──► OTLP HTTP (:14318) via Traefik BasicAuth   │
+│                              (otlp-cf.<FQDN>/v1/logs → Loki normalized) │
 └──────────────────────────────────┬──────────────────────────────────────┘
                                    ▼
                      [ targets.alloy (loki.write) ]
@@ -79,27 +82,44 @@
 
 ```bash
 sudo mkdir -p /srv/config/alloy
-for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy metrics_targets.alloy metrics_scrape.alloy traces_tempo.alloy; do
+for f in common.alloy targets.alloy logs_traefik.alloy logs_docker.alloy logs_journald.alloy logs_cloudflare.alloy metrics_targets.alloy metrics_scrape.alloy traces_tempo.alloy; do
   sudo curl -fsSL "https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/config/${f}" -o "/srv/config/alloy/${f}"
 done
 sudo chmod 0644 /srv/config/alloy/*.alloy
 ```
 
-### Step 2 — Add Split-Horizon DNS & Authentik ForwardAuth
+### Step 2 — Generate Cloudflare OTLP BasicAuth Credentials (`setup_secrets.sh`)
+
+Run from your local clone (`compose/alloy/setup_secrets.sh`) or directly on the Ubuntu Server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Dr20Ervin/205hlab/main/compose/alloy/setup_secrets.sh | bash
+```
+
+Keep both outputs:
+- Paste `CF_OTLP_BASICAUTH` **verbatim** (with single `$` signs — do **not** double-escape `$$` in Dockhand env vars; wrap in single quotes `'...'` only if using a manual `.env` file) into **`alloy`**'s Dockhand encrypted vault.
+- Copy the printed `Authorization` header value (`Basic <base64>`) for Cloudflare in Step 3.
+
+### Step 3 — Configure DNS, Authentik ForwardAuth & Cloudflare Destination
 
 1. **Technitium DNS (`internal.205hlab.com`):** Add an `A` / `CNAME` record for `alloy.internal.205hlab.com` pointing to the Ubuntu Server LAN IP.
 2. **Authentik (`https://authentik.205hlab.com`):** Create a **Proxy Provider (ForwardAuth single application)** for `https://alloy.internal.205hlab.com`, attach it to your Traefik embedded/outpost provider, and bind an admin access policy (e.g., `homelab_admins`).
+3. **Cloudflare Public DNS & OTLP Destination:**
+   - Add an `A` / `CNAME` record for `otlp-cf.205hlab.com` pointing to your public edge ingress (behind Traefik `websecure` `:443`).
+   - In **Cloudflare Dashboard → Workers & Pages → Observability → Destinations → Add Destination (Logs)**:
+     - **Endpoint URL:** `https://otlp-cf.205hlab.com/v1/logs`
+     - **Custom Headers:** Name `Authorization`, Value `Basic <base64-from-Step-2>`
 
-### Step 3 — Deploy `compose/alloy` (Dockhand GitOps)
+### Step 4 — Deploy `compose/alloy` (Dockhand GitOps)
 
 Ensure [`compose/loki`](../loki/README.md), [`compose/mimir`](../mimir/README.md), and [`compose/tempo`](../tempo/README.md) are healthy first, then deploy `compose/alloy/compose.yaml` in **Dockhand** with:
 - `FQDN=205hlab.com`
 - `TZ=UTC`
 - `ALLOY_CONFIG_DIR=/srv/config/alloy`
 - `TRAEFIK_LOGS_DIR=/srv/logs/traefik`
-- `DOCKHAND_API_KEY`, `HASS_API_TOKEN`, `HAOS_EXPORTER_USER`, `HAOS_EXPORTER_PASSWORD` *(encrypted in Dockhand vault)*
+- `DOCKHAND_API_KEY`, `HASS_API_TOKEN`, `HAOS_EXPORTER_USER`, `HAOS_EXPORTER_PASSWORD`, `CF_OTLP_BASICAUTH` *(encrypted in Dockhand vault)*
 
-### Step 4 — Verify Readiness & Component Graph
+### Step 5 — Verify Readiness, Component Graph & OTLP Auth
 
 ```bash
 # 1. Confirm Alloy HTTP readiness inside container
@@ -107,6 +127,12 @@ docker exec alloy bash -c "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/re
 
 # 2. Check Loki log pushes & Mimir remote_write samples via Grafana container on monitoring_network
 docker exec grafana wget -qO- http://alloy:12345/metrics | grep -E 'loki_write_sent_entries_total|prometheus_remote_storage_samples_total'
+
+# 3. Verify Traefik BasicAuth label preserved single '$' characters and rejects unauthenticated requests (401)
+docker inspect alloy --format '{{index .Config.Labels "traefik.http.middlewares.cf_otlp_auth.basicauth.users"}}' | cut -c1-24
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://otlp-cf.205hlab.com/v1/logs
+# Expected: 401; authenticated check with your header from Step 2 should return 200:
+curl -fsS -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Basic <base64>" -H "Content-Type: application/json" -d '{"resourceLogs":[]}' https://otlp-cf.205hlab.com/v1/logs
 ```
 
 Open `https://alloy.internal.205hlab.com` (Authentik ForwardAuth) to inspect live component health and drop counters (`rustfs_info_filtered`).
@@ -149,3 +175,4 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 | `HASS_API_TOKEN` | Long-lived Bearer token for Home Assistant `/api/prometheus` | *(Dockhand vault secret)* |
 | `HAOS_EXPORTER_USER` | Basic-auth username for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
 | `HAOS_EXPORTER_PASSWORD` | Basic-auth password for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
+| `CF_OTLP_BASICAUTH` | BasicAuth pair (`cf-otlp:<bcrypt-hash>`) for `otlp-cf.<FQDN>/v1/logs` | *(generated via `setup_secrets.sh`)* |
