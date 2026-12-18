@@ -68,11 +68,19 @@ services:
       # Cloudflare OTLP Logs receiver (HTTPS-only; BasicAuth via Dockhand vault)
       - traefik.http.services.alloy_cf_otlp.loadBalancer.server.port=14318
       - traefik.http.routers.alloy_cf_otlp.service=alloy_cf_otlp
-      - "traefik.http.routers.alloy_cf_otlp.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && (Path(`/v1/logs`) || Path(`/v1/traces`))"
+      - "traefik.http.routers.alloy_cf_otlp.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && Path(`/v1/logs`)"
       - traefik.http.routers.alloy_cf_otlp.entrypoints=websecure
       - traefik.http.routers.alloy_cf_otlp.tls=true
       - traefik.http.routers.alloy_cf_otlp.tls.certresolver=cloudflare
       - traefik.http.routers.alloy_cf_otlp.middlewares=cf_otlp_ratelimit@docker,cf_otlp_limit@docker,cf_otlp_auth@docker
+      # Cloudflare OTLP Traces receiver (HTTPS-only; BasicAuth via Dockhand vault)
+      - traefik.http.services.alloy_cf_otlp_traces.loadBalancer.server.port=14319
+      - traefik.http.routers.alloy_cf_otlp_traces.service=alloy_cf_otlp_traces
+      - "traefik.http.routers.alloy_cf_otlp_traces.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && Path(`/v1/traces`)"
+      - traefik.http.routers.alloy_cf_otlp_traces.entrypoints=websecure
+      - traefik.http.routers.alloy_cf_otlp_traces.tls=true
+      - traefik.http.routers.alloy_cf_otlp_traces.tls.certresolver=cloudflare
+      - traefik.http.routers.alloy_cf_otlp_traces.middlewares=cf_otlp_ratelimit@docker,cf_otlp_limit@docker,cf_otlp_auth@docker
       # Rate limit & payload cap run before bcrypt auth to prevent CPU/body DoS
       - traefik.http.middlewares.cf_otlp_ratelimit.ratelimit.average=20
       - traefik.http.middlewares.cf_otlp_ratelimit.ratelimit.burst=50
