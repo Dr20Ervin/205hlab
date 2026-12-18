@@ -1,0 +1,10 @@
+// Receive OTLP HTTP traces pushed from Cloudflare via Traefik (otlp-cf.<FQDN>/v1/traces -> :14319)
+otelcol.receiver.otlp "cloudflare_traces" {
+	http {
+		endpoint = "0.0.0.0:14319"
+	}
+
+	output {
+		traces = [otelcol.processor.tail_sampling.homelab.input]
+	}
+}
