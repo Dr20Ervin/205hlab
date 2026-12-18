@@ -68,7 +68,7 @@ services:
       # Cloudflare OTLP Logs receiver (HTTPS-only; BasicAuth via Dockhand vault)
       - traefik.http.services.alloy_cf_otlp.loadBalancer.server.port=14318
       - traefik.http.routers.alloy_cf_otlp.service=alloy_cf_otlp
-      - "traefik.http.routers.alloy_cf_otlp.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && PathPrefix(`/v1/logs`)"
+      - "traefik.http.routers.alloy_cf_otlp.rule=Host(`otlp-cf.${FQDN:?FQDN Not defined}`) && (Path(`/v1/logs`) || Path(`/v1/traces`))"
       - traefik.http.routers.alloy_cf_otlp.entrypoints=websecure
       - traefik.http.routers.alloy_cf_otlp.tls=true
       - traefik.http.routers.alloy_cf_otlp.tls.certresolver=cloudflare
