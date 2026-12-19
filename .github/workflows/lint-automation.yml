@@ -31,7 +31,7 @@ jobs:
 
     steps:
       - name: "Checkout Repository"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: "Run actionlint"
         env:
@@ -45,12 +45,12 @@ jobs:
           "${RUNNER_TEMP}/actionlint/actionlint" -color
 
       - name: "Run Ruff Check"
-        uses: astral-sh/ruff-action@v3
+        uses: astral-sh/ruff-action@v4.1.0
         with:
           args: "check"
 
       - name: "Run Ruff Format Check"
-        uses: astral-sh/ruff-action@v3
+        uses: astral-sh/ruff-action@v4.1.0
         with:
           args: "format --check"
 
