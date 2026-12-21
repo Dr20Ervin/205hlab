@@ -72,7 +72,7 @@ services:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.update=false
       - dockhand.url=[Authentik IdP](https://authentik.${FQDN:?FQDN Not defined})
-      - dockhand.tags=core:forest:binary
+      - dockhand.tags=core:forest:binary, wan:red:globe
       - dockhand.name=authentik
     # Loki label
       - loki.enable=true

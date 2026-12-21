@@ -68,7 +68,7 @@ services:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.update=false
       - dockhand.url=[Alloy Dashboard](https://alloy.internal.${FQDN:?FQDN Not defined})
-      - dockhand.tags=observability:orange:eye
+      - dockhand.tags=observability:orange:eye, internal:amber:home
 networks:
   monitoring_network:
     external: true
