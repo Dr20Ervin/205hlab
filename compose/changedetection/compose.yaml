@@ -41,6 +41,9 @@ services:
       - traefik.http.routers.changedetection_https.tls.certresolver=cloudflare
       - traefik.http.middlewares.cd-headers.headers.customrequestheaders.X-Forwarded-Proto=https
       - traefik.http.routers.changedetection_https.middlewares=cd-headers,authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Changedetection](https://changedetection.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, internal:amber:home
 
   playwright-chrome:
     image: dgtlmoon/sockpuppetbrowser:latest
@@ -66,6 +69,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.hidden=true
 
 networks:
   changedetection_network:
