@@ -18,6 +18,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
+      - dockhand.order=2
 
   gotenberg:
     image: docker.io/gotenberg/gotenberg:9.16.0
@@ -40,6 +45,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
+      - dockhand.order=3
 
   tika:
     image: docker.io/apache/tika:4.3.0
@@ -52,6 +62,11 @@ services:
           memory: 1G
     networks:
       - paperless_network
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
+      - dockhand.order=4
 
   webserver:
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
@@ -115,6 +130,11 @@ services:
       - traefik.http.routers.paperless_https.entrypoints=websecure
       - traefik.http.routers.paperless_https.tls=true
       - traefik.http.routers.paperless_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Paperless-ngx](https://paperless.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.name=Paperless-ngx
+      - dockhand.order=1
 
 networks:
   paperless_network:

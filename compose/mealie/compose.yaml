@@ -65,6 +65,9 @@ services:
       - traefik.http.routers.mealie_https.tls=true
       - traefik.http.routers.mealie_https.tls.certresolver=cloudflare
       - traefik.http.routers.mealie_https.middlewares=umami-feeder@file
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Mealie](https://mealie.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:

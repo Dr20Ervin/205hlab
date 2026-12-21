@@ -42,6 +42,10 @@ services:
       - traefik.http.routers.searxng_https.tls=true
       - traefik.http.routers.searxng_https.tls.certresolver=cloudflare
       - traefik.http.routers.searxng_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=saas:grape:container, mngt:cyan:lock
+      - dockhand.order=2
 
   valkey:
     image: docker.io/valkey/valkey:9-alpine
@@ -65,6 +69,11 @@ services:
       timeout: 3s
       retries: 5
       start_period: 2s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
+      - dockhand.order=3
 
   searxng:
     image: docker.io/searxng/searxng:latest
@@ -97,6 +106,12 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[SearXNG](https://search.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.name=SearXNG
+      - dockhand.order=1
 
 networks:
   traefik_network:
