@@ -1,7 +1,7 @@
 ---
 services:
   postgres:
-    image: docker.io/library/postgres:18.3
+    image: docker.io/library/postgres:18.7
     restart: always
     container_name: postgres
     hostname: 205hlab-pgdb
@@ -31,7 +31,7 @@ services:
     networks:
       - postgres_network
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
