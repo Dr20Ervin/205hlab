@@ -2,7 +2,7 @@
 services:
   technitium:
     image: docker.io/technitium/dns-server:15.6.2
-    restart: unless-stopped
+    restart: always
     container_name: technitium
     hostname: technitium
     ports:
