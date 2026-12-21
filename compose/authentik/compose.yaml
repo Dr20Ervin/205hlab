@@ -40,7 +40,7 @@ services:
       - authentik_data:/data
       - authentik_templates:/templates
     labels:
-      - loki.enable=true
+    # Traefik labels
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.authentik_web.loadBalancer.server.port=9000
@@ -69,7 +69,14 @@ services:
       - traefik.http.routers.authentik_https.entrypoints=websecure
       - traefik.http.routers.authentik_https.tls=true
       - traefik.http.routers.authentik_https.tls.certresolver=cloudflare
-
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Authentik IdP](https://authentik.${FQDN:?FQDN Not defined})
+      - dockhand.tags=core:forest:binary
+      - dockhand.name=Authentik
+    # Loki label
+      - loki.enable=true
+      
   worker:
     image: ghcr.io/goauthentik/server:2026.11.1
     restart: always
@@ -112,7 +119,12 @@ services:
       - authentik_certs:/certs
       - authentik_templates:/templates
     labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
+    # Loki label
       - loki.enable=true
+
 
 networks:
   authentik_backend:
