@@ -1,7 +1,7 @@
 ---
 services:
   postgres:
-    image: docker.io/library/postgres:18.3
+    image: docker.io/library/postgres:18.7
     restart: always
     container_name: postgres
     hostname: 205hlab-pgdb
