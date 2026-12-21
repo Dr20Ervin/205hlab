@@ -72,6 +72,11 @@ services:
       - traefik.http.routers.uptime_kuma_admin_https.tls=true
       - traefik.http.routers.uptime_kuma_admin_https.tls.certresolver=cloudflare
       - traefik.http.routers.uptime_kuma_admin_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Uptime Kuma](https://uptime.${FQDN:?FQDN Not defined})
+      - dockhand.port.${UPTIME_KUMA_PORT:-3001}.url=http://${MNGT_IP:?MNGT_IP Not defined}:${UPTIME_KUMA_PORT:-3001}
+      - dockhand.tags=core:forest:binary, wan:red:globe
 
   uptime-kuma-db:
     image: docker.io/library/mariadb:11.6
@@ -106,6 +111,10 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
 
 networks:
   uptime_kuma_backend:
