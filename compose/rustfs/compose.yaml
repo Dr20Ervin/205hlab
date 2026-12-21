@@ -79,6 +79,10 @@ services:
       - traefik.http.routers.rustfs_console_https.entrypoints=websecure
       - traefik.http.routers.rustfs_console_https.tls=true
       - traefik.http.routers.rustfs_console_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[RustFS Console](https://s3-console.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=core:forest:binary, internal:amber:home
 
 networks:
   s3_network:
