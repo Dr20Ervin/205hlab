@@ -2,7 +2,7 @@
 services:
   rustfs:
     image: rustfs/rustfs:1.0.7
-    restart: unless-stopped
+    restart: always
     container_name: rustfs
     hostname: 205hlab-rustfs
     security_opt:
