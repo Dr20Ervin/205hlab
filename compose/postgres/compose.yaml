@@ -84,7 +84,6 @@ services:
       - traefik.http.routers.adminer_https.tls.certresolver=cloudflare
       - traefik.http.routers.adminer_https.middlewares=authentik@docker
     # Dockhand labels (remove if not using Dockhand)
-      - dockhand.update=false
       - dockhand.url=[Adminer](https://adminer.internal.${FQDN:?FQDN Not defined})
       - dockhand.tags=core:forest:binary, internal:amber:home
 
