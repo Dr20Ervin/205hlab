@@ -52,6 +52,7 @@ services:
       retries: 3
       start_period: 15s
     labels:
+    # Traefik labels
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.alloy_web.loadBalancer.server.port=12345
@@ -64,7 +65,10 @@ services:
       - traefik.http.routers.alloy_https.tls=true
       - traefik.http.routers.alloy_https.tls.certresolver=cloudflare
       - traefik.http.routers.alloy_https.middlewares=authentik@docker
-
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Alloy Dashboard](https://alloy.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=observability:orange:eye
 networks:
   monitoring_network:
     external: true
