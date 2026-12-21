@@ -32,6 +32,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=saas:grape:container, mngt:cyan:lock
+      - dockhand.order=1
 
   wyoming-piper:
     image: docker.io/rhasspy/wyoming-piper:latest
@@ -67,6 +71,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 45s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=saas:grape:container, mngt:cyan:lock
+      - dockhand.order=2
 
   wyoming-openwakeword:
     image: docker.io/rhasspy/wyoming-openwakeword:latest
@@ -96,6 +104,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=saas:grape:container, mngt:cyan:lock
+      - dockhand.order=3
 
 networks:
   wyoming_network:

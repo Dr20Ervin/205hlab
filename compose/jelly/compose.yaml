@@ -48,6 +48,7 @@ services:
       - traefik.http.routers.jellyfin_https.tls.certresolver=cloudflare
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.url=[Jellyfin](https://jellyfin.${FQDN:?FQDN Not defined})
+      - dockhand.port.8096.url=http://${LAN_IP:?LAN_IP Not defined}:8096
       - dockhand.tags=saas:grape:container, wan:red:globe
 
   seerr:
