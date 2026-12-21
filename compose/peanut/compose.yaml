@@ -46,6 +46,10 @@ services:
       - traefik.http.routers.peanut_https.tls=true
       - traefik.http.routers.peanut_https.tls.certresolver=cloudflare
       - traefik.http.routers.peanut_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[PeaNUT](https://nut.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=observability:orange:eye, internal:amber:home
 
 networks:
   traefik_network:

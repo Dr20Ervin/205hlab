@@ -26,6 +26,11 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=1
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
@@ -58,6 +63,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=2
 
   technitium_exporter:
     image: ghcr.io/guycalledseven/technitium-dns-prometheus-exporter:latest
@@ -78,6 +87,10 @@ services:
       - EXPORTER_PORT=9105
     networks:
       - monitoring_network
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=4
 
   postgres-exporter:
     image: ghcr.io/nbari/pg_exporter:latest
@@ -105,6 +118,10 @@ services:
     networks:
       - monitoring_network
       - postgres_network
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=3
 
   zfs-exporter:
     image: ghcr.io/pdf/zfs_exporter:latest
@@ -127,6 +144,10 @@ services:
           memory: 128M
     networks:
       - monitoring_network
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=5
 
   smartctl-exporter:
     image: prometheuscommunity/smartctl-exporter:latest
@@ -148,6 +169,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.order=6
 
 networks:
   monitoring_network:

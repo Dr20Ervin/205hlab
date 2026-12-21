@@ -44,6 +44,10 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
 
 networks:
   monitoring_network:

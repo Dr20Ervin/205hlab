@@ -53,6 +53,10 @@ services:
       - traefik.http.routers.speedtest_https.tls=true
       - traefik.http.routers.speedtest_https.tls.certresolver=cloudflare
       - traefik.http.routers.speedtest_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Speedtest Tracker](https://speedtest.${FQDN:?FQDN Not defined})
+      - dockhand.tags=observability:orange:eye, wan:red:globe
+      - dockhand.order=1
 
   openspeedtest:
     image: docker.io/openspeedtest/latest
@@ -86,6 +90,11 @@ services:
       - traefik.http.routers.openspeed_https.entrypoints=websecure
       - traefik.http.routers.openspeed_https.tls=true
       - traefik.http.routers.openspeed_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[OpenSpeedTest](https://openspeed.internal.${FQDN:?FQDN Not defined})
+      - dockhand.port.${OPENSPEEDTEST_PORT:-3000}.url=http://${LAN_IP:?LAN_IP Not defined}:${OPENSPEEDTEST_PORT:-3000}
+      - dockhand.tags=observability:orange:eye, internal:amber:home
+      - dockhand.order=2
 
   myip:
     image: docker.io/jason5ng32/myip:latest
@@ -122,6 +131,11 @@ services:
       - traefik.http.routers.myip_https.tls=true
       - traefik.http.routers.myip_https.tls.certresolver=cloudflare
       - traefik.http.routers.myip_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[MyIP](https://myip.internal.${FQDN:?FQDN Not defined})
+      - dockhand.port.${MYIP_PORT:-18966}.url=http://${MNGT_IP:?MNGT_IP Not defined}:${MYIP_PORT:-18966}
+      - dockhand.tags=observability:orange:eye, internal:amber:home
+      - dockhand.order=3
 
 networks:
   traefik_network:
