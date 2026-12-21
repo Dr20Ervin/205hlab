@@ -2,7 +2,7 @@
 services:
   traefik:
     image: docker.io/library/traefik:v3.8.3
-    restart: unless-stopped
+    restart: always
     container_name: traefik
     security_opt:
       - no-new-privileges:true
