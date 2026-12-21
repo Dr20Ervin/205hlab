@@ -30,6 +30,7 @@ services:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.update=false
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=1
 
   cadvisor:
@@ -66,6 +67,7 @@ services:
     labels:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=2
 
   technitium_exporter:
@@ -90,6 +92,7 @@ services:
     labels:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=4
 
   postgres-exporter:
@@ -121,6 +124,7 @@ services:
     labels:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=3
 
   zfs-exporter:
@@ -147,6 +151,7 @@ services:
     labels:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=5
 
   smartctl-exporter:
@@ -172,6 +177,7 @@ services:
     labels:
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.tags=observability:orange:eye, mngt:cyan:lock
+      - dockhand.hidden=true
       - dockhand.order=6
 
 networks:
