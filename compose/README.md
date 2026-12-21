@@ -61,7 +61,7 @@ The stacks operate in a layered topology where foundational services (Ingress, D
 ```mermaid
 flowchart TD
     subgraph Layer0["Tier 0: Edge Ingress & Network Hardening"]
-        Traefik["traefik (v3.8.2)\nEdge Proxy & ACME TLS"]
+        Traefik["traefik (v3.8.3)\nEdge Proxy & ACME TLS"]
         TraefikManager["traefik-manager (1.16.2)\nTraefik Web UI & Log Analytics"]
         CrowdSec["crowdsec (v1.8.3)\nBehavioral IPS & LAPI"]
         Technitium["technitium (15.6.2)\nSplit-Horizon Authoritative DNS"]
@@ -72,7 +72,7 @@ flowchart TD
     subgraph Layer1["Tier 1: Identity & Centralized State"]
         Authentik["authentik (2026.11.0)\nCentralized OIDC & ForwardAuth"]
         Postgres["postgres (18.3)\nCentralized DB with Checksums"]
-        Databasus["databasus (v3.79.0)\nBackups & databasus-verifier Agent"]
+        Databasus["databasus (v3.80.0)\nBackups & databasus-verifier Agent"]
         RustFS["rustfs (1.0.7)\nCentralized S3 Object Storage (BinPool)"]
         Vaultwarden["vaultwarden (1.37.5)\nInternal Password & API Vault"]
         Timescale["tracearr-timescaledb\nTimescaleDB HA Cluster"]
@@ -86,8 +86,8 @@ flowchart TD
         Mimir["mimir (3.2.7)\nLong-Term S3 TSDB (365d)"]
         Exporters["prom-exporters\n(Node, cAdvisor, ZFS, S.M.A.R.T.)"]
         Loki["loki (3.7.11)\nSSD TSDB + RAM tmpfs WAL"]
-        Tempo["tempo (3.1.1)\nSSD Trace Store (7d, No Kafka)"]
-        Alloy["alloy (v1.22.1)\nLogs + 21 Metric Scrapes + OTel Traces"]
+        Tempo["tempo (3.1.2)\nSSD Trace Store (7d, No Kafka)"]
+        Alloy["alloy (v1.23.0)\nLogs + 21 Metric Scrapes + OTel Traces"]
         Grafana["grafana (13.4.0)\nTelemetry Dashboards"]
         UptimeKuma["uptime-kuma (v2)\nMariaDB & Ingress Sentinel"]
         Umami["umami (v3)\nPrivacy Analytics & Collector"]

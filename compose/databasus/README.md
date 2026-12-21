@@ -1,6 +1,6 @@
 # Databasus & Automated Restore Verification — PostgreSQL Backups & Sanity Checks
 
-[![Databasus](https://img.shields.io/badge/Databasus-v3.79.0-336791?style=for-the-badge)](https://github.com/databasus/databasus)
+[![Databasus](https://img.shields.io/badge/Databasus-v3.80.0-336791?style=for-the-badge)](https://github.com/databasus/databasus)
 [![Verifier](https://img.shields.io/badge/Verifier-verification--agent%20run-4169E1?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/databasus/databasus)
 [![Checksums](https://img.shields.io/badge/Data%20Integrity-Automated%20Restore%20Check-success?style=for-the-badge)](../../docs/runbooks/disaster-recovery.md)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)

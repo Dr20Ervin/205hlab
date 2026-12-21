@@ -9,6 +9,7 @@
 [![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
 [![CI: Validate Alloy](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alloy.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alloy.yml)
 [![Security: Gitleaks](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-gitleaks.yml)
+[![Security: Compose Policy](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-compose-policy.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/security-compose-policy.yml)
 [![Docs: Link Checker](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/link-checker.yml)
 
 <br/>
@@ -274,8 +275,8 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ```text
 205hlab/
 ├── .github/
-│   ├── scripts/                          # CI helpers (prepare-test-env.py, validate-dashboards.py, validate-alerts.py)
-│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, validate-alerts, link-checker, lint-automation, gitleaks)
+│   ├── scripts/                          # CI helpers (prepare-test-env.py, check-compose-policy.py, validate-dashboards.py, validate-alerts.py)
+│   ├── workflows/                        # GitHub Actions CI (validate-compose, validate-dashboards, validate-alerts, validate-alloy, security-compose-policy, pr-gitops-impact, link-checker, lint-automation, gitleaks)
 │   ├── DISCUSSION_TEMPLATE/              # GitHub Discussions forms (Q&A, Ideas, General, Show & Tell)
 │   ├── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Issue forms, Discussions chooser config & PR template
 │   └── renovate.json                     # Renovate config (weekly review-gated Docker Compose & GitHub Actions PRs)
@@ -315,7 +316,7 @@ flowchart LR
     CD <-.->|Telemetry only| Aux
 ```
 
-1. **Continuous Integration ([`validate-compose.yml`](.github/workflows/validate-compose.yml), [`validate-dashboards.yml`](.github/workflows/validate-dashboards.yml), [`validate-alerts.yml`](.github/workflows/validate-alerts.yml)):** On every push or PR touching `compose/**`, GitHub Actions discovers all stack folders, generates mock environment variables from each stack's `example.env`, and runs `docker compose config --quiet` to catch YAML syntax errors or missing variable references before merge. Changes under `grafana-dashboards/**` run [`validate-dashboards.py`](.github/scripts/validate-dashboards.py) to enforce Git Sync schema and taxonomy rules, and changes under `compose/grafana/provisioning/alerting/**` run [`validate-alerts.py`](.github/scripts/validate-alerts.py) plus `mimirtool rules check` to validate all 21 Mimir/Loki alert rules and Discord routing policies.
+1. **Continuous Integration ([`validate-compose.yml`](.github/workflows/validate-compose.yml), [`validate-dashboards.yml`](.github/workflows/validate-dashboards.yml), [`validate-alerts.yml`](.github/workflows/validate-alerts.yml), [`validate-alloy.yml`](.github/workflows/validate-alloy.yml), [`security-compose-policy.yml`](.github/workflows/security-compose-policy.yml), [`pr-gitops-impact.yml`](.github/workflows/pr-gitops-impact.yml)):** On every push or PR touching `compose/**`, GitHub Actions discovers all stack folders, generates mock environment variables from each stack's `example.env`, and runs `docker compose config --quiet` to catch YAML syntax errors or missing variable references before merge. Changes under `grafana-dashboards/**` run [`validate-dashboards.py`](.github/scripts/validate-dashboards.py) to enforce Git Sync schema and taxonomy rules, changes under `compose/grafana/provisioning/alerting/**` run [`validate-alerts.py`](.github/scripts/validate-alerts.py) plus `mimirtool rules check` to validate all 21 Mimir/Loki alert rules and Discord routing policies, `validate-alloy.yml` verifies Grafana Alloy River formatting and config validity, `security-compose-policy.yml` runs [`check-compose-policy.py`](.github/scripts/check-compose-policy.py) to enforce compose hardening policies, and `pr-gitops-impact.yml` posts a PR GitOps stack impact summary.
 2. **GitOps Deployment (Dockhand):** Dockhand on the primary Ubuntu server polls `main`, injects encrypted credentials from its internal vault, and updates modified stacks. The auxiliary HAOS laptop is linked via a **Hawser agent** strictly for container status/log monitoring (HAOS manages its own add-on lifecycle natively).
 3. **Automated Dependency Tracking ([`renovate.json`](.github/renovate.json)):** **Renovate** runs weekly on Monday mornings (`Europe/Bucharest`) across pinned `compose/*/compose.yaml` images and `.github/workflows/*.yml` actions with `automerge: false` globally so Dockhand GitOps stays strictly review-gated. Routine minor/patch updates and GitHub Actions are grouped into single weekly PRs, while major bumps and 8 critical services (`postgres`, `authentik`, `rustfs`, `mimir`, `loki`, `tempo`, `traefik`, `technitium`) are isolated into dedicated PRs with Databasus snapshot reminders. Rolling `:latest` and partial-tag images remain managed directly by Dockhand.
 

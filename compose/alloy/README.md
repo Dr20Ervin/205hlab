@@ -1,6 +1,6 @@
 # Grafana Alloy — Unified Telemetry Collector (Logs, Metrics & Traces)
 
-[![Alloy](https://img.shields.io/badge/Alloy-v1.22.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
+[![Alloy](https://img.shields.io/badge/Alloy-v1.23.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/alloy/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../authentik/README.md)
 [![Routing](https://img.shields.io/badge/Access-LAN--Only%20Split%20DNS-2ea44f?style=for-the-badge)](../technitium/README.md)
 [![Metrics](https://img.shields.io/badge/Metrics-Mimir%20%3A9009-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)

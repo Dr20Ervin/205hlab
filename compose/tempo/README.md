@@ -1,6 +1,6 @@
 # Grafana Tempo — Lightweight Local-SSD Distributed Tracing Backend
 
-[![Tempo](https://img.shields.io/badge/Tempo-3.1.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/tempo/)
+[![Tempo](https://img.shields.io/badge/Tempo-3.1.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/oss/tempo/)
 [![Retention](https://img.shields.io/badge/Retention-7%20Days%20(168h)-2ea44f?style=for-the-badge)](https://grafana.com/docs/tempo/latest/configuration/)
 [![Storage](https://img.shields.io/badge/Storage-Local%20SSD%20(No%20Kafka)-2496ED?style=for-the-badge)](https://grafana.com/docs/tempo/latest/configuration/)
 [![Stack](https://img.shields.io/badge/Observability-Full%20LGTM-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../grafana/README.md)
@@ -12,21 +12,21 @@
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/tempo.svg`  
 > **Related Architecture:** [`ADR-012`](../../docs/adr/ADR-012-lightweight-tempo-otel-tracing.md) · [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`Alloy Collector`](../alloy/README.md) · [`Traefik`](../traefik/README.md) · [`Authentik`](../authentik/README.md) · [`Grafana`](../grafana/README.md)
 
-**Grafana Tempo** runs in zero-Kafka monolithic mode (`target: all`) on `205hlab`'s `/srv` SSD, completing the **Full Grafana LGTM** observability stack (`Loki` + `Grafana` + `Tempo` + `Mimir` + `Alloy`). Both **Traefik v3.8.2** (OTLP gRPC `:4317`) and **Authentik 2026.11.0** (OTLP HTTP `:4318`) emit W3C-correlated spans into [`compose/alloy`](../alloy/README.md), where OpenTelemetry tail-sampling preserves `100%` of errors and slow requests (`>500ms`) and `10%` of baseline `200 OK` traffic while writing `"TraceId"` / `"trace_id"` into Traefik's JSON access logs for clickable **Loki Logs ↔ Tempo Traces** correlation in Grafana 13.
+**Grafana Tempo** runs in zero-Kafka monolithic mode (`target: all`) on `205hlab`'s `/srv` SSD, completing the **Full Grafana LGTM** observability stack (`Loki` + `Grafana` + `Tempo` + `Mimir` + `Alloy`). Both **Traefik v3.8.3** (OTLP gRPC `:4317`) and **Authentik 2026.11.0** (OTLP HTTP `:4318`) emit W3C-correlated spans into [`compose/alloy`](../alloy/README.md), where OpenTelemetry tail-sampling preserves `100%` of errors and slow requests (`>500ms`) and `10%` of baseline `200 OK` traffic while writing `"TraceId"` / `"trace_id"` into Traefik's JSON access logs for clickable **Loki Logs ↔ Tempo Traces** correlation in Grafana 13.
 
 ---
 
 ## Architecture & Acoustic/SSD Guardrails
 
 ```text
-[ Traefik v3.8.2 ] ──(OTLP gRPC :4317, sampleRate=1.0)──┐
+[ Traefik v3.8.3 ] ──(OTLP gRPC :4317, sampleRate=1.0)──┐
    │  ("trace_id" in JSON access.log + W3C traceparent)   ├──► [ Grafana Alloy (:4317/:4318) ]
    ▼                                                     │     ├── otelcol.processor.tail_sampling
 [ Authentik 2026.11 ] ──(OTLP HTTP :4318, rate=1.0)─────┘     │     • 100% ERROR spans
    │                                                           │     • 100% latency > 500ms
    │ (Traefik logs + Authentik stdout)                         │     • 10% baseline OK traffic
    ▼                                                           ▼
-[ Grafana Loki (:3100) ]                              [ Grafana Tempo 3.1.1 (:3200 / :4317) ]
+[ Grafana Loki (:3100) ]                              [ Grafana Tempo 3.1.2 (:3200 / :4317) ]
    ▲                                                           │
    │ (Loki Derived Field: TraceID)                             │ • Local SSD /srv/tempo-data (168h / 7d)
    └──────────────► [ Grafana 13.4 ] ◄─────────────────────────┘ • Zero Kafka · Zero BinPool HDD I/O
