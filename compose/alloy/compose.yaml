@@ -2,7 +2,7 @@
 services:
   alloy:
     image: docker.io/grafana/alloy:v1.23.0
-    restart: unless-stopped
+    restart: always
     container_name: alloy
     hostname: 205hlab-ubuntu
     security_opt:
