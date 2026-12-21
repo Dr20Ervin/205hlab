@@ -40,6 +40,9 @@ services:
       - monitoring_network
     labels:
       - loki.enable=true
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=network:blue:network, mngt:cyan:lock
     healthcheck:
       test: ["CMD", "cscli", "lapi", "status"]
       interval: 30s

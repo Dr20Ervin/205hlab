@@ -51,6 +51,10 @@ services:
       - traefik.http.routers.technitium_https.entrypoints=websecure
       - traefik.http.routers.technitium_https.tls=true
       - traefik.http.routers.technitium_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Technitium DNS](https://technitium.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=network:blue:network, internal:amber:home
 
 networks:
   traefik_network:
