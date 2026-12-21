@@ -2,7 +2,7 @@
 services:
   crowdsec:
     image: docker.io/crowdsecurity/crowdsec:v1.8.3
-    restart: unless-stopped
+    restart: always
     container_name: crowdsec
     hostname: 205hlab-crowdsec
     security_opt:
