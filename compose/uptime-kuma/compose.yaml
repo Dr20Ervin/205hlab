@@ -2,7 +2,7 @@
 services:
   uptime-kuma:
     image: docker.io/louislam/uptime-kuma:2
-    restart: unless-stopped
+    restart: always
     container_name: uptime-kuma
     security_opt:
       - no-new-privileges:true
@@ -75,7 +75,7 @@ services:
 
   uptime-kuma-db:
     image: docker.io/library/mariadb:11.6
-    restart: unless-stopped
+    restart: always
     container_name: uptime-kuma-db
     security_opt:
       - no-new-privileges:true

@@ -2,7 +2,7 @@
 services:
   mimir:
     image: docker.io/grafana/mimir:3.2.7
-    restart: unless-stopped
+    restart: always
     container_name: mimir
     hostname: 205hlab-mimir
     user: "10001:10001"

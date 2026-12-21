@@ -2,7 +2,7 @@
 services:
   loki:
     image: docker.io/grafana/loki:3.7.11
-    restart: unless-stopped
+    restart: always
     container_name: loki
     hostname: 205hlab-loki
     user: "10001:10001"
