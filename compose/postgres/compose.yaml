@@ -40,6 +40,10 @@ services:
       start_period: 30s
     labels:
       - loki.enable=true
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=core:forest:binary, mngt:cyan:lock
+      - dockhand.changelog.url=https://www.postgresql.org/docs/release/
 
   adminer:
     image: docker.io/library/adminer:latest
@@ -79,6 +83,10 @@ services:
       - traefik.http.routers.adminer_https.tls=true
       - traefik.http.routers.adminer_https.tls.certresolver=cloudflare
       - traefik.http.routers.adminer_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Adminer](https://adminer.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=core:forest:binary, internal:amber:home
 
 networks:
   postgres_network:
