@@ -19,6 +19,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
 
   tracearr-db:
     image: timescale/timescaledb-ha:pg18.4-ts2.29.1
@@ -49,6 +53,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
 
   tracearr:
     image: ghcr.io/connorgallopo/tracearr:latest
@@ -97,6 +105,9 @@ services:
       - traefik.http.routers.tracearr_https.tls=true
       - traefik.http.routers.tracearr_https.tls.certresolver=cloudflare
       - traefik.http.routers.tracearr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Tracearr](https://tracearr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   tracearr_backend:
