@@ -15,7 +15,6 @@ services:
       - --disable-reporting
       - --stability.level=generally-available
     environment:
-      - TZ=${TZ:-UTC}
       - DOCKHAND_API_KEY=${DOCKHAND_API_KEY:?DOCKHAND_API_KEY Not defined}
       - HASS_API_TOKEN=${HASS_API_TOKEN:?HASS_API_TOKEN Not defined}
       - HAOS_EXPORTER_USER=${HAOS_EXPORTER_USER:?HAOS_EXPORTER_USER Not defined}

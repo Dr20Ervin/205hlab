@@ -75,7 +75,6 @@
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `FQDN` | Base domain name | `205hlab.com` |
-| `TZ` | Container timezone | `UTC` |
 | `POSTGRES_HOST` | Central PostgreSQL 18 hostname | `postgres` |
 | `POSTGRES_PORT` | Central PostgreSQL port | `5432` |
 | `POSTGRES_USER` | Dedicated PostgreSQL role | `umami_app` |

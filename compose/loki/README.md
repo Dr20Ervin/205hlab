@@ -82,6 +82,5 @@ docker exec grafana wget -qO- http://loki:3100/loki/api/v1/labels
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `TZ` | Container timezone (kept UTC for log timestamp consistency) | `UTC` |
 | `LOKI_CONFIG_DIR` | Host directory containing `loki-config.yaml` | `/srv/config/loki` |
 | `LOKI_DATA_DIR` | Host directory on `/srv` SSD for Loki TSDB indexes and chunks (`chown 10001:10001`) | `/srv/loki-data` |

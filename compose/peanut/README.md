@@ -54,7 +54,6 @@ Configure the Proxy Provider on `https://authentik.205hlab.com`:
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `FQDN` | Base domain name | `205hlab.com` |
-| `TZ` | Container timezone | `UTC` |
 | `NUT_HOST` | IP or hostname of the HAOS NUT server (`upsd`) | *(Required — Dockhand vault)* |
 | `NUT_PORT` | NUT server TCP port | `3493` |
 | `NUT_USERNAME` | NUT user with `instcmds` permissions *(Dockhand vault)* | *(Optional for read-only; required for test buttons)* |

@@ -156,7 +156,6 @@ zpool iostat BinPool 5
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `TZ` | Container timezone | `UTC` |
 | `MIMIR_CONFIG_DIR` | Host directory containing `mimir-config.yaml` | `/srv/config/mimir` |
 | `MIMIR_DATA_DIR` | Host SSD directory for local 24h TSDB, sync cache, and compactor scratch (`chown 10001:10001`) | `/srv/mimir-data` |
 | `MIMIR_S3_BUCKET` | RustFS S3 bucket name for long-term TSDB blocks (Versioning `OFF`) | `mimir-blocks` |

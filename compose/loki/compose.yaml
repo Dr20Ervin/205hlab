@@ -17,8 +17,6 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700
     command:
       - -config.file=/etc/loki/loki-config.yaml
-    environment:
-      - TZ=${TZ:-UTC}
     deploy:
       resources:
         limits:

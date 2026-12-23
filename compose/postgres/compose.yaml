@@ -57,7 +57,6 @@ services:
           cpus: '0.5'
           memory: 512M
     environment:
-      - TZ=${TZ:-UTC}
       - ADMINER_DEFAULT_SERVER=postgres
     networks:
       - postgres_network

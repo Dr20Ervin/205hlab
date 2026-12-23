@@ -62,7 +62,6 @@ This stack deploys [`Dr20Ervin/whoami`](https://github.com/Dr20Ervin/whoami) (`g
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `FQDN` | Base domain name (``Host(`me.${FQDN}`)``) | `205hlab.com` |
-| `TZ` | Container timezone for Nginx JSON access logs | `UTC` |
 | `UMAMI_WEBSITE_ID` | Website UUID from Umami (`https://umami.internal.205hlab.com`) injected at startup | *(Required secret in Dockhand vault)* |
 | `UMAMI_DOMAINS` | Allowed `data-domains` attribute for the Umami tracker | `me.${FQDN}` |
 | `UMAMI_SCRIPT_SRC` | Stealth Umami tracker script URL | `https://analytics.${FQDN}/pulse.js` |

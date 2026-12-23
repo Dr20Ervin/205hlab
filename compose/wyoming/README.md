@@ -44,7 +44,6 @@ This stack deploys a complete local voice assistant pipeline on the primary `205
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `TZ` | Container timezone | `UTC` |
 | `MNGT_IP` | Primary server Management VLAN (`MNGT_VLAN`) IPv4 address reachable by HAOS | *(Required; injected via Dockhand or `.env`)* |
 | `WYOMING_WHISPER_PORT` | Host TCP port mapped to Whisper (`:10300`) | `10300` |
 | `WHISPER_MODEL` | Faster-Whisper model identifier (`base-int8` or `tiny-int8`) | `base-int8` |

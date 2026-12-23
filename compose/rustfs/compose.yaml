@@ -13,7 +13,6 @@ services:
           cpus: '2.0'
           memory: 2G
     environment:
-      - TZ=${TZ:-UTC}
       - RUSTFS_VOLUMES=/data
       - RUSTFS_ADDRESS=0.0.0.0:9000
       - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001

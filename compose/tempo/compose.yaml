@@ -17,7 +17,6 @@ services:
     command:
       - -config.file=/etc/tempo/tempo-config.yaml
     environment:
-      - TZ=${TZ:-UTC}
       - GOMEMLIMIT=768MiB
     deploy:
       resources:

@@ -142,7 +142,6 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `FQDN` | Base domain for Traefik ForwardAuth router (`alloy.internal.<FQDN>`) | `205hlab.com` |
-| `TZ` | Container timezone (UTC) | `UTC` |
 | `ALLOY_CONFIG_DIR` | Host directory holding modular `*.alloy` pipeline files | `/srv/config/alloy` |
 | `TRAEFIK_LOGS_DIR` | Host directory containing Traefik `access.log` | `/srv/logs/traefik` |
 | `DOCKHAND_API_KEY` | Bearer token for scraping `dockhand:3000/metrics` | *(Dockhand vault secret)* |

@@ -12,7 +12,6 @@ services:
           cpus: '0.5'
           memory: 512M
     environment:
-      - TZ=${TZ:-UTC}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-umami_app}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD Not defined}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-umami}
       - APP_SECRET=${UMAMI_APP_SECRET:?UMAMI_APP_SECRET Not defined}
       - TRACKER_SCRIPT_NAME=${UMAMI_TRACKER_SCRIPT_NAME:-pulse.js}

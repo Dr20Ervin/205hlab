@@ -153,7 +153,6 @@ Open **`https://traefik.internal.205hlab.com`**:
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
 | `FQDN` | Primary homelab domain | `205hlab.com` |
-| `TZ` | Container timezone | `UTC` |
 | `PUID` / `PGID` | Non-root runtime UID/GID owning host dirs & named volumes | `1000` |
 | `DYNAMIC_PATH` | Shared host path to Traefik dynamic YAML files | `/srv/traefik/dynamic` |
 | `TRAEFIK_LOGS_DIR` | Host path to Traefik JSON access log directory | `/srv/logs/traefik` |

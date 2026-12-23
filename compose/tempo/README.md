@@ -104,6 +104,5 @@ zpool iostat BinPool 5
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `TZ` | Container timezone | `UTC` |
 | `TEMPO_CONFIG_DIR` | Host directory containing `tempo-config.yaml` | `/srv/config/tempo` |
 | `TEMPO_DATA_DIR` | Host `/srv` SSD directory for Tempo WAL and trace blocks (`chown 10001:10001`) | `/srv/tempo-data` |

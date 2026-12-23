@@ -13,7 +13,6 @@ services:
           cpus: '1.0'
           memory: 512M
     environment:
-      - TZ=${TZ:-UTC}
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
       # Proxy & Session Hardening (LAN-only behind Traefik: 1 trusted hop)

@@ -19,7 +19,6 @@ services:
       - -config.file=/etc/mimir/mimir-config.yaml
       - -config.expand-env=true
     environment:
-      - TZ=${TZ:-UTC}
       - MIMIR_S3_BUCKET=${MIMIR_S3_BUCKET:-mimir-blocks}
       - MIMIR_S3_ACCESS_KEY=${MIMIR_S3_ACCESS_KEY:?MIMIR_S3_ACCESS_KEY Not defined}
       - MIMIR_S3_SECRET_KEY=${MIMIR_S3_SECRET_KEY:?MIMIR_S3_SECRET_KEY Not defined}
