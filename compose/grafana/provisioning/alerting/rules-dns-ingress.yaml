@@ -46,12 +46,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 2m
         isPaused: false
         annotations:
-          summary: Technitium DNS server {{ $$labels.server }} reported down
-          description: technitium_up is 0 for {{ $$labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
+          summary: Technitium DNS server {{ $labels.server }} reported down
+          description: technitium_up is 0 for {{ $labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
         labels:
@@ -98,12 +98,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 5m
         isPaused: false
         annotations:
-          summary: Technitium DNS SERVFAIL rate elevated on {{ $$labels.server }}
-          description: Server {{ $$labels.server }} is returning {{ $$values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
+          summary: Technitium DNS SERVFAIL rate elevated on {{ $labels.server }}
+          description: Server {{ $labels.server }} is returning {{ printf "%.2f" $values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
         labels:
@@ -111,7 +111,7 @@ groups:
           category: dns
 
       - uid: hlab-alert-traefik-5xx-spike
-        title: Traefik Service HTTP 5xx Error Rate Above 5%
+        title: Traefik Service HTTP 5xx Error Rate Above 10%
         condition: B
         data:
           - refId: A
@@ -121,7 +121,7 @@ groups:
               to: 0
             datasourceUid: ${GRAFANA_MIMIR_DS_UID}
             model:
-              expr: (sum by (service) (rate(traefik_service_requests_total{job="traefik", code=~"5.."}[5m])) / clamp_min(sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])), 0.001)) * 100 and on(service) (sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])) > 0.1)
+              expr: (sum by (service) (rate(traefik_service_requests_total{job="traefik", code=~"5.."}[5m])) / clamp_min(sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])), 0.001)) * 100 and on(service) (sum by (service) (rate(traefik_service_requests_total{job="traefik"}[5m])) > 0.5)
               instant: true
               range: false
               refId: A
@@ -135,7 +135,7 @@ groups:
               conditions:
                 - evaluator:
                     params:
-                      - 5
+                      - 10
                     type: gt
                   operator:
                     type: and
@@ -150,12 +150,13 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
-        for: 5m
+        execErrState: KeepLast
+        for: 10m
+        keepFiringFor: 5m
         isPaused: false
         annotations:
-          summary: Traefik backend {{ $$labels.service }} sustained > 5% HTTP 5xx rate
-          description: Backend service {{ $$labels.service }} is returning {{ $$values.A.Value }}% HTTP 5xx errors over 5m. Pivot to Loki Security & Ingress logs and Tempo traces.
+          summary: Traefik backend {{ $labels.service }} sustained > 10% HTTP 5xx rate
+          description: Backend service {{ $labels.service }} is returning {{ printf "%.1f" $values.A.Value }}% HTTP 5xx errors (> 0.5 req/s over 10m). Pivot to Loki Security & Ingress logs and Tempo traces.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
         labels:
@@ -202,12 +203,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 10m
         isPaused: false
         annotations:
-          summary: Traefik TLS certificate {{ $$labels.cn }} expires in < 14 days
-          description: Certificate {{ $$labels.cn }} has {{ $$values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
+          summary: Traefik TLS certificate {{ $labels.cn }} expires in < 14 days
+          description: Certificate {{ $labels.cn }} has {{ printf "%.1f" $values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
         labels:

@@ -39,7 +39,7 @@ Grafana is the operational dashboard and visualization platform for the `205hlab
 - **Resource Constraints:** Governed with `limits: cpus: '1.0'`, `memory: 2G`.
 - **Storage:** Named volume `grafana_data` mapped to `/var/lib/grafana` for SQLite configuration state, users, and installed plugins.
 - **Dashboard Backups & Version Control:** Version-controlled JSON dashboard exports organized by folder (`core`, `hardware`, `saas`, `logs`, `traces`) are maintained in the repository root at [`grafana-dashboards/`](../../grafana-dashboards/).
-- **Declarative Unified Alerting:** 21 proactive alert rules (19 Mimir PromQL + 2 Loki LogQL), Discord contact points, notification templates, and severity routing policies live under [`provisioning/alerting/`](provisioning/alerting/) and mount read-only at `/etc/grafana/provisioning/alerting`. All rules reside in a dedicated non-Git-Sync folder (`205hlab Alerts`) and are validated in CI via [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml).
+- **Declarative Unified Alerting:** 28 proactive alert rules (26 Mimir PromQL + 2 Loki LogQL), Discord/watchdog contact points, notification templates, and severity routing policies live under [`provisioning/alerting/`](provisioning/alerting/) and mount read-only at `/etc/grafana/provisioning/alerting`. All rules reside in a dedicated non-Git-Sync folder (`205hlab Alerts`) and are validated in CI via [`validate-alerts.yml`](../../.github/workflows/validate-alerts.yml).
 
 ---
 
@@ -111,6 +111,7 @@ environment:
 | `GRAFANA_LOKI_DS_UID` | UID of existing Grafana Loki datasource | *(from Grafana Data sources URL)* |
 | `ALERT_DISCORD_CRITICAL_WEBHOOK_URL` | Discord webhook URL for `#p1-critical` (`critical` alerts, Dockhand vault secret) | *(secret)* |
 | `ALERT_DISCORD_WARNING_WEBHOOK_URL` | Discord webhook URL for `#p2-warnings` (`warning`/default alerts, Dockhand vault secret) | *(secret)* |
+| `ALERT_WATCHDOG_WEBHOOK_URL` | External HTTP `POST` deadman switch endpoint (e.g., Healthchecks.io ping URL or POST-to-GET bridge for `uptime-kuma-aux`) | `http://127.0.0.1:0` (disabled) |
 
 ---
 
@@ -170,39 +171,47 @@ environment:
 
 ## Unified Alerting (Mimir + Loki → Discord)
 
-Grafana 13 Unified Alerting evaluates **21 provisioned alert rules** (`19` Mimir PromQL + `2` Loki LogQL) inside the dedicated non-Git-Sync **`205hlab Alerts`** folder and routes firing/resolved notifications to Discord via [`provisioning/alerting/`](provisioning/alerting/).
+Grafana 13 Unified Alerting evaluates **28 provisioned alert rules** (`26` Mimir PromQL + `2` Loki LogQL) inside the dedicated non-Git-Sync **`205hlab Alerts`** folder and routes notifications via [`provisioning/alerting/`](provisioning/alerting/).
 
 ### Notification Routing & Hysteresis
 
-| Severity | Contact Point | Discord Channel | `group_wait` | `group_interval` | `repeat_interval` | Behavior |
+| Severity / Category | Contact Point | Destination | `group_wait` | `group_interval` | `repeat_interval` | Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`critical`** | `205hlab-discord-critical` | `#p1-critical` | `15s` | `2m` | `1h` | Immediate page for power loss, ZFS/PG corruption, target down, backup failure, or TLS `< 14d`. |
-| **`warning`** | `205hlab-discord-warning` | `#p2-warnings` | `1m` | `5m` | `12h` | Actionable capacity, saturation, 5xx, `SERVFAIL`, or container restart alerts without noisy paging. |
+| **`category=watchdog`** | `205hlab-watchdog-webhook` | External `POST` deadman switch | `10s` | `1m` | `1m` | Continuous 1-minute heartbeat for `hlab-alert-watchdog`. Note: Uptime Kuma Push monitors expect HTTP `GET`; use a lightweight POST-to-GET bridge for `uptime-kuma-aux` or a Healthchecks.io ping URL (supports `POST` natively). |
+| **`critical`** | `205hlab-discord-critical` | `#p1-critical` | `15s` | `2m` | `1h` | Immediate page for power loss, ZFS/PG corruption, target/node/router down, backup failure, drive temp `> 58C`, or TLS `< 14d`. |
+| **`warning`** | `205hlab-discord-warning` | `#p2-warnings` | `1m` | `5m` | `12h` | Actionable capacity (`keepFiringFor: 5m`), saturation, 5xx, `SERVFAIL`, drive temp `> 52C`, or container restart alerts without noisy paging. |
 
-### Alert Rule Catalog (21 Rules)
+### Alert Rule Catalog (28 Rules)
 
 | Rule UID | Category | Severity | Backend | Condition & Hysteresis (`for:`) | Dashboard & Runbook |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `hlab-alert-ups-on-battery` | `power` | `critical` | Mimir | `ups_input_voltage < ups_input_transfer_low` (`30s`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
-| `hlab-alert-ups-low-runtime` | `power` | `critical` | Mimir | `ups_battery_runtime < 900s` (`1m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-ups-low-runtime` | `power` | `critical` | Mimir | `ups_battery_runtime < 600s` on battery (`1m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-ups-low-battery` | `power` | `critical` | Mimir | `ups_battery_charge < 70%` (`1m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
-| `hlab-alert-ups-input-voltage` | `power` | `warning` | Mimir | Online mains `< 205V` or `> 250V` (`2m`) | `hlab-hw-apc-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-ups-input-voltage` | `power` | `warning` | Mimir | Online mains `< 205V` or `> 250V` (`2m`) | `hlab-hw-peanut-ups` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-zfs-pool-unhealthy` | `storage` | `critical` | Mimir | `zfs_pool_health > 0` (`1m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-zfs-zed-errors` | `storage` | `critical` | Loki | ZED/ZFS `journald` checksum/I/O errors in `15m` (`0s`) | `hlab-logs-platform-host` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
-| `hlab-alert-zfs-pool-capacity` | `storage` | `warning` | Mimir | `BinPool` allocated `> 85%` (`10m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
-| `hlab-alert-host-disk-capacity` | `storage` | `warning` | Mimir | `/` or `/srv` filesystem `> 85%` (`10m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-zfs-pool-capacity` | `storage` | `warning` | Mimir | `BinPool` allocated `> 85%` (`10m`, `keepFiringFor: 5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-zfs-pool-capacity-critical` | `storage` | `critical` | Mimir | `BinPool` allocated `> 92%` (`10m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-host-disk-capacity` | `storage` | `warning` | Mimir | `/` or `/srv` filesystem `> 85%` (`30m`, `keepFiringFor: 5m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-host-disk-capacity-critical` | `storage` | `critical` | Mimir | `/` or `/srv` filesystem `> 95%` (`5m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-smart-sector-errors` | `storage` | `critical` | Mimir | Pending or uncorrectable S.M.A.R.T. sectors `> 0` (`5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-smart-reallocated-rising` | `storage` | `warning` | Mimir | `Reallocated_Sector_Ct` `increase(...[24h]) > 0` (`10m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-smart-temp-warning` | `storage` | `warning` | Mimir | `smartctl_device_temperature > 52C` (`10m`, `keepFiringFor: 5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-smart-temp-critical` | `storage` | `critical` | Mimir | `smartctl_device_temperature > 58C` (`5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-pg-checksum-failures` | `database` | `critical` | Mimir | `pg_stat_database_checksum_failures_total > 0` (`0s`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-pg-conn-saturation` | `database` | `warning` | Mimir | PG18 used/max connections `> 85%` (`5m`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-rustfs-offline-drives` | `storage` | `critical` | Mimir | RustFS erasure set offline drives `> 0` (`2m`) | `hlab-saas-rustfs` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-core-target-down` | `platform` | `critical` | Mimir | Core/LGTM `up < 1` or `NoData` (`2m`) | `hlab-hw-node-exporter` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
+| `hlab-alert-haos-node-down` | `platform` | `critical` | Mimir | `up{job="haos_node-exporter"} < 1` or `NoData` (`2m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
+| `hlab-alert-openwrt-router-down` | `network` | `critical` | Mimir | `up{job="openwrt"} < 1` or `NoData` (`2m`) | `hlab-hw-openwrt` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
 | `hlab-alert-container-oom-memory` | `platform` | `warning` | Mimir | Container working set `> 90%` of limit (`5m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-container-crashloop` | `platform` | `warning` | Mimir | Container start-time changes `> 2` in `15m` (`2m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-databasus-backup-error` | `backup` | `critical` | Loki | `service=~"databasus.*"` `level="error"` in `15m` (`0s`) | `hlab-logs-platform-host` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-watchdog` | `watchdog` | `info` | Mimir | Always-firing `vector(1)` deadman heartbeat (`0s`) | `hlab-hw-node-exporter` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-technitium-node-down` | `dns` | `critical` | Mimir | `technitium_up < 1` (`2m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
 | `hlab-alert-technitium-servfail-spike` | `dns` | `warning` | Mimir | `SERVFAIL` rate `> 0.5/s` over `5m` (`5m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
-| `hlab-alert-traefik-5xx-spike` | `ingress` | `warning` | Mimir | Traefik service 5xx `> 5%` (`> 0.1` RPS) (`5m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
+| `hlab-alert-traefik-5xx-spike` | `ingress` | `warning` | Mimir | Traefik service 5xx `> 10%` (`> 0.5` RPS) (`10m`, `keepFiringFor: 5m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
 | `hlab-alert-traefik-tls-expiry` | `ingress` | `critical` | Mimir | ACME TLS cert remaining `< 14` days (`10m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
 
 ### Silencing & Synthetic Test Notification

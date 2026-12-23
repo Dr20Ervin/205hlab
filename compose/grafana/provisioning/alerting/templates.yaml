@@ -6,31 +6,31 @@ templates:
     template: |
       {{ define "hlab.discord.title" }}
       {{- if eq .Status "resolved" -}}
-      [✅ RESOLVED] {{ .CommonLabels.alertname }} ({{ len .Alerts.Resolved }})
+      [RESOLVED] {{ .CommonLabels.alertname }} ({{ len .Alerts.Resolved }})
       {{- else if eq .CommonLabels.severity "critical" -}}
-      [🔴 CRITICAL] {{ .CommonLabels.alertname }} ({{ len .Alerts.Firing }})
+      [CRITICAL] {{ .CommonLabels.alertname }} ({{ len .Alerts.Firing }})
       {{- else -}}
-      [🟠 WARNING] {{ .CommonLabels.alertname }} ({{ len .Alerts.Firing }})
+      [WARNING] {{ .CommonLabels.alertname }} ({{ len .Alerts.Firing }})
       {{- end -}}
       {{ end }}
 
       {{ define "hlab.discord.message" }}
       {{- if gt (len .Alerts.Firing) 0 }}
-      **🔥 Firing Alerts ({{ len .Alerts.Firing }}):**
+      **Firing ({{ len .Alerts.Firing }})**
       {{- range .Alerts.Firing }}
-      - **{{ .Labels.alertname }}** (`{{ .Labels.severity }}` · `{{ .Labels.category }}`)
+      - **{{ .Labels.alertname }}** | `{{ .Labels.severity }}` | `{{ .Labels.category }}`
         **Summary:** {{ .Annotations.summary }}
         **Details:** {{ .Annotations.description }}
-        {{- if or .Labels.job .Labels.instance .Labels.device .Labels.service .Labels.datname .Labels.server .Labels.cn }}
-        **Scope:**{{ if .Labels.job }} job=`{{ .Labels.job }}`{{ end }}{{ if .Labels.instance }} instance=`{{ .Labels.instance }}`{{ end }}{{ if .Labels.device }} device=`{{ .Labels.device }}`{{ end }}{{ if .Labels.service }} service=`{{ .Labels.service }}`{{ end }}{{ if .Labels.datname }} db=`{{ .Labels.datname }}`{{ end }}{{ if .Labels.server }} server=`{{ .Labels.server }}`{{ end }}{{ if .Labels.cn }} cn=`{{ .Labels.cn }}`{{ end }}
+        {{- if or .Labels.job .Labels.instance .Labels.ups .Labels.pool .Labels.mountpoint .Labels.device .Labels.service .Labels.datname .Labels.server .Labels.cn }}
+        **Scope:**{{ if .Labels.job }} job=`{{ .Labels.job }}`{{ end }}{{ if .Labels.instance }} instance=`{{ .Labels.instance }}`{{ end }}{{ if .Labels.ups }} ups=`{{ .Labels.ups }}`{{ end }}{{ if .Labels.pool }} pool=`{{ .Labels.pool }}`{{ end }}{{ if .Labels.mountpoint }} mount=`{{ .Labels.mountpoint }}`{{ end }}{{ if .Labels.device }} device=`{{ .Labels.device }}`{{ end }}{{ if .Labels.service }} service=`{{ .Labels.service }}`{{ end }}{{ if .Labels.datname }} db=`{{ .Labels.datname }}`{{ end }}{{ if .Labels.server }} server=`{{ .Labels.server }}`{{ end }}{{ if .Labels.cn }} cn=`{{ .Labels.cn }}`{{ end }}
         {{- end }}
-        **Links:** [📊 Dashboard]({{ .Annotations.dashboard_url }}) · [🚨 Runbook]({{ .Annotations.runbook_url }})
+        **References:** [Dashboard]({{ .Annotations.dashboard_url }}) | [Runbook]({{ .Annotations.runbook_url }})
       {{- end }}
       {{- end }}
       {{- if gt (len .Alerts.Resolved) 0 }}
-      **✅ Resolved Alerts ({{ len .Alerts.Resolved }}):**
+      **Resolved ({{ len .Alerts.Resolved }})**
       {{- range .Alerts.Resolved }}
-      - **{{ .Labels.alertname }}** (`{{ .Labels.category }}`) — {{ .Annotations.summary }} ([📊 Dashboard]({{ .Annotations.dashboard_url }}))
+      - **{{ .Labels.alertname }}** (`{{ .Labels.category }}`) — {{ .Annotations.summary }} ([Dashboard]({{ .Annotations.dashboard_url }}))
       {{- end }}
       {{- end }}
       {{ end }}

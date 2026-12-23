@@ -24,3 +24,14 @@ contactPoints:
           use_discord_username: false
           title: '{{ template "hlab.discord.title" . }}'
           message: '{{ template "hlab.discord.message" . }}'
+
+  - orgId: 1
+    name: 205hlab-watchdog-webhook
+    receivers:
+      - uid: hlab-cp-watchdog-webhook
+        type: webhook
+        disableResolveMessage: true
+        settings:
+          url: ${ALERT_WATCHDOG_WEBHOOK_URL}
+          httpMethod: POST
+          maxAlerts: '1'

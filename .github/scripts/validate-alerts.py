@@ -39,11 +39,11 @@ TEMPLATE_TRIMMED_DEFINE_RE = re.compile(r"\{\{-\s*define\b")
 TEMPLATE_TRIMMED_OUTER_END_RE = re.compile(r"\{\{-?\s*end\s*-\}\}\s*$")
 TEMPLATE_ACTION_RE = re.compile(r"\{\{-?\s*(define|if|range|with|block|end)\b")
 TEMPLATE_CALL_RE = re.compile(r"\{\{-?\s*template\s+\"([^\"]+)\"")
-UNESCAPED_ANN_VAR_RE = re.compile(r"(?<!\$)\$(?:labels|values)\b")
+DOUBLE_ESCAPED_ANN_VAR_RE = re.compile(r"\$\$(?:labels|values)\b")
 
 ALLOWED_NO_DATA_STATES = {"OK", "NoData", "Alerting"}
-ALLOWED_EXEC_ERR_STATES = {"OK", "Error", "Alerting"}
-ALLOWED_SEVERITIES = {"critical", "warning"}
+ALLOWED_EXEC_ERR_STATES = {"OK", "Error", "Alerting", "KeepLast"}
+ALLOWED_SEVERITIES = {"critical", "warning", "info"}
 ALLOWED_EVALUATOR_TYPES = {"gt", "lt", "within_range", "outside_range"}
 ALLOWED_MATCHER_OPS = {"=", "!=", "=~", "!~"}
 ALLOWED_DS_ENV_VARS = {"${GRAFANA_MIMIR_DS_UID}", "${GRAFANA_LOKI_DS_UID}"}
@@ -173,8 +173,13 @@ def to_pascal_alert_name(uid: str) -> str:
 
 
 def translate_annotation_for_mimir(text: str) -> str:
-    """Translate Grafana provisioning $$values.<ref>.Value / $$labels to Mimir $value / $labels."""
-    translated = re.sub(r"\$\$?values\.[A-Za-z0-9_]+\.Value", "$value", text)
+    """Translate Grafana rule annotation templates to Mimir $value / $labels."""
+    translated = re.sub(
+        r"\{\{\s*(?:printf\s+\"[^\"]+\"\s+|humanizeDuration\s+)?\$\$?values\.[A-Za-z0-9_]+\.Value\s*\}\}",
+        "{{ $value }}",
+        text,
+    )
+    translated = re.sub(r"\$\$?values\.[A-Za-z0-9_]+\.Value", "$value", translated)
     return translated.replace("$$", "$")
 
 
@@ -301,9 +306,9 @@ def validate_contact_points(
                 seen_uids.add(uid)
 
             rtype = rec.get("type")
-            if rtype != "discord":
+            if rtype not in {"discord", "webhook"}:
                 errors.append(
-                    f"{path.name}: receiver {uid!r} expected type 'discord', got {rtype!r}"
+                    f"{path.name}: receiver {uid!r} expected type 'discord' or 'webhook', got {rtype!r}"
                 )
 
             settings = rec.get("settings")
@@ -320,19 +325,20 @@ def validate_contact_points(
                     f"${{ENV_VAR}} placeholder (got {url!r})"
                 )
 
-            for field_name in ("title", "message"):
-                val = settings.get(field_name)
-                if not isinstance(val, str) or not val.strip():
-                    errors.append(
-                        f"{path.name}: receiver {uid!r} settings.{field_name} must be non-empty"
-                    )
-                    continue
-                for tmpl_ref in TEMPLATE_CALL_RE.findall(val):
-                    if tmpl_ref not in defined_templates:
+            if rtype == "discord":
+                for field_name in ("title", "message"):
+                    val = settings.get(field_name)
+                    if not isinstance(val, str) or not val.strip():
                         errors.append(
-                            f"{path.name}: receiver {uid!r} references unknown template "
-                            f"{tmpl_ref!r}"
+                            f"{path.name}: receiver {uid!r} settings.{field_name} must be non-empty"
                         )
+                        continue
+                    for tmpl_ref in TEMPLATE_CALL_RE.findall(val):
+                        if tmpl_ref not in defined_templates:
+                            errors.append(
+                                f"{path.name}: receiver {uid!r} references unknown template "
+                                f"{tmpl_ref!r}"
+                            )
 
     return cp_names
 
@@ -531,6 +537,15 @@ def validate_rule_files(
                 if not DURATION_RE.match(for_dur):
                     rs.errors.append(f"for must match ^\\d+[smhd]$, got {for_dur!r}")
 
+                keep_firing_for = rule.get("keepFiringFor")
+                if keep_firing_for is not None and (
+                    not isinstance(keep_firing_for, str)
+                    or not DURATION_RE.match(keep_firing_for)
+                ):
+                    rs.errors.append(
+                        f"keepFiringFor must match ^\\d+[smhd]$, got {keep_firing_for!r}"
+                    )
+
                 if rule.get("noDataState") not in ALLOWED_NO_DATA_STATES:
                     rs.errors.append(
                         f"noDataState must be one of {sorted(ALLOWED_NO_DATA_STATES)}"
@@ -659,10 +674,10 @@ def validate_rule_files(
                         val = ann.get(key)
                         if not isinstance(val, str) or not val.strip():
                             rs.errors.append(f"annotations.{key} must be non-empty")
-                        elif UNESCAPED_ANN_VAR_RE.search(val):
+                        elif DOUBLE_ESCAPED_ANN_VAR_RE.search(val):
                             rs.errors.append(
-                                f"annotations.{key} contains unescaped $labels/$values "
-                                "(must escape as $$labels / $$values for Grafana provisioning)"
+                                f"annotations.{key} contains double-escaped $$labels/$$values "
+                                "(must use single $labels / $values in Grafana rule annotations)"
                             )
 
                     rb_url = ann.get("runbook_url")
@@ -753,16 +768,16 @@ def write_step_summary(
     total_errors = len(global_errors) + sum(len(r.errors) for r in rule_summaries)
 
     lines = [
-        "## 🔔 Grafana Unified Alerting Validation Report",
+        "## Grafana Unified Alerting Validation Report",
         "",
-        f"- **Templates:** {templates_count} · **Contact Points:** {cp_count} · "
+        f"- **Templates:** {templates_count} | **Contact Points:** {cp_count} | "
         f"**Alert Rules:** {passed_rules}/{len(rule_summaries)} valid",
         "",
         "| File | Group | Rule UID | Backend | Severity | `for` | Status |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for rs in rule_summaries:
-        status = "✅ Valid" if rs.passed else f"❌ Failed ({len(rs.errors)})"
+        status = "[PASS]" if rs.passed else f"[FAIL] ({len(rs.errors)})"
         lines.append(
             f"| `{escape_md(rs.file)}` | `{escape_md(rs.group)}` | "
             f"`{escape_md(rs.uid)}` | {escape_md(rs.backend)} | "
@@ -770,7 +785,7 @@ def write_step_summary(
         )
 
     if total_errors > 0:
-        lines.extend(["", "### ❌ Validation Errors", ""])
+        lines.extend(["", "### Validation Errors", ""])
         for err in global_errors:
             lines.append(f"- **global**: {err}")
         for rs in rule_summaries:

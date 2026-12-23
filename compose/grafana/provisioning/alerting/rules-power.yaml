@@ -46,12 +46,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 30s
         isPaused: false
         annotations:
           summary: APC Back-UPS XS 950U switched to battery power
-          description: NUT input voltage dropped below the low-transfer threshold on {{ $$labels.ups }}. Utility outage is in progress; monitor battery charge and graceful shutdown at 65%.
+          description: NUT input voltage dropped below the low-transfer threshold on {{ $labels.ups }}. Utility outage is in progress; monitor battery charge and graceful shutdown at 65%.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -59,7 +59,7 @@ groups:
           category: power
 
       - uid: hlab-alert-ups-low-runtime
-        title: UPS Runtime Critical — Below 15 Minutes
+        title: UPS Runtime Critical — Below 10 Minutes (On Battery)
         condition: B
         data:
           - refId: A
@@ -69,7 +69,7 @@ groups:
               to: 0
             datasourceUid: ${GRAFANA_MIMIR_DS_UID}
             model:
-              expr: ups_battery_runtime{job="peanut"}
+              expr: ups_battery_runtime{job="peanut"} and on(ups) ((ups_input_voltage{job="peanut"} < ups_input_transfer_low{job="peanut"}) or (ups_input_voltage{job="peanut"} > ups_input_transfer_high{job="peanut"}))
               instant: true
               range: false
               refId: A
@@ -83,7 +83,7 @@ groups:
               conditions:
                 - evaluator:
                     params:
-                      - 900
+                      - 600
                     type: lt
                   operator:
                     type: and
@@ -98,12 +98,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 1m
         isPaused: false
         annotations:
-          summary: UPS estimated battery runtime dropped below 15 minutes
-          description: Remaining runtime on {{ $$labels.ups }} is {{ $$values.A.Value }}s (threshold < 900s). Prepare for automated NUT shutdown of Ubuntu Server.
+          summary: UPS estimated battery runtime dropped below 10 minutes while on battery
+          description: Remaining runtime on {{ $labels.ups }} is {{ humanizeDuration $values.A.Value }} (threshold < 10m while on battery). Prepare for automated NUT shutdown of Ubuntu Server.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -150,12 +150,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 1m
         isPaused: false
         annotations:
           summary: UPS battery charge below 70% (NUT shutdown threshold at 65%)
-          description: Battery charge on {{ $$labels.ups }} is {{ $$values.A.Value }}%. Ubuntu Server NUT client triggers graceful container stop and ZFS export at 65%.
+          description: Battery charge on {{ $labels.ups }} is {{ printf "%.0f" $values.A.Value }}%. Ubuntu Server NUT client triggers graceful container stop and ZFS export at 65%.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
@@ -202,14 +202,14 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 2m
         isPaused: false
         annotations:
           summary: Mains AC input voltage sag or surge detected on UPS
-          description: Input voltage on {{ $$labels.ups }} is {{ $$values.A.Value }}V (outside nominal 205–250V EU mains band while online).
+          description: Input voltage on {{ $labels.ups }} is {{ printf "%.0f" $values.A.Value }}V (outside nominal 205-250V EU mains band while online).
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-apc-ups
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-peanut-ups
         labels:
           severity: warning
           category: power

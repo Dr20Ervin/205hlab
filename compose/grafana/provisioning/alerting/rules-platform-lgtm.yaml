@@ -46,17 +46,121 @@ groups:
               refId: B
               type: threshold
         noDataState: Alerting
-        execErrState: Error
+        execErrState: KeepLast
         for: 2m
         isPaused: false
         annotations:
-          summary: Core service scrape target {{ $$labels.job }} is unreachable
-          description: Alloy scrape target job={{ $$labels.job }} instance={{ $$labels.instance }} returned up=0 (or stopped reporting) for 2 minutes.
+          summary: Core service scrape target {{ $labels.job }} is unreachable
+          description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
         labels:
           severity: critical
           category: platform
+
+      - uid: hlab-alert-haos-node-down
+        title: Auxiliary HAOS Node Unreachable
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: up{job="haos_node-exporter"}
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: Alerting
+        execErrState: KeepLast
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: Auxiliary HAOS node (ASUS X540SA) is unreachable
+          description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes. Check NUT, technitium-aux, and uptime-kuma-aux availability.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/power-outage-and-storage-health.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
+        labels:
+          severity: critical
+          category: platform
+
+      - uid: hlab-alert-openwrt-router-down
+        title: OpenWrt Edge Router Unreachable
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: up{job="openwrt"}
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: Alerting
+        execErrState: KeepLast
+        for: 2m
+        isPaused: false
+        annotations:
+          summary: OpenWrt edge router is unreachable
+          description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes. Verify router status and management VLAN connectivity.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-openwrt
+        labels:
+          severity: critical
+          category: network
 
       - uid: hlab-alert-container-oom-memory
         title: Container Memory Usage Above 90% of Cgroup Limit
@@ -98,12 +202,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 5m
         isPaused: false
         annotations:
-          summary: Container {{ $$labels.name }} memory usage exceeded 90% of its limit
-          description: Container {{ $$labels.name }} working set is at {{ $$values.A.Value }}% of its configured deploy.resources.limits.memory ceiling, risking OOM kill.
+          summary: Container {{ $labels.name }} memory usage exceeded 90% of its limit
+          description: Container {{ $labels.name }} working set is at {{ printf "%.1f" $values.A.Value }}% of its configured deploy.resources.limits.memory ceiling, risking OOM kill.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
         labels:
@@ -150,12 +254,12 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 2m
         isPaused: false
         annotations:
-          summary: Container {{ $$labels.name }} restarted 3+ times in 15 minutes
-          description: cAdvisor recorded {{ $$values.A.Value }} start-time changes for {{ $$labels.name }} within 15m. Inspect docker logs and healthchecks.
+          summary: Container {{ $labels.name }} restarted 3+ times in 15 minutes
+          description: cAdvisor recorded {{ printf "%.0f" $values.A.Value }} start-time changes for {{ $labels.name }} within 15m. Inspect docker logs and healthchecks.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-core-cadvisor
         labels:
@@ -203,14 +307,66 @@ groups:
               refId: B
               type: threshold
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         for: 0s
         isPaused: false
         annotations:
           summary: Databasus or databasus-verifier logged error(s) in Loki
-          description: Service {{ $$labels.service }} emitted {{ $$values.A.Value }} error log(s) over the past 15m. Verify nightly pg_dump and ephemeral PG18 restore test status.
+          description: Service {{ $labels.service }} emitted {{ printf "%.0f" $values.A.Value }} error log(s) over the past 15m. Verify nightly pg_dump and ephemeral PG18 restore test status.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
           dashboard_url: https://grafana.205hlab.com/d/hlab-logs-platform-host
         labels:
           severity: critical
           category: backup
+
+      - uid: hlab-alert-watchdog
+        title: Alerting Pipeline Watchdog (Deadman Switch)
+        condition: B
+        data:
+          - refId: A
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ${GRAFANA_MIMIR_DS_UID}
+            model:
+              expr: vector(1)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: B
+              type: threshold
+        noDataState: OK
+        execErrState: KeepLast
+        for: 0s
+        isPaused: false
+        annotations:
+          summary: Grafana Alerting and Mimir evaluation pipeline heartbeat
+          description: Continuous heartbeat emitted every minute to the external deadman switch endpoint. Absence of this signal indicates Grafana, Mimir, or primary server failure.
+          runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/stack-upgrade-and-rollback.md
+          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-node-exporter
+        labels:
+          severity: info
+          category: watchdog
