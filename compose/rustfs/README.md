@@ -111,6 +111,20 @@ Either attach the host Dockhand container to `s3_network` (`docker network conne
 
 ---
 
+## Scanner & Capacity Tuning
+
+RustFS `1.1.0` enforces tighter background capacity-scan deadlines and stricter usage-snapshot checks. The following defaults are configured in `compose.yaml` (and overridable via `.env`) for the OpenZFS `BinPool` dataset:
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `RUSTFS_DRIVE_TIMEOUT_PROFILE` | `high_latency` | Widens baseline drive/capacity timeout defaults for ZFS/HDD pools. |
+| `RUSTFS_CAPACITY_STAT_TIMEOUT` | `15` | Base cooperative budget (seconds) for object-capacity disk scans, preventing `capacity scan timed out` warnings (~4.4 s on default ~3 s budget). |
+| `RUSTFS_CAPACITY_MAX_TIMEOUT` | `30` | Upper bound (seconds) for the dynamically adjusted capacity-scan budget. |
+| `RUSTFS_SCANNER_SPEED` | `slow` | Throttles background scanner pacing to reduce ZFS I/O contention. |
+| `RUSTFS_SCANNER_CYCLE` | `3600` | Sets the scanner cycle interval to 1 hour (up from ~4.4 min), reducing mid-traversal collisions (`scanner directory changed during traversal` / `usage_not_durable`) during active `databasus-backups` writes. |
+
+---
+
 ## Verification
 
 ```bash
