@@ -70,6 +70,7 @@ labels:
 | :--- | :--- | :--- |
 | `FQDN` | Base domain name | `205hlab.com` |
 | `TZ` | Container timezone | `UTC` |
+| `IS_DISABLE_ANONYMOUS_TELEMETRY` | Disable anonymous telemetry pings to `metrics.databasus.com` | `true` |
 | `DATABASUS_AGENT_ID` | Verification Agent UUID generated in Databasus UI | *(UI: Settings -> Verification agents)* |
 | `DATABASUS_AGENT_TOKEN` | One-time verification agent auth token | *(Injected via Dockhand encrypted vault)* |
 | `DATABASUS_MAX_CPU` | CPU budget advertised to Databasus across concurrent jobs | `2` |

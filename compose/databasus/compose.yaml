@@ -14,6 +14,7 @@ services:
           memory: 1G
     environment:
       - TZ=${TZ:-UTC}
+      - IS_DISABLE_ANONYMOUS_TELEMETRY=${IS_DISABLE_ANONYMOUS_TELEMETRY:-true}
     networks:
       - postgres_network
       - db_backup
@@ -54,6 +55,7 @@ services:
           cpus: '2.0'
           memory: 2G
     environment:
+      - TZ=${TZ:-UTC}
       - DATABASUS_AGENT_ID=${DATABASUS_AGENT_ID:?DATABASUS_AGENT_ID Not defined}
       - DATABASUS_AGENT_TOKEN=${DATABASUS_AGENT_TOKEN:?DATABASUS_AGENT_TOKEN Not defined}
       - DATABASUS_MAX_CPU=${DATABASUS_MAX_CPU:-2}
