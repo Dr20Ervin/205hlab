@@ -45,6 +45,10 @@ services:
       - traefik.http.routers.prowlarr_https.tls=true
       - traefik.http.routers.prowlarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.prowlarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Prowlarr](https://prowlarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=1
 
   byparr:
     image: ghcr.io/thephaseless/byparr:latest
@@ -67,6 +71,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.hidden=true
+      - dockhand.order=8
 
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
@@ -108,6 +116,10 @@ services:
       - traefik.http.routers.bazarr_https.tls=true
       - traefik.http.routers.bazarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.bazarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Bazarr](https://bazarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=6
 
   radarr:
     image: lscr.io/linuxserver/radarr:latest
@@ -156,6 +168,10 @@ services:
       - traefik.http.routers.radarr_https.tls=true
       - traefik.http.routers.radarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.radarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Radarr](https://radarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=2
 
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
@@ -204,6 +220,10 @@ services:
       - traefik.http.routers.sonarr_https.tls=true
       - traefik.http.routers.sonarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.sonarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Sonarr](https://sonarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=3
 
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
@@ -252,6 +272,10 @@ services:
       - traefik.http.routers.lidarr_https.tls=true
       - traefik.http.routers.lidarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.lidarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Lidarr](https://lidarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=4
 
   chaptarr:
     image: chaptarr/chaptarr:latest
@@ -305,6 +329,10 @@ services:
       - traefik.http.routers.chaptarr_https.tls=true
       - traefik.http.routers.chaptarr_https.tls.certresolver=cloudflare
       - traefik.http.routers.chaptarr_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Chaptarr](https://chaptarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=5
 
   profilarr:
     image: ghcr.io/dictionarry-hub/profilarr:latest
@@ -353,6 +381,10 @@ services:
       - traefik.http.routers.profilarr_https.entrypoints=websecure
       - traefik.http.routers.profilarr_https.tls=true
       - traefik.http.routers.profilarr_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Profilarr](https://profilarr.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=7
 
   parser:
     image: ghcr.io/dictionarry-hub/profilarr-parser:latest
@@ -371,6 +403,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.hidden=true
+      - dockhand.order=9
 
 networks:
   servarr_backend:

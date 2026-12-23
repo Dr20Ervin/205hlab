@@ -18,6 +18,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
 
   reactive-resume:
     image: amruthpillai/reactive-resume:latest
@@ -83,6 +87,9 @@ services:
       - traefik.http.routers.reactive_resume_https.tls=true
       - traefik.http.routers.reactive_resume_https.tls.certresolver=cloudflare
       - traefik.http.routers.reactive_resume_https.middlewares=umami-feeder@file
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Reactive Resume](https://resume.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   reactive-resume_backend:

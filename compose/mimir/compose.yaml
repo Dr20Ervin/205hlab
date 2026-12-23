@@ -46,6 +46,10 @@ services:
       - ${MIMIR_DATA_DIR:?MIMIR_DATA_DIR Not defined}:/data
     # Distroless upstream image omits shell/wget/curl; liveness is monitored externally
     # via Alloy scrape (up{job="mimir"}) and http://mimir:9009/ready on monitoring_network.
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
 
 networks:
   monitoring_network:

@@ -39,6 +39,9 @@ services:
       - traefik.http.routers.kavita_https.tls=true
       - traefik.http.routers.kavita_https.tls.certresolver=cloudflare
       - traefik.http.routers.kavita_https.middlewares=umami-feeder@file
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Kavita](https://kavita.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:

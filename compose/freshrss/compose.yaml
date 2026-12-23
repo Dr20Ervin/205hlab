@@ -64,6 +64,10 @@ services:
       - traefik.http.routers.freshrss_https.entrypoints=websecure
       - traefik.http.routers.freshrss_https.tls=true
       - traefik.http.routers.freshrss_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[FreshRSS](https://freshrss.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:

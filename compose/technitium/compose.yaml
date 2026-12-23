@@ -51,6 +51,12 @@ services:
       - traefik.http.routers.technitium_https.entrypoints=websecure
       - traefik.http.routers.technitium_https.tls=true
       - traefik.http.routers.technitium_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Technitium DNS](https://technitium.internal.${FQDN:?FQDN Not defined})
+      - dockhand.port.5380.url=http://${MNGT_IP:?MNGT_IP Not defined}:5380
+      - dockhand.port.53443.url=https://${MNGT_IP:?MNGT_IP Not defined}:53443
+      - dockhand.tags=network:blue:network, internal:amber:home
 
 networks:
   traefik_network:

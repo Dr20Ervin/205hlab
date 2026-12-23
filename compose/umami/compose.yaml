@@ -64,6 +64,9 @@ services:
       - traefik.http.routers.umami_admin_https.tls=true
       - traefik.http.routers.umami_admin_https.tls.certresolver=cloudflare
       - traefik.http.routers.umami_admin_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Umami Dashboard](https://umami.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=observability:orange:eye, wan:red:globe
 
 networks:
   traefik_network:

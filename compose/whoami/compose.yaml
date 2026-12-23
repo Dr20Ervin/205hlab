@@ -67,6 +67,9 @@ services:
       - traefik.http.routers.whoami_https.tls=true
       - traefik.http.routers.whoami_https.tls.certresolver=cloudflare
       - traefik.http.routers.whoami_https.middlewares=whoami_hsts@docker,whoami_ratelimit@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Whoami](https://me.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:

@@ -35,6 +35,10 @@ services:
       - traefik.http.routers.databasus_https.tls=true
       - traefik.http.routers.databasus_https.tls.certresolver=cloudflare
       - traefik.http.routers.databasus_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Databasus](https://databasus.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=core:forest:binary, internal:amber:home
 
   databasus-verifier:
     image: docker.io/library/docker:27-cli
@@ -86,6 +90,9 @@ services:
       start_period: 30s
     labels:
       - loki.enable=true
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.hidden=true
 
 networks:
   postgres_network:

@@ -59,6 +59,9 @@ services:
       - traefik.http.routers.vikunja_https.entrypoints=websecure
       - traefik.http.routers.vikunja_https.tls=true
       - traefik.http.routers.vikunja_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Vikunja](https://vikunja.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:

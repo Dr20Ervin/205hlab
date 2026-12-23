@@ -50,6 +50,10 @@ services:
       - traefik.http.routers.grafana_https.entrypoints=websecure
       - traefik.http.routers.grafana_https.tls=true
       - traefik.http.routers.grafana_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Grafana](https://grafana.${FQDN:?FQDN Not defined})
+      - dockhand.tags=observability:orange:eye, wan:red:globe
 
 networks:
   traefik_network:

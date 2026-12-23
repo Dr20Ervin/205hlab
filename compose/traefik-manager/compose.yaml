@@ -76,6 +76,10 @@ services:
       - traefik.http.routers.traefik_manager_https.entrypoints=websecure
       - traefik.http.routers.traefik_manager_https.tls=true
       - traefik.http.routers.traefik_manager_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Traefik Manager](https://traefik.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=network:blue:network, internal:amber:home
 
 networks:
   traefik_network:

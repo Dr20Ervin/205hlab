@@ -221,6 +221,18 @@ All 34 compose stacks enforce standardized operational rules:
    - `example.env`: Fully documented non-sensitive environment template with parameter guards.
    - `setup_secrets.sh`: Executable script for generating cryptographically secure test/bootstrap tokens via `openssl rand -hex`.
    - `.env`: Git-ignored local file used exclusively during offline bootstrap or development testing.
+6. **Standardized Dockhand Container Labels**:  
+   All 34 active stacks carry declarative `dockhand.*` labels (safe to remove if not using Dockhand) defining a two-dimensional `dockhand.tags` taxonomy and UI behavior:
+
+   | Dimension | Tags (`name:color:icon`) |
+   | :--- | :--- |
+   | **Category** | `network:blue:network` · `core:forest:binary` · `observability:orange:eye` · `saas:grape:container` |
+   | **Exposure Zone** | `wan:red:globe` (`*.${FQDN}`) · `internal:amber:home` (`*.internal.${FQDN}`) · `mngt:cyan:lock` (MNGT VLAN / backend-only) |
+
+   - `dockhand.update=false`: Applied strictly to pinned-version images (`:latest` images remain updatable in Dockhand).
+   - `dockhand.hidden=true`: Hides internal sidecars and background-only stacks from the main Containers list while keeping them visible in Stack view.
+   - `dockhand.url` / `dockhand.port.<port>.url`: Maps friendly Traefik HTTPS links and direct LAN/MNGT port-badge fallback URLs.
+   - `dockhand.order`, `dockhand.name`, `dockhand.changelog.url`: Optional UI display ordering, display-name polish, and release-notes links where needed.
 
 ---
 

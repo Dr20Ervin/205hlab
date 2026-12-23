@@ -113,6 +113,9 @@ services:
       - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[0]=127.0.0.0/8
       - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[1]=10.0.0.0/8
       - traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.clientTrustedIPs[2]=192.168.0.0/16
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=network:blue:network, wan:red:globe
 
 networks:
   traefik_network:

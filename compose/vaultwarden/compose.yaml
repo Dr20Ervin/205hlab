@@ -66,6 +66,10 @@ services:
       - traefik.http.routers.vaultwarden_https.entrypoints=websecure
       - traefik.http.routers.vaultwarden_https.tls=true
       - traefik.http.routers.vaultwarden_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.url=[Vaultwarden](https://vault.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, internal:amber:home
 
 networks:
   traefik_network:

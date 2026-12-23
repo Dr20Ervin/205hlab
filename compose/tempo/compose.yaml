@@ -40,6 +40,10 @@ services:
       - ${TEMPO_DATA_DIR:?TEMPO_DATA_DIR Not defined}:/var/tempo
     # Distroless upstream image omits shell/wget/curl; liveness is monitored externally
     # via Alloy scrape (up{job="tempo"}) and http://tempo:3200/ready on monitoring_network.
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=observability:orange:eye, mngt:cyan:lock
 
 networks:
   monitoring_network:

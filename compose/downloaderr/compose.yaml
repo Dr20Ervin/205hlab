@@ -35,7 +35,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_network
-      # qBittorrent
+      # qBittorrent Traefik labels
       - traefik.http.services.qbittorrent_web.loadBalancer.server.port=${QBITTORRENT_WEBUI_PORT:-8080}
       - traefik.http.routers.qbittorrent_http.service=qbittorrent_web
       - traefik.http.routers.qbittorrent_http.rule=Host(`qbittorrent.${FQDN}`)
@@ -46,7 +46,7 @@ services:
       - traefik.http.routers.qbittorrent_https.tls=true
       - traefik.http.routers.qbittorrent_https.tls.certresolver=cloudflare
       - traefik.http.routers.qbittorrent_https.middlewares=authentik@docker
-      # Metube
+      # Metube Traefik labels
       - traefik.http.services.metube_web.loadBalancer.server.port=8081
       - traefik.http.routers.metube_http.service=metube_web
       - traefik.http.routers.metube_http.rule=Host(`metube.${FQDN}`)
@@ -57,6 +57,10 @@ services:
       - traefik.http.routers.metube_https.tls=true
       - traefik.http.routers.metube_https.tls.certresolver=cloudflare
       - traefik.http.routers.metube_https.middlewares=authentik@docker,umami-feeder@file
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.update=false
+      - dockhand.tags=saas:grape:container, mngt:cyan:lock
+      - dockhand.order=4
 
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
@@ -86,6 +90,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[qBittorrent](https://qbittorrent.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=1
 
 
   metube:
@@ -131,6 +140,11 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    labels:
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[MeTube](https://metube.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=3
 
   qui:
     image: ghcr.io/autobrr/qui:latest
@@ -184,6 +198,10 @@ services:
       - traefik.http.routers.qui_https.entrypoints=websecure
       - traefik.http.routers.qui_https.tls=true
       - traefik.http.routers.qui_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Qui](https://qui.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
+      - dockhand.order=2
 
 networks:
   servarr_backend:

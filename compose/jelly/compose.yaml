@@ -46,6 +46,10 @@ services:
       - traefik.http.routers.jellyfin_https.entrypoints=websecure
       - traefik.http.routers.jellyfin_https.tls=true
       - traefik.http.routers.jellyfin_https.tls.certresolver=cloudflare
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Jellyfin](https://jellyfin.${FQDN:?FQDN Not defined})
+      - dockhand.port.8096.url=http://${LAN_IP:?LAN_IP Not defined}:8096
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
@@ -85,6 +89,9 @@ services:
       - traefik.http.routers.seerr_https.tls=true
       - traefik.http.routers.seerr_https.tls.certresolver=cloudflare
       - traefik.http.routers.seerr_https.middlewares=authentik@docker,umami-feeder@file
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[Seerr](https://seer.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, wan:red:globe
 
 networks:
   traefik_network:
