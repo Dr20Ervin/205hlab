@@ -95,7 +95,6 @@ services:
       - /tmp:rw,noexec,nosuid,size=64m
       - /usr/local/tomcat/temp:rw,noexec,nosuid,size=64m
       - /usr/local/tomcat/logs:rw,noexec,nosuid,size=64m
-      - /usr/local/tomcat/webapps/draw/js:rw,nosuid,size=32m
     deploy:
       resources:
         limits:
