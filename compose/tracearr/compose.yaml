@@ -54,6 +54,8 @@ services:
       timeout: 5s
       retries: 5
     labels:
+    # Loki logging
+      - loki.enable=warn
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.update=false
       - dockhand.hidden=true
@@ -93,6 +95,8 @@ services:
       tracearr-db:
         condition: service_healthy
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.tracearr_web.loadBalancer.server.port=3000
