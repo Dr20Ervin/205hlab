@@ -365,7 +365,7 @@
         },
         "gridPos": {
           "h": 7,
-          "w": 24,
+          "w": 12,
           "x": 0,
           "y": 4
         },
@@ -392,6 +392,68 @@
           }
         ],
         "title": "Ingested Log Volume by Job & Service",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "description": "Pre-filter container log line rate from Alloy stage.metrics (includes dropped info/debug spikes from loki.enable=warn containers).",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisLabel": "lines/min",
+              "drawStyle": "line",
+              "fillOpacity": 15,
+              "lineWidth": 2,
+              "showPoints": "never"
+            },
+            "min": 0,
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        },
+        "id": 10,
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Last *",
+            "sortDesc": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "expr": "topk(10, sum by (container, service) (rate(loki_process_custom_docker_log_lines_total{job=\"alloy\"}[5m])) * 60)",
+            "legendFormat": "{{container}} ({{service}})",
+            "queryType": "range",
+            "refId": "A"
+          }
+        ],
+        "title": "Top Noisiest Containers (lines/min)",
         "type": "timeseries"
       },
       {
@@ -559,6 +621,18 @@
           "name": "DS_LOKI",
           "options": [],
           "query": "loki",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "hide": 2,
+          "includeAll": false,
+          "label": "Mimir / Prometheus",
+          "multi": false,
+          "name": "DS_PROMETHEUS",
+          "options": [],
+          "query": "prometheus",
           "refresh": 1,
           "regex": "",
           "type": "datasource"
