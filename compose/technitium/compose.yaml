@@ -40,6 +40,8 @@ services:
       retries: 3
       start_period: 20s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.technitium_web.loadBalancer.server.port=5380
