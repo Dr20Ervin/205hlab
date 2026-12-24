@@ -41,6 +41,8 @@ services:
       retries: 3
       start_period: 20s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.uptime_kuma_web.loadBalancer.server.port=3001
@@ -112,6 +114,8 @@ services:
       retries: 5
       start_period: 20s
     labels:
+    # Loki logging
+      - loki.enable=warn
     # Dockhand labels (remove if not using Dockhand)
       - dockhand.update=false
       - dockhand.hidden=true
