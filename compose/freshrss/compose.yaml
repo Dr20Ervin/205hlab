@@ -53,6 +53,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.freshrss_web.loadBalancer.server.port=80
