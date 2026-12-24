@@ -66,10 +66,11 @@
 
 ### Opt-In Container Contract & Cardinality Rules
 
-- **Strict Opt-In (`loki.enable=true`):** Alloy drops all Docker containers unless `loki.enable=true` is explicitly set in their `compose.yaml` labels. High-volume media, DNS query, and utility containers (`jellyfin`, `servarr`, `qbittorrent`, `searxng`, `technitium`, `web-tools`, `wyoming`) are intentionally excluded to protect ADATA SU630 SSD endurance.
-- **Currently Enabled Containers:** `traefik` (stdout errors), `crowdsec`, `authentik-server`, `authentik-worker`, `postgres`, `databasus`, `databasus-verifier`, and `rustfs` *(warn/error filtered)*.
+- **Strict Opt-In (`loki.enable=true` or `loki.enable=warn`):** Alloy drops all Docker containers unless `loki.enable` is set to `true` or `warn` in their `compose.yaml` labels.
+  - **`loki.enable=true` (Full Streams):** `traefik` (stdout errors), `crowdsec`, `authentik-server`, `authentik-worker`, `postgres`, `databasus`, `databasus-verifier`, `vaultwarden` (Tier 1 security), and `rustfs` *(warn/error filtered via `rustfs_info_filtered`)*.
+  - **`loki.enable=warn` (Warn/Error-Only Streams):** Non-core SaaS and media containers (`jellyfin`, `seerr`, `prowlarr`, `radarr`, `sonarr`, `lidarr`, `bazarr`, `chaptarr`, `profilarr`, `paperless`, `kavita`, `mealie`, `freshrss`, `vikunja`). Alloy extracts normalized `level`, counts **all** lines pre-filter via `stage.metrics` (`loki_process_custom_docker_log_lines_total`, scraped into Mimir), and drops `debug`/`info` in memory (`warn_only_filtered`) before `loki.write`.
 - **Optional Label Override:** Add `loki.service=<name>` to override the default `com.docker.compose.service` label when needed.
-- **5-Label Budget:** Streams use only `host`, `job`, `container`, `service`, and normalized `level` (`debug`, `info`, `warn`, `error`). High-cardinality JSON fields (`ClientHost`, `RequestPath`, `RouterName`, `User`) stay in the log line and are parsed at query time via LogQL `| json`.
+- **5-Label Budget:** Temporary `loki_mode` is dropped via `stage.label_drop` before push so Loki streams use only `host`, `job`, `container`, `service`, and normalized `level` (`debug`, `info`, `warn`, `error`, `unknown`). High-cardinality JSON fields (`ClientHost`, `RequestPath`, `RouterName`, `User`) stay in the log line and are parsed at query time via LogQL `| json`.
 
 ---
 
