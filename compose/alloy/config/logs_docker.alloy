@@ -8,8 +8,13 @@ discovery.relabel "opt_in_containers" {
 
 	rule {
 		source_labels = ["__meta_docker_container_label_loki_enable"]
-		regex         = "true"
+		regex         = "true|warn"
 		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_loki_enable"]
+		target_label  = "loki_mode"
 	}
 
 	rule {
@@ -42,6 +47,40 @@ loki.source.docker "containers" {
 }
 
 loki.process "docker_logs" {
+	// Extract raw severity token from JSON, logfmt, PostgreSQL, or bracketed prefixes (including Serilog short tokens)
+	stage.regex {
+		expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DBG|DEBUG|INF|INFO|WRN|WARN|WARNING|ERR|ERROR|FTL|FATAL|CRIT|CRITICAL)\\])"
+	}
+
+	stage.template {
+		source   = "level"
+		template = "{{ $l := lower (printf \"%s%s%s%s\" .l1 .l2 .l3 .l4) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"wrn\") (eq $l \"warning\") }}warn{{ else if or (eq $l \"debug\") (eq $l \"dbg\") }}debug{{ else if or (eq $l \"info\") (eq $l \"inf\") (eq $l \"log\") (eq $l \"notice\") }}info{{ else }}unknown{{ end }}"
+	}
+
+	stage.labels {
+		values = {
+			level = "",
+		}
+	}
+
+	// Count all lines before level filtering so Mimir tracks pre-filter container log volume
+	stage.metrics {
+		metric.counter {
+			name              = "docker_log_lines_total"
+			description       = "Total Docker container log lines processed by Alloy before level filtering"
+			match_all         = true
+			action            = "inc"
+			max_idle_duration = "24h"
+		}
+	}
+
+	// Drop info/debug lines in memory for containers opted in with loki.enable=warn
+	stage.match {
+		selector            = "{loki_mode=\"warn\", level=~\"debug|info\"}"
+		action              = "drop"
+		drop_counter_reason = "warn_only_filtered"
+	}
+
 	// Drop noisy routine RustFS info/debug stdout so S3 churn never hits the SSD
 	stage.match {
 		selector            = "{service=\"rustfs\"} !~ \"(?i)\\\\b(warn(ing)?|err(or)?|fatal|panic|crit(ical)?)\\\\b\""
@@ -49,20 +88,9 @@ loki.process "docker_logs" {
 		drop_counter_reason = "rustfs_info_filtered"
 	}
 
-	// Extract raw severity token from JSON, logfmt, PostgreSQL, or bracketed prefixes
-	stage.regex {
-		expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DEBUG|INFO|WARN|WARNING|ERROR|ERR|FATAL|CRIT|CRITICAL)\\])"
-	}
-
-	stage.template {
-		source   = "level"
-		template = "{{ $l := lower (printf \"%s%s%s%s\" .l1 .l2 .l3 .l4) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"warning\") }}warn{{ else if eq $l \"debug\" }}debug{{ else }}info{{ end }}"
-	}
-
-	stage.labels {
-		values = {
-			level = "",
-		}
+	// Drop temporary routing label to preserve the strict 5-label Loki budget
+	stage.label_drop {
+		values = ["loki_mode"]
 	}
 
 	forward_to = [loki.write.default.receiver]
