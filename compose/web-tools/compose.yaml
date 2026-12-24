@@ -91,15 +91,16 @@ services:
     security_opt:
       - no-new-privileges:true
     read_only: true
+    environment:
+      - DRAWIO_SELF_CONTAINED=1
+      - DRAWIO_BASE_URL=https://draw.${FQDN}
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
-      - /usr/local/tomcat/temp:rw,noexec,nosuid,size=64m
-      - /usr/local/tomcat/logs:rw,noexec,nosuid,size=64m
     deploy:
       resources:
         limits:
           cpus: '0.5'
-          memory: 512M
+          memory: 256M
     networks:
       - traefik_network
     healthcheck:
@@ -121,10 +122,11 @@ services:
       - traefik.http.routers.drawio_https.tls=true
       - traefik.http.routers.drawio_https.tls.certresolver=cloudflare
       - traefik.http.routers.drawio_https.middlewares=authentik@docker,umami-feeder@file
-    # Dockhand labels (remove if not using Dockhand)
+      # Dockhand labels (remove if not using Dockhand)
       - dockhand.url=[Draw.io](https://draw.${FQDN:?FQDN Not defined})
       - dockhand.tags=saas:grape:container, wan:red:globe
       - dockhand.order=3
+
 
   bentopdf:
     image: ghcr.io/alam00000/bentopdf-simple:latest
