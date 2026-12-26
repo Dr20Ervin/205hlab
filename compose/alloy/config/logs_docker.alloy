@@ -47,6 +47,9 @@ loki.source.docker "containers" {
 }
 
 loki.process "docker_logs" {
+	// Strip ANSI color escape codes (e.g., Uptime Kuma, Node.js/Rust apps) before severity regex parsing
+	stage.decolorize {}
+
 	// Extract raw severity token from JSON, logfmt, PostgreSQL, bracketed, line-start, pipe-delimited (Loguru), or dotted (Laravel/Monolog) prefixes
 	stage.regex {
 		expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARN|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DBG|DEBUG|INF|INFO|NOTE|WRN|WARN|WARNING|ERR|ERROR|FTL|FATAL|CRIT|CRITICAL)\\]|^(?P<l5>DEBUG|INFO|WARN|WARNING|ERROR|CRITICAL):|\\|\\s*(?P<l6>DEBUG|INFO|WARNING|WARN|ERROR|CRITICAL)\\s*\\||\\b(?:production|local|staging)\\.(?P<l7>DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY):)"
