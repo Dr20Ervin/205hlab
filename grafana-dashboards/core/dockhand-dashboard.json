@@ -97,7 +97,7 @@
       {
         "id": 1,
         "type": "row",
-        "title": "📊 Overview",
+        "title": "Overview",
         "collapsed": false,
         "gridPos": {
           "h": 1,
@@ -797,7 +797,7 @@
       {
         "id": 15,
         "type": "row",
-        "title": "🖥️ Environments",
+        "title": "Environments",
         "collapsed": false,
         "gridPos": {
           "h": 1,
@@ -1066,7 +1066,7 @@
       {
         "id": 21,
         "type": "row",
-        "title": "⚙️ Host Resources (by Environment)",
+        "title": "Host Resources (by Environment)",
         "collapsed": false,
         "gridPos": {
           "h": 1,
@@ -1266,7 +1266,7 @@
       {
         "id": 25,
         "type": "row",
-        "title": "📦 Images, Volumes, Networks & Stacks",
+        "title": "Images, Volumes, Networks & Stacks",
         "collapsed": false,
         "gridPos": {
           "h": 1,
@@ -1573,7 +1573,7 @@
       {
         "id": 32,
         "type": "row",
-        "title": "🛡️ Vulnerabilities",
+        "title": "Vulnerabilities",
         "collapsed": false,
         "gridPos": {
           "h": 1,
@@ -1758,1195 +1758,1198 @@
       {
         "id": 36,
         "type": "row",
-        "title": "📋 Container Events",
-        "collapsed": false,
+        "title": "Container Events",
+        "collapsed": true,
         "gridPos": {
           "h": 1,
           "w": 24,
           "x": 0,
           "y": 66
         },
-        "panels": []
-      },
-      {
-        "id": 37,
-        "type": "timeseries",
-        "title": "Events Today by Environment",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 0,
-          "y": 67
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "custom": {
-              "drawStyle": "line",
-              "lineWidth": 1,
-              "fillOpacity": 15,
-              "gradientMode": "none",
-              "spanNulls": true,
-              "pointSize": 5,
-              "showPoints": "never"
-            },
-            "color": {
-              "mode": "palette-classic"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "bottom",
-            "calcs": [
-              "lastNotNull",
-              "max"
-            ]
-          },
-          "tooltip": {
-            "mode": "multi"
-          }
-        },
-        "targets": [
+        "panels": [
           {
+            "id": 37,
+            "type": "timeseries",
+            "title": "Events Today by Environment",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 67
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_container_events_today{env=~\"$env\"}",
-            "refId": "A",
-            "legendFormat": "{{env}}"
-          }
-        ]
-      },
-      {
-        "id": 38,
-        "type": "piechart",
-        "title": "Events Breakdown by Action",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 12,
-          "y": 67
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short"
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "pieType": "donut",
-          "legend": {
-            "displayMode": "table",
-            "placement": "right",
-            "values": [
-              "value",
-              "percent"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "custom": {
+                  "drawStyle": "line",
+                  "lineWidth": 1,
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "spanNulls": true,
+                  "pointSize": 5,
+                  "showPoints": "never"
+                },
+                "color": {
+                  "mode": "palette-classic"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "legend": {
+                "displayMode": "table",
+                "placement": "bottom",
+                "calcs": [
+                  "lastNotNull",
+                  "max"
+                ]
+              },
+              "tooltip": {
+                "mode": "multi"
+              }
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_container_events_today{env=~\"$env\"}",
+                "refId": "A",
+                "legendFormat": "{{env}}"
+              }
             ]
-          }
-        },
-        "targets": [
+          },
           {
+            "id": 38,
+            "type": "piechart",
+            "title": "Events Breakdown by Action",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 67
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_container_events_by_action{env=~\"$env\"}",
-            "refId": "A",
-            "legendFormat": "{{action}}",
-            "instant": true,
-            "format": "table"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short"
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "pieType": "donut",
+              "legend": {
+                "displayMode": "table",
+                "placement": "right",
+                "values": [
+                  "value",
+                  "percent"
+                ]
+              }
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_container_events_by_action{env=~\"$env\"}",
+                "refId": "A",
+                "legendFormat": "{{action}}",
+                "instant": true,
+                "format": "table"
+              }
+            ]
           }
         ]
       },
       {
         "id": 39,
         "type": "row",
-        "title": "🔧 Dockhand — Process & Node.js Runtime",
-        "collapsed": false,
+        "title": "Dockhand — Process & Node.js Runtime",
+        "collapsed": true,
         "gridPos": {
           "h": 1,
           "w": 24,
           "x": 0,
-          "y": 75
+          "y": 67
         },
-        "panels": []
-      },
-      {
-        "id": 40,
-        "type": "timeseries",
-        "title": "Dockhand Process CPU (%)",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 0,
-          "y": 76
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "percent",
-            "custom": {
-              "drawStyle": "line",
-              "lineWidth": 1,
-              "fillOpacity": 15,
-              "gradientMode": "none",
-              "spanNulls": true,
-              "pointSize": 5,
-              "showPoints": "never"
+        "panels": [
+          {
+            "id": 40,
+            "type": "timeseries",
+            "title": "Dockhand Process CPU (%)",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 76
             },
-            "color": {
-              "mode": "palette-classic"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "bottom",
-            "calcs": [
-              "lastNotNull",
-              "max"
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "percent",
+                "custom": {
+                  "drawStyle": "line",
+                  "lineWidth": 1,
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "spanNulls": true,
+                  "pointSize": 5,
+                  "showPoints": "never"
+                },
+                "color": {
+                  "mode": "palette-classic"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "legend": {
+                "displayMode": "table",
+                "placement": "bottom",
+                "calcs": [
+                  "lastNotNull",
+                  "max"
+                ]
+              },
+              "tooltip": {
+                "mode": "multi"
+              }
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "rate(dockhand_process_cpu_seconds_total[5m]) * 100",
+                "refId": "A",
+                "legendFormat": "CPU Total"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "rate(dockhand_process_cpu_user_seconds_total[5m]) * 100",
+                "refId": "B",
+                "legendFormat": "CPU User"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "rate(dockhand_process_cpu_system_seconds_total[5m]) * 100",
+                "refId": "C",
+                "legendFormat": "CPU System"
+              }
             ]
           },
-          "tooltip": {
-            "mode": "multi"
-          }
-        },
-        "targets": [
           {
+            "id": 41,
+            "type": "timeseries",
+            "title": "Process Memory (RSS / V8 Heap)",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 76
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "rate(dockhand_process_cpu_seconds_total[5m]) * 100",
-            "refId": "A",
-            "legendFormat": "CPU Total"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "bytes",
+                "custom": {
+                  "drawStyle": "line",
+                  "lineWidth": 1,
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "spanNulls": true,
+                  "pointSize": 5,
+                  "showPoints": "never"
+                },
+                "color": {
+                  "mode": "palette-classic"
+                }
+              },
+              "overrides": []
             },
-            "expr": "rate(dockhand_process_cpu_user_seconds_total[5m]) * 100",
-            "refId": "B",
-            "legendFormat": "CPU User"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "options": {
+              "legend": {
+                "displayMode": "table",
+                "placement": "bottom",
+                "calcs": [
+                  "lastNotNull",
+                  "max"
+                ]
+              },
+              "tooltip": {
+                "mode": "multi"
+              }
             },
-            "expr": "rate(dockhand_process_cpu_system_seconds_total[5m]) * 100",
-            "refId": "C",
-            "legendFormat": "CPU System"
-          }
-        ]
-      },
-      {
-        "id": 41,
-        "type": "timeseries",
-        "title": "Process Memory (RSS / V8 Heap)",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 12,
-          "y": 76
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "bytes",
-            "custom": {
-              "drawStyle": "line",
-              "lineWidth": 1,
-              "fillOpacity": 15,
-              "gradientMode": "none",
-              "spanNulls": true,
-              "pointSize": 5,
-              "showPoints": "never"
-            },
-            "color": {
-              "mode": "palette-classic"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "bottom",
-            "calcs": [
-              "lastNotNull",
-              "max"
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_process_resident_memory_bytes",
+                "refId": "A",
+                "legendFormat": "RSS"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_heap_size_total_bytes",
+                "refId": "B",
+                "legendFormat": "Heap Total"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_heap_size_used_bytes",
+                "refId": "C",
+                "legendFormat": "Heap Used"
+              }
             ]
           },
-          "tooltip": {
-            "mode": "multi"
-          }
-        },
-        "targets": [
           {
+            "id": 42,
+            "type": "timeseries",
+            "title": "Event Loop Lag (Percentiles)",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 84
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_process_resident_memory_bytes",
-            "refId": "A",
-            "legendFormat": "RSS"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "ms",
+                "custom": {
+                  "drawStyle": "line",
+                  "lineWidth": 1,
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "spanNulls": true,
+                  "pointSize": 5,
+                  "showPoints": "never"
+                },
+                "color": {
+                  "mode": "palette-classic"
+                }
+              },
+              "overrides": []
             },
-            "expr": "dockhand_nodejs_heap_size_total_bytes",
-            "refId": "B",
-            "legendFormat": "Heap Total"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "options": {
+              "legend": {
+                "displayMode": "table",
+                "placement": "bottom",
+                "calcs": [
+                  "lastNotNull",
+                  "max"
+                ]
+              },
+              "tooltip": {
+                "mode": "multi"
+              }
             },
-            "expr": "dockhand_nodejs_heap_size_used_bytes",
-            "refId": "C",
-            "legendFormat": "Heap Used"
-          }
-        ]
-      },
-      {
-        "id": 42,
-        "type": "timeseries",
-        "title": "Event Loop Lag (Percentiles)",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 0,
-          "y": 84
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "ms",
-            "custom": {
-              "drawStyle": "line",
-              "lineWidth": 1,
-              "fillOpacity": 15,
-              "gradientMode": "none",
-              "spanNulls": true,
-              "pointSize": 5,
-              "showPoints": "never"
-            },
-            "color": {
-              "mode": "palette-classic"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "bottom",
-            "calcs": [
-              "lastNotNull",
-              "max"
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_eventloop_lag_p50_seconds * 1000",
+                "refId": "A",
+                "legendFormat": "p50"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_eventloop_lag_p90_seconds * 1000",
+                "refId": "B",
+                "legendFormat": "p90"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_eventloop_lag_p99_seconds * 1000",
+                "refId": "C",
+                "legendFormat": "p99"
+              },
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_eventloop_lag_max_seconds * 1000",
+                "refId": "D",
+                "legendFormat": "max"
+              }
             ]
           },
-          "tooltip": {
-            "mode": "multi"
-          }
-        },
-        "targets": [
           {
+            "id": 43,
+            "type": "timeseries",
+            "title": "Garbage Collector Duration (Rate)",
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 84
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_nodejs_eventloop_lag_p50_seconds * 1000",
-            "refId": "A",
-            "legendFormat": "p50"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "s",
+                "custom": {
+                  "drawStyle": "line",
+                  "lineWidth": 1,
+                  "fillOpacity": 15,
+                  "gradientMode": "none",
+                  "spanNulls": true,
+                  "pointSize": 5,
+                  "showPoints": "never"
+                },
+                "color": {
+                  "mode": "palette-classic"
+                }
+              },
+              "overrides": []
             },
-            "expr": "dockhand_nodejs_eventloop_lag_p90_seconds * 1000",
-            "refId": "B",
-            "legendFormat": "p90"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "options": {
+              "legend": {
+                "displayMode": "table",
+                "placement": "bottom",
+                "calcs": [
+                  "lastNotNull",
+                  "max"
+                ]
+              },
+              "tooltip": {
+                "mode": "multi"
+              }
             },
-            "expr": "dockhand_nodejs_eventloop_lag_p99_seconds * 1000",
-            "refId": "C",
-            "legendFormat": "p99"
-          },
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
-            },
-            "expr": "dockhand_nodejs_eventloop_lag_max_seconds * 1000",
-            "refId": "D",
-            "legendFormat": "max"
-          }
-        ]
-      },
-      {
-        "id": 43,
-        "type": "timeseries",
-        "title": "Garbage Collector Duration (Rate)",
-        "gridPos": {
-          "h": 8,
-          "w": 12,
-          "x": 12,
-          "y": 84
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "s",
-            "custom": {
-              "drawStyle": "line",
-              "lineWidth": 1,
-              "fillOpacity": 15,
-              "gradientMode": "none",
-              "spanNulls": true,
-              "pointSize": 5,
-              "showPoints": "never"
-            },
-            "color": {
-              "mode": "palette-classic"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "displayMode": "table",
-            "placement": "bottom",
-            "calcs": [
-              "lastNotNull",
-              "max"
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "rate(dockhand_nodejs_gc_duration_seconds_sum[5m])",
+                "refId": "A",
+                "legendFormat": "{{kind}}"
+              }
             ]
           },
-          "tooltip": {
-            "mode": "multi"
-          }
-        },
-        "targets": [
           {
+            "id": 44,
+            "type": "stat",
+            "title": "Open File Descriptors",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 0,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "rate(dockhand_nodejs_gc_duration_seconds_sum[5m])",
-            "refId": "A",
-            "legendFormat": "{{kind}}"
-          }
-        ]
-      },
-      {
-        "id": 44,
-        "type": "stat",
-        "title": "Open File Descriptors",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 0,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_process_open_fds",
+                "refId": "A"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 45,
+            "type": "stat",
+            "title": "Max File Descriptors",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 4,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_process_open_fds",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 45,
-        "type": "stat",
-        "title": "Max File Descriptors",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 4,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_process_max_fds",
+                "refId": "A"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 46,
+            "type": "stat",
+            "title": "Active Handles (Total)",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 8,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_process_max_fds",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 46,
-        "type": "stat",
-        "title": "Active Handles (Total)",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 8,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_active_handles_total",
+                "refId": "A"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 47,
+            "type": "stat",
+            "title": "Active Resources (Total)",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 12,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_nodejs_active_handles_total",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 47,
-        "type": "stat",
-        "title": "Active Resources (Total)",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 12,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_nodejs_active_resources_total",
+                "refId": "A"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 48,
+            "type": "stat",
+            "title": "Running SSE Jobs",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 16,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_nodejs_active_resources_total",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 48,
-        "type": "stat",
-        "title": "Running SSE Jobs",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 16,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_jobs{status=\"running\"}",
+                "refId": "A"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 49,
+            "type": "stat",
+            "title": "Scan Queue (In Progress)",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 20,
+              "y": 92
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_jobs{status=\"running\"}",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 49,
-        "type": "stat",
-        "title": "Scan Queue (In Progress)",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 20,
-          "y": 92
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
             },
-            "expr": "dockhand_scan_queue{kind=\"in_progress\"}",
-            "refId": "A"
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_scan_queue{kind=\"in_progress\"}",
+                "refId": "A"
+              }
+            ]
           }
         ]
       },
       {
         "id": 50,
         "type": "row",
-        "title": "🗄️ Database & Scheduled Tasks",
-        "collapsed": false,
+        "title": "Database & Scheduled Tasks",
+        "collapsed": true,
         "gridPos": {
           "h": 1,
           "w": 24,
           "x": 0,
-          "y": 96
+          "y": 68
         },
-        "panels": []
-      },
-      {
-        "id": 51,
-        "type": "stat",
-        "title": "Database Size",
-        "gridPos": {
-          "h": 6,
-          "w": 6,
-          "x": 0,
-          "y": 97
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "bytes",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
+        "panels": [
           {
+            "id": 51,
+            "type": "stat",
+            "title": "Database Size",
+            "gridPos": {
+              "h": 6,
+              "w": 6,
+              "x": 0,
+              "y": 97
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_database_size_bytes",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 52,
-        "type": "table",
-        "title": "Rows per Table",
-        "gridPos": {
-          "h": 6,
-          "w": 10,
-          "x": 6,
-          "y": 97
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "custom": {
-              "align": "auto"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "showHeader": true
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
-            },
-            "expr": "dockhand_database_rows",
-            "refId": "A",
-            "instant": true,
-            "format": "table"
-          }
-        ],
-        "transformations": [
-          {
-            "id": "organize",
-            "options": {}
-          }
-        ]
-      },
-      {
-        "id": 53,
-        "type": "bargauge",
-        "title": "SSE Jobs by Status",
-        "gridPos": {
-          "h": 6,
-          "w": 8,
-          "x": 16,
-          "y": 97
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "min": 0,
-            "color": {
-              "mode": "continuous-BlPu"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "orientation": "horizontal",
-          "displayMode": "gradient",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          }
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
-            },
-            "expr": "dockhand_jobs",
-            "refId": "A",
-            "legendFormat": "{{status}}",
-            "instant": true,
-            "format": "table"
-          }
-        ]
-      },
-      {
-        "id": 54,
-        "type": "stat",
-        "title": "Scheduler Active",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 0,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "red",
-                  "value": null
-                },
-                {
-                  "color": "green",
-                  "value": 1
+            "fieldConfig": {
+              "defaults": {
+                "unit": "bytes",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
                 }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+              },
+              "overrides": []
             },
-            "expr": "dockhand_scheduler_running",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 55,
-        "type": "stat",
-        "title": "Active Cron Jobs",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 4,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
             },
-            "expr": "dockhand_scheduler_active_jobs",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 56,
-        "type": "stat",
-        "title": "Pending Hawser Requests",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 8,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
-            },
-            "expr": "dockhand_hawser_pending_requests",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 57,
-        "type": "stat",
-        "title": "API Tokens (Total)",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 12,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "${DS_PROMETHEUS}"
-            },
-            "expr": "dockhand_api_tokens{state=\"total\"}",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 58,
-        "type": "stat",
-        "title": "Expired API Tokens",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 16,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green",
-                  "value": null
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
                 },
-                {
-                  "color": "orange",
-                  "value": 1
+                "expr": "dockhand_database_size_bytes",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 52,
+            "type": "table",
+            "title": "Rows per Table",
+            "gridPos": {
+              "h": 6,
+              "w": 10,
+              "x": 6,
+              "y": 97
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "custom": {
+                  "align": "auto"
                 }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
+              },
+              "overrides": []
+            },
+            "options": {
+              "showHeader": true
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_database_rows",
+                "refId": "A",
+                "instant": true,
+                "format": "table"
+              }
             ],
-            "fields": "",
-            "values": false
+            "transformations": [
+              {
+                "id": "organize",
+                "options": {}
+              }
+            ]
           },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 53,
+            "type": "bargauge",
+            "title": "SSE Jobs by Status",
+            "gridPos": {
+              "h": 6,
+              "w": 8,
+              "x": 16,
+              "y": 97
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_api_tokens{state=\"expired\"}",
-            "refId": "A"
-          }
-        ]
-      },
-      {
-        "id": 59,
-        "type": "stat",
-        "title": "Never-Used API Tokens",
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 20,
-          "y": 103
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "mappings": [],
-            "color": {
-              "mode": "thresholds"
-            }
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "min": 0,
+                "color": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "orientation": "horizontal",
+              "displayMode": "gradient",
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              }
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_jobs",
+                "refId": "A",
+                "legendFormat": "{{status}}",
+                "instant": true,
+                "format": "table"
+              }
+            ]
           },
-          "overrides": []
-        },
-        "options": {
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "orientation": "auto",
-          "textMode": "auto",
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto"
-        },
-        "targets": [
           {
+            "id": 54,
+            "type": "stat",
+            "title": "Scheduler Active",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 0,
+              "y": 103
+            },
             "datasource": {
               "type": "prometheus",
               "uid": "${DS_PROMETHEUS}"
             },
-            "expr": "dockhand_api_tokens{state=\"never_used\"}",
-            "refId": "A"
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_scheduler_running",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 55,
+            "type": "stat",
+            "title": "Active Cron Jobs",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 4,
+              "y": 103
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_scheduler_active_jobs",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 56,
+            "type": "stat",
+            "title": "Pending Hawser Requests",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 8,
+              "y": 103
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_hawser_pending_requests",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 57,
+            "type": "stat",
+            "title": "API Tokens (Total)",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 12,
+              "y": 103
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_api_tokens{state=\"total\"}",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 58,
+            "type": "stat",
+            "title": "Expired API Tokens",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 16,
+              "y": 103
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_api_tokens{state=\"expired\"}",
+                "refId": "A"
+              }
+            ]
+          },
+          {
+            "id": 59,
+            "type": "stat",
+            "title": "Never-Used API Tokens",
+            "gridPos": {
+              "h": 4,
+              "w": 4,
+              "x": 20,
+              "y": 103
+            },
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "unit": "short",
+                "mappings": [],
+                "color": {
+                  "mode": "thresholds"
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "orientation": "auto",
+              "textMode": "auto",
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto"
+            },
+            "targets": [
+              {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "${DS_PROMETHEUS}"
+                },
+                "expr": "dockhand_api_tokens{state=\"never_used\"}",
+                "refId": "A"
+              }
+            ]
           }
         ]
       }

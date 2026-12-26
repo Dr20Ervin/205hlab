@@ -4,11 +4,11 @@
 
 ## Purpose & Scope
 
-This folder hosts production metrics dashboards for `205hlab`'s core platform control plane: edge ingress ([`traefik-ingress.json`](./traefik-ingress.json)), behavioral intrusion prevention ([`crowdsec-security.json`](./crowdsec-security.json)), identity & access ([`authentik-overview.json`](./authentik-overview.json)), split-horizon DNS ([`technitium-dns.json`](./technitium-dns.json)), centralized PostgreSQL 18 ([`postgresql-database.json`](./postgresql-database.json)), Docker cgroup resources ([`cadvisor-containers.json`](./cadvisor-containers.json)), Dockhand GitOps & container management ([`dockhand-dashboard.json`](./dockhand-dashboard.json)), and WAN performance ([`speedtest-wan.json`](./speedtest-wan.json)).
+This folder holds metrics dashboards for `205hlab`'s core platform services: reverse proxy ingress ([`traefik-ingress.json`](./traefik-ingress.json)), intrusion prevention ([`crowdsec-security.json`](./crowdsec-security.json)), identity & access ([`authentik-overview.json`](./authentik-overview.json)), split-horizon DNS ([`technitium-dns.json`](./technitium-dns.json)), centralized PostgreSQL 18 ([`postgresql-database.json`](./postgresql-database.json)), Docker cgroup resources ([`cadvisor-containers.json`](./cadvisor-containers.json)), Dockhand GitOps & container management ([`dockhand-dashboard.json`](./dockhand-dashboard.json)), and WAN performance ([`speedtest-wan.json`](./speedtest-wan.json)).
 
-Dashboards apply the **RED + Saturation** framework to request-driven services (`Traefik`, `Authentik`, `Technitium`, `CrowdSec`) and **USE** to stateful subsystems (`PostgreSQL 18`, `cAdvisor`), enforcing shared crosshairs (`Crosshair` / `graphTooltip: 1`), explicit units, and hidden datasource selectors.
+Dashboards use **RED + Saturation** for request-driven services (`Traefik`, `Authentik`, `Technitium`, `CrowdSec`) and **USE** for resource-bound services (`PostgreSQL 18`, `cAdvisor`), with shared crosshairs (`Crosshair` / `graphTooltip: 1`), explicit units, and hidden datasource variables.
 
-## Triage & Cross-Signal Navigation
+## Cross-Signal Navigation
 
 ```mermaid
 flowchart LR
@@ -21,13 +21,13 @@ flowchart LR
 
 - **Metrics to Logs:** Jump to [`Logs (Loki)`](../logs/) via the top-bar `Traefik LGTM` (`svc:traefik`) or `Authentik LGTM` (`svc:authentik`) dropdowns to inspect edge/auth logs within the active time window.
 - **Metrics to Traces:** Jump to [`Traces (Tempo)`](../traces/) to inspect tail-sampled OTLP `Traefik → Authentik → PostgreSQL` waterfalls.
-- **Lateral Peers:** Use each dashboard's domain peer dropdown (`Edge Peers`, `Security Peers`, `Network Peers`, `Database Peers`, `Compute Peers`) for sibling metrics triage.
+- **Peer Dashboards:** Use each dashboard's dropdown (`Edge Peers`, `Security Peers`, `Network Peers`, `Database Peers`, `Compute Peers`) to jump to related metrics dashboards.
 
 ## Dashboard Inventory
 
 *(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
-| Dashboard | UID (`metadata.name`) | Datasource | Primary SLIs / Signals | Tags |
+| Dashboard | UID (`metadata.name`) | Datasource | Key Metrics | Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | [**Traefik — Edge Ingress**](./traefik-ingress.json) | `hlab-core-traefik` | Mimir (`prometheus`) | RPS, 2xx/4xx/5xx error %, router latency, TLS cert expiry, open conns | `metrics`, `edge`, `network`, `community-tuned`, `production`, `svc:traefik` |
 | [**Authentik — Identity & Access**](./authentik-overview.json) | `hlab-core-authentik` | Mimir (`prometheus`) | Auth/flow latency, outpost health, policy timing, task errors | `metrics`, `iam`, `security`, `community-tuned`, `production`, `svc:authentik` |
@@ -38,7 +38,7 @@ flowchart LR
 | [**Dockhand — GitOps & Container Management**](./dockhand-dashboard.json) | `hlab-core-dockhand` | Mimir (`prometheus`) | Online envs, container states/health, updates, Trivy vulnerabilities, Hawser agents, Node.js runtime | `metrics`, `compute`, `community-tuned`, `production` |
 | [**Speedtest Tracker — WAN Telemetry**](./speedtest-wan.json) | `hlab-core-speedtest` | Mimir (`prometheus`) | 3-hour scheduled ISP download/upload Mbps, ping latency, jitter | `metrics`, `network`, `community-tuned`, `production` |
 
-## Variable Contracts
+## Dashboard Variables
 
 | Variable | Type | Visibility | Contract / Expected Label |
 | :--- | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ flowchart LR
 | [`crowdsec-security.json`](./crowdsec-security.json) | CrowdSec Metrics (ID `21419`) | Tuned for CrowdSec v1.7+ (`cs_bucket_instantiation_total`), `vector(0)` fallbacks, fixed LAPI columns |
 | [`postgresql-database.json`](./postgresql-database.json) | `nbari/pg_exporter` (`0.22.4`) | Wrapped into `dashboard.grafana.app/v1`, checksum/IO telemetry, hidden `$DS_PROMETHEUS` |
 | [`cadvisor-containers.json`](./cadvisor-containers.json) | `y0nei`'s cAdvisor dashboard (ID `19724`) | Stripped author prefix & upstream tags, standardized UID/links for container limit auditing |
-| [`dockhand-dashboard.json`](./dockhand-dashboard.json) | `BastienWolf/Grafana-Dockhand-Prometheus` | Translated French → English, wrapped into `dashboard.grafana.app/v1`, hidden `$DS_PROMETHEUS`, standardized UID/tags/links |
+| [`dockhand-dashboard.json`](./dockhand-dashboard.json) | [`BastienWolf/Grafana-Dockhand-Prometheus`](https://github.com/BastienWolf/Grafana-Dockhand-Prometheus) | Translated French → English, wrapped into `dashboard.grafana.app/v1`, stripped row emojis, collapsed lower rows, hidden `$DS_PROMETHEUS`, standardized UID/tags/links |
 | [`technitium-dns.json`](./technitium-dns.json) | Community Technitium DNS | Aligned dual-node scrape labels (primary + HAOS Catalog replica) |
 | [`speedtest-wan.json`](./speedtest-wan.json) | Speedtest Tracker (ID `24608`) | Retained `now-30d` macro view matching 3-hour test cadence (`23 */3 * * *`) |
 
