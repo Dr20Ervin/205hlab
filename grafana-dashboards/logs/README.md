@@ -4,7 +4,7 @@
 
 ## Purpose & Scope
 
-This folder houses curated LogQL dashboards backed by **Grafana Loki 3.7** ([ADR-010](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md)): edge security and access telemetry ([`loki-security-ingress.json`](./loki-security-ingress.json)) alongside relational database, S3, backup, and Ubuntu host `journald` logs ([`loki-platform-host.json`](./loki-platform-host.json)).
+This folder holds LogQL dashboards backed by **Grafana Loki 3.7** ([ADR-010](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md)): edge security and access logs ([`loki-security-ingress.json`](./loki-security-ingress.json)) plus database, S3, backup, and Ubuntu `journald` logs ([`loki-platform-host.json`](./loki-platform-host.json)).
 
 ### Loki Storage, Query & Correlation Guardrails
 
@@ -13,7 +13,7 @@ This folder houses curated LogQL dashboards backed by **Grafana Loki 3.7** ([ADR
 - **Left-to-Right LogQL Ordering:** Pipelines follow `specific stream labels ({job=..., level=...})` → `substring filters (|= / !=)` → `regex (|~)` → `| json` parser so unparsed lines drop as early as possible.
 - **Loki → Tempo Derived Field:** The Loki datasource parses `"trace_id":"([0-9a-f]{32})"` to render one-click jumps directly into **Grafana Tempo 3.1** trace waterfalls.
 
-## Triage & Cross-Signal Navigation
+## Cross-Signal Navigation
 
 ```mermaid
 flowchart LR
@@ -29,12 +29,12 @@ flowchart LR
 
 *(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
-| Dashboard | UID (`metadata.name`) | Datasource | Primary SLIs / Signals | Tags |
+| Dashboard | UID (`metadata.name`) | Datasource | Key Signals | Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | [**Loki — Security & Ingress Logs**](./loki-security-ingress.json) | `hlab-logs-security-ingress` | Loki (`loki`) | Traefik JSON access logs (`4xx`/`5xx`, routers, client IPs, `trace_id`), CrowdSec bans, Authentik errors | `logs`, `security`, `edge`, `custom`, `production`, `svc:traefik`, `svc:authentik` |
 | [**Loki — Platform & Host Logs**](./loki-platform-host.json) | `hlab-logs-platform-host` | Loki (`loki`) | PG18 warnings, Databasus + `databasus-verifier`, RustFS `warn`/`error`, Ubuntu `journald` | `logs`, `hardware`, `compute`, `custom`, `production`, `svc:host` |
 
-## Variable Contracts
+## Dashboard Variables
 
 | Variable | Type | Visibility | Contract / Expected Label |
 | :--- | :--- | :--- | :--- |

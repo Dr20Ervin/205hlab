@@ -12,14 +12,14 @@
 
 ## Purpose & Scope
 
-This folder provides Full-LGTM trace + short-term log correlation dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.2** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.0**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
+This folder holds trace and short-term log dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.2** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.0**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
 
 ### Datasource Correlation Config (`tracesToLogsV2` ↔ Derived Field)
 
 - **Tempo → Loki (`Trace to logs`):** Target Loki datasource with `-1m` / `1m` span time shifts and custom LogQL query `{job=~"traefik|docker"} |= "${__trace.id}"`.
 - **Loki → Tempo (`Derived fields`):** Field `trace_id` extracted by regex `"trace_id":"([0-9a-f]{32})"` with Internal link targeting Tempo (`${__value.raw}`).
 
-## Triage & Cross-Signal Navigation
+## Cross-Signal Navigation
 
 ```mermaid
 flowchart LR
@@ -36,12 +36,12 @@ flowchart LR
 
 *(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
-| Dashboard | UID (`metadata.name`) | Datasources | Primary SLIs / Signals | Tags |
+| Dashboard | UID (`metadata.name`) | Datasources | Key Signals | Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | [**Tempo — Traefik Distributed Traces**](./tempo-traefik-traces.json) | `hlab-traces-traefik` | Tempo + Loki + Mimir | Sampled slow/error Traefik traces, `Traefik → Authentik` waterfalls, edge RPS, `trace_id` logs | `traces`, `edge`, `network`, `custom`, `production`, `svc:traefik` |
 | [**Tempo — Authentik Distributed Traces**](./tempo-authentik-traces.json) | `hlab-traces-authentik` | Tempo + Loki + Mimir | Sampled Authentik & PostgreSQL spans, errors, ForwardAuth/OIDC waterfalls, server/worker logs | `traces`, `iam`, `security`, `custom`, `production`, `svc:authentik` |
 
-## Variable Contracts
+## Dashboard Variables
 
 | Variable | Type | Visibility | Contract / Expected Label |
 | :--- | :--- | :--- | :--- |

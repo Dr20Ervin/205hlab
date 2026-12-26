@@ -9,9 +9,9 @@
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory houses the version-controlled JSON manifests of the **19 production Grafana dashboards** powering the observability stack for `205hlab`.
+This directory contains the 19 Grafana dashboards for `205hlab`, stored as JSON manifests and synced into Grafana 13.4 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1`).
 
-Dashboards are synced automatically into Grafana 13 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1` manifests with `_folder.json` and native inline folder `README.md` docs). Every dashboard enforces lowercase kebab-case filenames, deterministic `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), a bounded 4-dimension tag taxonomy (`metrics`/`logs`/`traces`, domain layer, provenance/maturity, and opt-in `svc:*` correlation), and cross-pillar **LGTM** navigation links—automatically enforced in CI via [`validate-dashboards.yml`](../.github/workflows/validate-dashboards.yml) and [`validate-dashboards.py`](../.github/scripts/validate-dashboards.py).
+Each folder has a `_folder.json` manifest and a `README.md` that Grafana renders inline. CI ([`validate-dashboards.yml`](../.github/workflows/validate-dashboards.yml) / [`validate-dashboards.py`](../.github/scripts/validate-dashboards.py)) checks lowercase kebab-case filenames, `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), approved tags (`metrics`/`logs`/`traces`, domain, source, maturity, and optional `svc:*`), and LGTM navigation links.
 
 ---
 
@@ -35,14 +35,14 @@ flowchart TD
         Qui["qui / qBittorrent\nDownload/Upload Rates"]
     end
 
-    subgraph TSDB["Full LGTM Engine & Object Storage"]
-        Alloy["Grafana Alloy (:12345 / :4317)\n21 Metric Scrapes + Logs + Tail-Sampled OTel Traces"]
+    subgraph TSDB["LGTM Storage & Collector"]
+        Alloy["Grafana Alloy (:12345 / :4317)\nMetric Scrapes + Logs + Tail-Sampled OTel Traces"]
         Mimir["Grafana Mimir (:9009)\n24h SSD TSDB + 365d RustFS S3"]
         Loki["Grafana Loki (:3100)\n14-Day Retention, RAM tmpfs WAL"]
         Tempo["Grafana Tempo (:3200)\n7-Day Local SSD Trace Store"]
     end
 
-    subgraph Visualization["Grafana Visualization Engine (:3000)"]
+    subgraph Visualization["Grafana (:3000)"]
         subgraph F1["📁 Core Platform (hlab-folder-core)"]
             CoreD["Traefik — Edge Ingress · Authentik — Identity & Access · CrowdSec — Intrusion Prevention\nTechnitium — DNS Resolution · PostgreSQL — Database Performance\ncAdvisor — Container Resources · Dockhand — GitOps & Container Management · Speedtest Tracker — WAN Telemetry"]
         end
@@ -78,9 +78,9 @@ flowchart TD
 
 ---
 
-## Grafana Folder Organization & Master Inventory
+## Folder Layout & Dashboard Inventory
 
-In Grafana 13 Git Sync, dashboards are organized into five standardized folders, each with an immutable `_folder.json` manifest and a native inline folder `README.md`: [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
+Dashboards are grouped into five Grafana 13.4 Git Sync folders, each with an immutable `_folder.json` and an inline `README.md`: [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
 
 | Folder (UI Title · `metadata.name`) | Standardized UI Title (`spec.title`) | File Path & `metadata.name` | Provenance | Telemetry Source | Bounded Tags |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -106,9 +106,9 @@ In Grafana 13 Git Sync, dashboards are organized into five standardized folders,
 
 ---
 
-## Category Deep-Dive
+## Folder Guides
 
-Per-folder operational standards, variable contracts, upstream provenance, and backend guardrails live in each folder's native Grafana 13.4 `README.md`:
+Per-folder notes, variables, upstream sources, and backend guardrails live in each folder's `README.md` (also shown inline in Grafana 13.4):
 
 - [**`core/README.md` — `Core Platform`**](core/README.md): **Authentik**, **CrowdSec**, **PostgreSQL 18**, **Speedtest Tracker**, **Technitium DNS**, **Traefik**, **cAdvisor**, and **Dockhand** (RED + Saturation & USE).
 - [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **OpenWrt**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
@@ -118,9 +118,9 @@ Per-folder operational standards, variable contracts, upstream provenance, and b
 
 ---
 
-## Git Sync Provisioning & Disaster Recovery Workflow
+## Git Sync & Manual Import
 
-All dashboards and folder documentation deploy declaratively via **Grafana 13 Git Sync** (`Administration → General → Provisioning`). If importing manually during offline recovery:
+Dashboards and folder docs deploy via **Grafana 13.4 Git Sync** (`Administration → General → Provisioning`). For manual import during offline recovery:
 
 1. Log into Grafana at `https://grafana.205hlab.com`.
 2. Ensure the five folders exist (`Core Platform`, `Hardware & Infrastructure`, `Self-Hosted Services`, `Logs (Loki)`, `Traces (Tempo)`).
@@ -128,9 +128,9 @@ All dashboards and folder documentation deploy declaratively via **Grafana 13 Gi
 
 ---
 
-## Access Control & Role-Based Access Control (RBAC)
+## Access Control (Authentik OIDC)
 
-Dashboards are access-controlled via **Authentik OpenID Connect**:
+Access is managed through **Authentik OpenID Connect**:
 
 | Authentik Group | Grafana Role | Permissions |
 | :--- | :--- | :--- |

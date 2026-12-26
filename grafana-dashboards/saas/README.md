@@ -4,14 +4,14 @@
 
 ## Purpose & Scope
 
-This folder hosts operational dashboards for `205hlab`'s stateful self-hosted application workloads and S3 storage layer: **RustFS `1.0.7`** object storage ([`rustfs-object-storage.json`](./rustfs-object-storage.json)) and **qui / qBittorrent** transfer telemetry ([`qui-qbittorrent.json`](./qui-qbittorrent.json)).
+This folder holds metrics dashboards for **RustFS `1.0.7`** S3 object storage ([`rustfs-object-storage.json`](./rustfs-object-storage.json)) and **qui / qBittorrent** ([`qui-qbittorrent.json`](./qui-qbittorrent.json)).
 
 ### Backend & Exporter Notes
 
 - **RustFS `1.0.7` Native OTLP (`rustfs-object-storage.json`):** RustFS pushes OpenTelemetry metrics directly over `monitoring_network` to Mimir (`http://mimir:9009/otlp`), storing Mimir's own `mimir-blocks` bucket and Databasus/Restic backups on `BinPool/rustfs`. When evaluating drive health alerts, prefer `rustfs_cluster_erasure_set_online_drives_count` over `rustfs_system_drive_health` for full node-down visibility, and verify exact `rustfs_http_server_requests_total` labels on upgrades.
 - **qui / qBittorrent (`qui-qbittorrent.json`):** Grafana Alloy scrapes `qui:9074/metrics` on `monitoring_network` to track active torrents, upload/download throughput, and share ratios through the Gluetun WireGuard VPN tunnel.
 
-## Triage & Cross-Signal Navigation
+## Cross-Signal Navigation
 
 ```mermaid
 flowchart LR
@@ -27,12 +27,12 @@ flowchart LR
 
 *(Relative `./` links open live dashboards inside Grafana 13.4 Git Sync and JSON manifests on GitHub.)*
 
-| Dashboard | UID (`metadata.name`) | Datasource | Primary SLIs / Signals | Tags |
+| Dashboard | UID (`metadata.name`) | Datasource | Key Metrics | Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | [**RustFS — S3 Object Storage**](./rustfs-object-storage.json) | `hlab-saas-rustfs` | Mimir (`prometheus`) | S3 capacity, bucket/object counts, API throughput, request latency (OTLP → Mimir) | `metrics`, `saas`, `storage`, `community-tuned`, `production` |
 | [**qui — qBittorrent Transfer & Yield**](./qui-qbittorrent.json) | `hlab-saas-qui` | Mimir (`prometheus`) | Active/seeding torrent counts, download/upload rates, ratio, session yield | `metrics`, `saas`, `community-tuned`, `production` |
 
-## Variable Contracts
+## Dashboard Variables
 
 | Variable | Type | Visibility | Contract / Expected Label |
 | :--- | :--- | :--- | :--- |
