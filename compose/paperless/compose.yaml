@@ -119,6 +119,8 @@ services:
       retries: 3
       start_period: 40s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.paperless_web.loadBalancer.server.port=8000

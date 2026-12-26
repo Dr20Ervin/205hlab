@@ -48,6 +48,8 @@ services:
       - vikunja_data:/app/vikunja/files
       - ${VIKUNJA_CONFIG_DIR:?VIKUNJA_CONFIG_DIR Not defined}:/etc/vikunja:ro
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.vikunja_web.loadBalancer.server.port=3456

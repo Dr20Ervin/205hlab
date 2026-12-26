@@ -33,6 +33,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.prowlarr_web.loadBalancer.server.port=9696
@@ -104,6 +106,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.bazarr_web.loadBalancer.server.port=6767
@@ -156,6 +160,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.radarr_web.loadBalancer.server.port=7878
@@ -208,6 +214,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.sonarr_web.loadBalancer.server.port=8989
@@ -260,6 +268,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.lidarr_web.loadBalancer.server.port=8686
@@ -317,6 +327,8 @@ services:
       retries: 3
       start_period: 30s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.chaptarr_web.loadBalancer.server.port=8789
@@ -370,6 +382,8 @@ services:
       retries: 3
       start_period: 10s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.profilarr_web.loadBalancer.server.port=6868

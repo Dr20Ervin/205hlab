@@ -18,7 +18,7 @@ loki.relabel "journal_filter" {
 	rule {
 		source_labels = ["service", "__journal_syslog_identifier"]
 		separator     = ";"
-		regex         = ";(.+)"
+		regex         = "(?:|session-.*\\.scope|user@.*\\.service);(.+)"
 		target_label  = "service"
 	}
 

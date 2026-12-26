@@ -35,6 +35,8 @@ services:
       retries: 3
       start_period: 40s
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.jellyfin_web.loadBalancer.server.port=8096
@@ -77,6 +79,8 @@ services:
       interval: 15s
       retries: 3
     labels:
+    # Loki logging
+      - loki.enable=warn
       - traefik.enable=true
       - traefik.docker.network=traefik_network
       - traefik.http.services.seerr_web.loadBalancer.server.port=5055
