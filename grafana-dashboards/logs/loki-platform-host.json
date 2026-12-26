@@ -722,9 +722,14 @@
               "selected": false,
               "text": "info",
               "value": "info"
+            },
+            {
+              "selected": false,
+              "text": "unknown",
+              "value": "unknown"
             }
           ],
-          "query": "error,warn,info",
+          "query": "error,warn,info,unknown",
           "type": "custom"
         },
         {
