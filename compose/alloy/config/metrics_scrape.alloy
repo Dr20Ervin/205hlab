@@ -74,7 +74,7 @@ prometheus.scrape "haos_node_exporter" {
 }
 
 prometheus.scrape "uptime_kuma" {
-	targets         = [{"__address__" = "uptime-kuma:3001", "job" = "uptime-kuma"}]
+	targets         = [{"__address__" = "uptime-kuma:3001", "job" = "uptime-kuma", "node" = "primary"}]
 	scrape_interval = "30s"
 
 	basic_auth {
@@ -85,7 +85,7 @@ prometheus.scrape "uptime_kuma" {
 }
 
 prometheus.scrape "uptime_kuma_aux" {
-	targets         = [{"__address__" = sys.env("AUX_KUMA_IP"), "job" = "uptime-kuma-aux"}]
+	targets         = [{"__address__" = sys.env("AUX_KUMA_IP"), "job" = "uptime-kuma", "node" = "aux"}]
 	scrape_interval = "30s"
 
 	basic_auth {
