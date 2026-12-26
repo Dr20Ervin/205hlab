@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "hlab-core-traefik"
+    "name": "hlab-net-traefik"
   },
   "spec": {
     "annotations": [

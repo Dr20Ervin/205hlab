@@ -23,10 +23,10 @@ This folder holds trace and short-term log dashboards for edge ingress ([`tempo-
 
 ```mermaid
 flowchart LR
-    TraefikG["Traefik — Edge Ingress<br/>(../core/)"] -->|W3C traceparent| TraefikT["Tempo — Traefik Traces<br/>(./tempo-traefik-traces.json)"]
+    TraefikG["Traefik — Edge Ingress<br/>(../network/)"] -->|W3C traceparent| TraefikT["Tempo — Traefik Traces<br/>(./tempo-traefik-traces.json)"]
     TraefikT -->|Distributed Waterfall| AuthT["Tempo — Authentik Traces<br/>(./tempo-authentik-traces.json)"]
     TraefikT -->|trace_id in JSON logs| SecLogs["Loki — Security & Ingress Logs<br/>(../logs/)"]
-    AuthT -->|svc:authentik| AuthM["Authentik — Identity & Access<br/>(../core/)"]
+    AuthT -->|svc:authentik| AuthM["Authentik — Identity & Access<br/>(../network/)"]
 ```
 
 - **Traces to Logs:** Expand any span inside a trace waterfall and open **Logs for this span**, or scroll to Panel 9 on each dashboard to browse correlated short-term logs inline.

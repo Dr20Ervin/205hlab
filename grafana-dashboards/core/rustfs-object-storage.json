@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "hlab-saas-rustfs"
+    "name": "hlab-core-rustfs"
   },
   "spec": {
     "annotations": [
@@ -2200,7 +2200,6 @@
     "preload": false,
     "tags": [
       "metrics",
-      "saas",
       "storage",
       "community-tuned",
       "production"

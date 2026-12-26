@@ -206,10 +206,11 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 <summary><strong>Version-Controlled Grafana Dashboards (<code>grafana-dashboards/</code>)</strong></summary>
 <br/>
 
-19 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across five standardized Git Sync folders (each with a deterministic `hlab-folder-*` `_folder.json` and inline `README.md`):
-- [**`Core Platform`**](grafana-dashboards/core/README.md) (`core/`): `Authentik — Identity & Access` · `CrowdSec — Intrusion Prevention` · `Dockhand — GitOps & Container Management` · `PostgreSQL — Database Performance` · `Speedtest Tracker — WAN Telemetry` · `Technitium — DNS Resolution` · `Traefik — Edge Ingress` · `cAdvisor — Container Resources`
-- [**`Hardware & Infrastructure`**](grafana-dashboards/hardware/README.md) (`hardware/`): `APC UPS — Power & Battery` · `Linux Host — System Resources` · `OpenWrt — Edge Router & Wi-Fi` · `PeaNUT — NUT UPS Telemetry` · `OpenZFS — Pools & ARC Storage`
-- [**`Self-Hosted Services`**](grafana-dashboards/saas/README.md) (`saas/`): `qui — qBittorrent Transfer & Yield` · `RustFS — S3 Object Storage`
+19 declarative JSON dashboards are stored in [`grafana-dashboards/`](grafana-dashboards/README.md) across six standardized Git Sync folders (each with a deterministic `hlab-folder-*` `_folder.json` and inline `README.md`):
+- [**`Network & Security`**](grafana-dashboards/network/README.md) (`network/`): `Traefik — Edge Ingress` · `Authentik — Identity & Access` · `CrowdSec — Intrusion Prevention` · `Technitium — DNS Resolution` · `OpenWrt — Edge Router & Wi-Fi` · `Speedtest Tracker — WAN Telemetry`
+- [**`Core Platform`**](grafana-dashboards/core/README.md) (`core/`): `PostgreSQL — Database Performance` · `RustFS — S3 Object Storage` · `cAdvisor — Container Resources` · `Dockhand — GitOps & Container Management`
+- [**`Hardware & Infrastructure`**](grafana-dashboards/hardware/README.md) (`hardware/`): `Linux Host — System Resources` · `OpenZFS — Pools & ARC Storage` · `APC UPS — Power & Battery` · `PeaNUT — NUT UPS Telemetry`
+- [**`Self-Hosted Services`**](grafana-dashboards/saas/README.md) (`saas/`): `qui — qBittorrent Transfer & Yield`
 - [**`Logs (Loki)`**](grafana-dashboards/logs/README.md) (`logs/`): `Loki — Security & Ingress Logs` · `Loki — Platform & Host Logs`
 - [**`Traces (Tempo)`**](grafana-dashboards/traces/README.md) (`traces/`): `Tempo — Traefik Distributed Traces` · `Tempo — Authentik Distributed Traces`
 
@@ -286,7 +287,7 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-013)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
-├── grafana-dashboards/                   # 19 versioned JSON dashboards (core, hardware, saas, logs, traces)
+├── grafana-dashboards/                   # 19 versioned JSON dashboards (network, core, hardware, saas, logs, traces)
 └── README.md
 ```
 

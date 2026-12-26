@@ -686,7 +686,7 @@ groups:
           summary: RustFS reports offline drive(s) in S3 erasure set
           description: RustFS erasure set is missing {{ printf "%.0f" $values.A.Value }} online drive(s), risking Mimir block flushes and Databasus/Restic S3 backups.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/disaster-recovery.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-saas-rustfs
+          dashboard_url: https://grafana.205hlab.com/d/hlab-core-rustfs
         labels:
           severity: critical
           category: storage

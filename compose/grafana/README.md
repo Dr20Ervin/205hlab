@@ -201,18 +201,18 @@ Grafana 13 Unified Alerting evaluates **28 provisioned alert rules** (`26` Mimir
 | `hlab-alert-smart-temp-critical` | `storage` | `critical` | Mimir | `smartctl_device_temperature > 58C` (`5m`) | `hlab-hw-zfs` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
 | `hlab-alert-pg-checksum-failures` | `database` | `critical` | Mimir | `pg_stat_database_checksum_failures_total > 0` (`0s`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-pg-conn-saturation` | `database` | `warning` | Mimir | PG18 used/max connections `> 85%` (`5m`) | `hlab-core-postgresql` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
-| `hlab-alert-rustfs-offline-drives` | `storage` | `critical` | Mimir | RustFS erasure set offline drives `> 0` (`2m`) | `hlab-saas-rustfs` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
+| `hlab-alert-rustfs-offline-drives` | `storage` | `critical` | Mimir | RustFS erasure set offline drives `> 0` (`2m`) | `hlab-core-rustfs` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-core-target-down` | `platform` | `critical` | Mimir | Core/LGTM `up < 1` or `NoData` (`2m`) | `hlab-hw-node-exporter` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-haos-node-down` | `platform` | `critical` | Mimir | `up{job="haos_node-exporter"} < 1` or `NoData` (`2m`) | `hlab-hw-node-exporter` · [`power-outage-and-storage-health.md`](../../docs/runbooks/power-outage-and-storage-health.md) |
-| `hlab-alert-openwrt-router-down` | `network` | `critical` | Mimir | `up{job="openwrt"} < 1` or `NoData` (`2m`) | `hlab-hw-openwrt` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
+| `hlab-alert-openwrt-router-down` | `network` | `critical` | Mimir | `up{job="openwrt"} < 1` or `NoData` (`2m`) | `hlab-net-openwrt` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
 | `hlab-alert-container-oom-memory` | `platform` | `warning` | Mimir | Container working set `> 90%` of limit (`5m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-container-crashloop` | `platform` | `warning` | Mimir | Container start-time changes `> 2` in `15m` (`2m`) | `hlab-core-cadvisor` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
 | `hlab-alert-databasus-backup-error` | `backup` | `critical` | Loki | `service=~"databasus.*"` `level="error"` in `15m` (`0s`) | `hlab-logs-platform-host` · [`disaster-recovery.md`](../../docs/runbooks/disaster-recovery.md) |
 | `hlab-alert-watchdog` | `watchdog` | `info` | Mimir | Always-firing `vector(1)` deadman heartbeat (`0s`) | `hlab-hw-node-exporter` · [`stack-upgrade-and-rollback.md`](../../docs/runbooks/stack-upgrade-and-rollback.md) |
-| `hlab-alert-technitium-node-down` | `dns` | `critical` | Mimir | `technitium_up < 1` (`2m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
-| `hlab-alert-technitium-servfail-spike` | `dns` | `warning` | Mimir | `SERVFAIL` rate `> 0.5/s` over `5m` (`5m`) | `hlab-core-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
-| `hlab-alert-traefik-5xx-spike` | `ingress` | `warning` | Mimir | Traefik service 5xx `> 10%` (`> 0.5` RPS) (`10m`, `keepFiringFor: 5m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
-| `hlab-alert-traefik-tls-expiry` | `ingress` | `critical` | Mimir | ACME TLS cert remaining `< 14` days (`10m`) | `hlab-core-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
+| `hlab-alert-technitium-node-down` | `dns` | `critical` | Mimir | `technitium_up < 1` (`2m`) | `hlab-net-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
+| `hlab-alert-technitium-servfail-spike` | `dns` | `warning` | Mimir | `SERVFAIL` rate `> 0.5/s` over `5m` (`5m`) | `hlab-net-technitium-dns` · [`dns-failover-and-sync.md`](../../docs/runbooks/dns-failover-and-sync.md) |
+| `hlab-alert-traefik-5xx-spike` | `ingress` | `warning` | Mimir | Traefik service 5xx `> 10%` (`> 0.5` RPS) (`10m`, `keepFiringFor: 5m`) | `hlab-net-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
+| `hlab-alert-traefik-tls-expiry` | `ingress` | `critical` | Mimir | ACME TLS cert remaining `< 14` days (`10m`) | `hlab-net-traefik` · [`iam-and-ingress-recovery.md`](../../docs/runbooks/iam-and-ingress-recovery.md) |
 
 ### Silencing & Synthetic Test Notification
 

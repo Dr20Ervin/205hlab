@@ -18,7 +18,7 @@ This folder holds LogQL dashboards backed by **Grafana Loki 3.7** ([ADR-010](../
 ```mermaid
 flowchart LR
     SecLogs["Loki — Security & Ingress Logs<br/>(./loki-security-ingress.json)"] -->|trace_id Derived Field| TempoTraefik["Tempo — Traefik Traces<br/>(../traces/)"]
-    SecLogs -->|svc:traefik / svc:authentik| CoreMetrics["Core Platform Metrics<br/>(../core/)"]
+    SecLogs -->|svc:traefik / svc:authentik| NetMetrics["Network & Security Metrics<br/>(../network/)"]
     HostLogs["Loki — Platform & Host Logs<br/>(./loki-platform-host.json)"] -->|svc:host| HwMetrics["Hardware & Storage Metrics<br/>(../hardware/)"]
 ```
 

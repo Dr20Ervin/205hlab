@@ -3,7 +3,7 @@
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
 [![Grafana](https://img.shields.io/badge/Grafana-13.4-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![Dashboards](https://img.shields.io/badge/Dashboards-19%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
-[![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#grafana-folder-organization--master-inventory)
+[![Folders](https://img.shields.io/badge/Grafana%20Folders-6%20Managed-blue?style=for-the-badge)](#folder-layout--dashboard-inventory)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
@@ -43,14 +43,17 @@ flowchart TD
     end
 
     subgraph Visualization["Grafana (:3000)"]
+        subgraph F0["📁 Network & Security (hlab-folder-network)"]
+            NetD["Traefik — Edge Ingress · Authentik — Identity & Access · CrowdSec — Intrusion Prevention\nTechnitium — DNS Resolution · OpenWrt — Edge Router & Wi-Fi · Speedtest Tracker — WAN Telemetry"]
+        end
         subgraph F1["📁 Core Platform (hlab-folder-core)"]
-            CoreD["Traefik — Edge Ingress · Authentik — Identity & Access · CrowdSec — Intrusion Prevention\nTechnitium — DNS Resolution · PostgreSQL — Database Performance\ncAdvisor — Container Resources · Dockhand — GitOps & Container Management · Speedtest Tracker — WAN Telemetry"]
+            CoreD["PostgreSQL — Database Performance · RustFS — S3 Object Storage\ncAdvisor — Container Resources · Dockhand — GitOps & Container Management"]
         end
         subgraph F2["📁 Hardware & Infrastructure (hlab-folder-hardware)"]
-            HardD["Linux Host — System Resources · OpenZFS — Pools & ARC Storage\nOpenWrt — Edge Router & Wi-Fi · APC UPS — Power & Battery · PeaNUT — NUT UPS Telemetry"]
+            HardD["Linux Host — System Resources · OpenZFS — Pools & ARC Storage\nAPC UPS — Power & Battery · PeaNUT — NUT UPS Telemetry"]
         end
         subgraph F3["📁 Self-Hosted Services (hlab-folder-saas)"]
-            SaasD["RustFS — S3 Object Storage · qui — qBittorrent Transfer & Yield"]
+            SaasD["qui — qBittorrent Transfer & Yield"]
         end
         subgraph F4["📁 Logs (Loki) (hlab-folder-logs)"]
             LogsD["Loki — Security & Ingress Logs · Loki — Platform & Host Logs"]
@@ -69,6 +72,7 @@ flowchart TD
     Mimir -->|PromQL Queries| Visualization
     Loki -->|LogQL + Derived trace_id| Visualization
     Tempo -->|TraceQL + Trace to Logs| Visualization
+    Visualization --> F0
     Visualization --> F1
     Visualization --> F2
     Visualization --> F3
@@ -80,25 +84,25 @@ flowchart TD
 
 ## Folder Layout & Dashboard Inventory
 
-Dashboards are grouped into five Grafana 13.4 Git Sync folders, each with an immutable `_folder.json` and an inline `README.md`: [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
+Dashboards are grouped into six Grafana 13.4 Git Sync folders, each with an immutable `_folder.json` and an inline `README.md`: [**`network/`**](network/README.md), [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
 
 | Folder (UI Title · `metadata.name`) | Standardized UI Title (`spec.title`) | File Path & `metadata.name` | Provenance | Telemetry Source | Bounded Tags |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Authentik — Identity & Access** | [`core/authentik-overview.json`](core/authentik-overview.json)<br>`hlab-core-authentik` | Community (ID `23043`) | Authentik `/metrics` (`:9300`) | `metrics`, `iam`, `security`, `community-tuned`, `production`, `svc:authentik` |
-| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **CrowdSec — Intrusion Prevention** | [`core/crowdsec-security.json`](core/crowdsec-security.json)<br>`hlab-core-crowdsec` | Community (ID `21419`) | `crowdsec (:6060)` | `metrics`, `security`, `edge`, `community-tuned`, `production` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **Authentik — Identity & Access** | [`network/authentik-overview.json`](network/authentik-overview.json)<br>`hlab-net-authentik` | Community (ID `23043`) | Authentik `/metrics` (`:9300`) | `metrics`, `iam`, `security`, `community-tuned`, `production`, `svc:authentik` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **CrowdSec — Intrusion Prevention** | [`network/crowdsec-security.json`](network/crowdsec-security.json)<br>`hlab-net-crowdsec` | Community (ID `21419`) | `crowdsec (:6060)` | `metrics`, `security`, `edge`, `community-tuned`, `production` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **OpenWrt — Edge Router & Wi-Fi** | [`network/openwrt-router.json`](network/openwrt-router.json)<br>`hlab-net-openwrt` | Community (Tuned) | OpenWrt router (`:9100`) | `metrics`, `hardware`, `network`, `community-tuned`, `production` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **Speedtest Tracker — WAN Telemetry** | [`network/speedtest-wan.json`](network/speedtest-wan.json)<br>`hlab-net-speedtest` | Community (ID `24608`) | `speedtest-tracker` | `metrics`, `network`, `community-tuned`, `production` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **Technitium — DNS Resolution** | [`network/technitium-dns.json`](network/technitium-dns.json)<br>`hlab-net-technitium-dns` | Community (Tuned) | `technitium-exporter` (`:9105`) | `metrics`, `network`, `security`, `community-tuned`, `production` |
+| [**`Network & Security`**](network/README.md)<br>`hlab-folder-network` | **Traefik — Edge Ingress** | [`network/traefik-ingress.json`](network/traefik-ingress.json)<br>`hlab-net-traefik` | Official (ID `17346`) | Traefik v3 (`:9090`) | `metrics`, `edge`, `network`, `community-tuned`, `production`, `svc:traefik` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **PostgreSQL — Database Performance** | [`core/postgresql-database.json`](core/postgresql-database.json)<br>`hlab-core-postgresql` | Community (`nbari/pg_exporter`) | `nbari/pg_exporter` (`:9187`) | `metrics`, `database`, `community-tuned`, `production` |
-| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Speedtest Tracker — WAN Telemetry** | [`core/speedtest-wan.json`](core/speedtest-wan.json)<br>`hlab-core-speedtest` | Community (ID `24608`) | `speedtest-tracker` | `metrics`, `network`, `community-tuned`, `production` |
-| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Technitium — DNS Resolution** | [`core/technitium-dns.json`](core/technitium-dns.json)<br>`hlab-core-technitium-dns` | Community (Tuned) | `technitium-exporter` (`:9105`) | `metrics`, `network`, `security`, `community-tuned`, `production` |
-| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Traefik — Edge Ingress** | [`core/traefik-ingress.json`](core/traefik-ingress.json)<br>`hlab-core-traefik` | Official (ID `17346`) | Traefik v3 (`:9090`) | `metrics`, `edge`, `network`, `community-tuned`, `production`, `svc:traefik` |
+| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **RustFS — S3 Object Storage** | [`core/rustfs-object-storage.json`](core/rustfs-object-storage.json)<br>`hlab-core-rustfs` | Community (ID `25751`) | RustFS OTLP → Mimir | `metrics`, `storage`, `community-tuned`, `production` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **cAdvisor — Container Resources** | [`core/cadvisor-containers.json`](core/cadvisor-containers.json)<br>`hlab-core-cadvisor` | Community (ID `19724`) | `cadvisor` (`:8080`) | `metrics`, `compute`, `community-tuned`, `production` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Dockhand — GitOps & Container Management** | [`core/dockhand-dashboard.json`](core/dockhand-dashboard.json)<br>`hlab-core-dockhand` | Community (`BastienWolf`) | `dockhand` (`:3000`) | `metrics`, `compute`, `community-tuned`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **APC UPS — Power & Battery** | [`hardware/apc-ups-power.json`](hardware/apc-ups-power.json)<br>`hlab-hw-apc-ups` | Custom (Homelab) | Home Assistant (`hass` job) | `metrics`, `hardware`, `power`, `custom`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **Linux Host — System Resources** | [`hardware/node-exporter-host.json`](hardware/node-exporter-host.json)<br>`hlab-hw-node-exporter` | Community (ID `1860`) | `node-exporter` (`:9100`) | `metrics`, `hardware`, `compute`, `community-tuned`, `production`, `svc:host` |
-| [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **OpenWrt — Edge Router & Wi-Fi** | [`hardware/openwrt-router.json`](hardware/openwrt-router.json)<br>`hlab-hw-openwrt` | Community (Tuned) | OpenWrt router (`:9100`) | `metrics`, `hardware`, `network`, `community-tuned`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **PeaNUT — NUT UPS Telemetry** | [`hardware/peanut-nut-ups.json`](hardware/peanut-nut-ups.json)<br>`hlab-hw-peanut-ups` | Community (`Grafana-for-PeaNUT`) | `peanut:8080/api/v1/metrics` | `metrics`, `hardware`, `power`, `community-tuned`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **OpenZFS — Pools & ARC Storage** | [`hardware/zfs-storage.json`](hardware/zfs-storage.json)<br>`hlab-hw-zfs` | Community (ID `24987`) | `zfs_exporter` + `smartctl` + `node` | `metrics`, `hardware`, `storage`, `community-tuned`, `production`, `svc:host` |
 | [**`Self-Hosted Services`**](saas/README.md)<br>`hlab-folder-saas` | **qui — qBittorrent Transfer & Yield** | [`saas/qui-qbittorrent.json`](saas/qui-qbittorrent.json)<br>`hlab-saas-qui` | Community (ID `25141`) | `qui:9074/metrics` | `metrics`, `saas`, `community-tuned`, `production` |
-| [**`Self-Hosted Services`**](saas/README.md)<br>`hlab-folder-saas` | **RustFS — S3 Object Storage** | [`saas/rustfs-object-storage.json`](saas/rustfs-object-storage.json)<br>`hlab-saas-rustfs` | Community (ID `25751`) | RustFS OTLP → Mimir | `metrics`, `saas`, `storage`, `community-tuned`, `production` |
 | [**`Logs (Loki)`**](logs/README.md)<br>`hlab-folder-logs` | **Loki — Security & Ingress Logs** | [`logs/loki-security-ingress.json`](logs/loki-security-ingress.json)<br>`hlab-logs-security-ingress` | Custom (Homelab) | Grafana Loki 3.7 | `logs`, `security`, `edge`, `custom`, `production`, `svc:traefik`, `svc:authentik` |
 | [**`Logs (Loki)`**](logs/README.md)<br>`hlab-folder-logs` | **Loki — Platform & Host Logs** | [`logs/loki-platform-host.json`](logs/loki-platform-host.json)<br>`hlab-logs-platform-host` | Custom (Homelab) | Grafana Loki 3.7 | `logs`, `hardware`, `compute`, `custom`, `production`, `svc:host` |
 | [**`Traces (Tempo)`**](traces/README.md)<br>`hlab-folder-traces` | **Tempo — Traefik Distributed Traces** | [`traces/tempo-traefik-traces.json`](traces/tempo-traefik-traces.json)<br>`hlab-traces-traefik` | Custom (Homelab) | Tempo + Loki + Mimir | `traces`, `edge`, `network`, `custom`, `production`, `svc:traefik` |
@@ -110,9 +114,10 @@ Dashboards are grouped into five Grafana 13.4 Git Sync folders, each with an imm
 
 Per-folder notes, variables, upstream sources, and backend guardrails live in each folder's `README.md` (also shown inline in Grafana 13.4):
 
-- [**`core/README.md` — `Core Platform`**](core/README.md): **Authentik**, **CrowdSec**, **PostgreSQL 18**, **Speedtest Tracker**, **Technitium DNS**, **Traefik**, **cAdvisor**, and **Dockhand** (RED + Saturation & USE).
-- [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **OpenWrt**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
-- [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **RustFS S3** (OTLP → Mimir) and **qui / qBittorrent**.
+- [**`network/README.md` — `Network & Security`**](network/README.md): **Traefik**, **Authentik**, **CrowdSec**, **Technitium DNS**, **OpenWrt**, and **Speedtest Tracker** (RED + Saturation & USE).
+- [**`core/README.md` — `Core Platform`**](core/README.md): **PostgreSQL 18**, **RustFS S3** (OTLP → Mimir), **cAdvisor**, and **Dockhand** (USE methodology).
+- [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
+- [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **qui / qBittorrent**.
 - [**`logs/README.md` — `Logs (Loki)`**](logs/README.md): **Security & Ingress Logs** (`trace_id` Derived Field) and **Platform & Host Logs** (`now-1h` LogQL guardrails).
 - [**`traces/README.md` — `Traces (Tempo)`**](traces/README.md): **Traefik** and **Authentik** Distributed Traces (`metrics_generator` disabled, Alloy tail-sampling, span-only TraceQL).
 
@@ -123,7 +128,7 @@ Per-folder notes, variables, upstream sources, and backend guardrails live in ea
 Dashboards and folder docs deploy via **Grafana 13.4 Git Sync** (`Administration → General → Provisioning`). For manual import during offline recovery:
 
 1. Log into Grafana at `https://grafana.205hlab.com`.
-2. Ensure the five folders exist (`Core Platform`, `Hardware & Infrastructure`, `Self-Hosted Services`, `Logs (Loki)`, `Traces (Tempo)`).
+2. Ensure the six folders exist (`Network & Security`, `Core Platform`, `Hardware & Infrastructure`, `Self-Hosted Services`, `Logs (Loki)`, `Traces (Tempo)`).
 3. Click **New** > **Import** and upload the desired `.json` manifest (or extract its `.spec` if importing outside Git Sync), selecting **Prometheus (Mimir)** (`http://mimir:9009/prometheus`), **Loki** (`http://loki:3100`), or **Tempo** (`http://tempo:3200`).
 
 ---

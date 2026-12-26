@@ -76,7 +76,7 @@ flowchart LR
 2. **Verify Edge Ingress & SSO:** Load the service URL in a browser and confirm login via Authentik works cleanly.
 3. **Verify Telemetry in Grafana (`https://grafana.205hlab.com`):**
    - [`cadvisor-containers.json`](../../grafana-dashboards/core/cadvisor-containers.json) — Ensure RAM usage stays safely below the service's `deploy.resources.limits.memory` cap (preventing OOM kills).
-   - [`traefik-ingress.json`](../../grafana-dashboards/core/traefik-ingress.json) — Ensure HTTP `4xx`/`5xx` error rates remain nominal.
+   - [`traefik-ingress.json`](../../grafana-dashboards/network/traefik-ingress.json) — Ensure HTTP `4xx`/`5xx` error rates remain nominal.
 
 ---
 

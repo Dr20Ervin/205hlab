@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "hlab-hw-openwrt"
+    "name": "hlab-net-openwrt"
   },
   "spec": {
     "annotations": [

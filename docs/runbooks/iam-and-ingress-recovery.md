@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Operational Purpose:**  
 > Standard operating procedures for recovering from **Authentik administrator lockouts**, diagnosing **`authentik@docker` ForwardAuth or OIDC failures**, using **Management VLAN (`${MNGT_IP}`) break-glass endpoints**, and resolving **Cloudflare DNS-01 ACME TLS certificate issues**.  
-> **Navigation:** [`Runbooks Index`](README.md) · **Related Architecture:** [`ADR-002`](../adr/ADR-002-authentik-unified-iam.md) · [`compose/authentik/`](../../compose/authentik/) · [`compose/traefik/`](../../compose/traefik/) · [`Traefik — Edge Ingress`](../../grafana-dashboards/core/traefik-ingress.json)
+> **Navigation:** [`Runbooks Index`](README.md) · **Related Architecture:** [`ADR-002`](../adr/ADR-002-authentik-unified-iam.md) · [`compose/authentik/`](../../compose/authentik/) · [`compose/traefik/`](../../compose/traefik/) · [`Traefik — Edge Ingress`](../../grafana-dashboards/network/traefik-ingress.json)
 
 ---
 
@@ -116,7 +116,7 @@ Traefik handles wildcard and SAN certificates via Let's Encrypt **DNS-01 challen
      ```bash
      docker exec traefik ls -la /var/traefik/certs/acme.json
      ```
-   - **Upstream Rate Limiting:** If debugging repeated failures, inspect Prometheus/Grafana [`traefik-ingress.json`](../../grafana-dashboards/core/traefik-ingress.json) metrics (`traefik_tls_certs_not_after`) and avoid wiping valid certificates unnecessarily.
+   - **Upstream Rate Limiting:** If debugging repeated failures, inspect Prometheus/Grafana [`traefik-ingress.json`](../../grafana-dashboards/network/traefik-ingress.json) metrics (`traefik_tls_certs_not_after`) and avoid wiping valid certificates unnecessarily.
 
 ---
 

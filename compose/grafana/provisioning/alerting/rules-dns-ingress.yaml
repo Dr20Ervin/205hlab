@@ -53,7 +53,7 @@ groups:
           summary: Technitium DNS server {{ $labels.server }} reported down
           description: technitium_up is 0 for {{ $labels.server }} for 2 minutes. Verify split-horizon DNS availability and RFC Catalog Zone sync to HAOS auxiliary node.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
+          dashboard_url: https://grafana.205hlab.com/d/hlab-net-technitium-dns
         labels:
           severity: critical
           category: dns
@@ -105,7 +105,7 @@ groups:
           summary: Technitium DNS SERVFAIL rate elevated on {{ $labels.server }}
           description: Server {{ $labels.server }} is returning {{ printf "%.2f" $values.A.Value }} SERVFAIL/s (> 0.5/s over 5m). Check upstream forwarders (1.1.1.1/9.9.9.9) and DNSSEC validation.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-core-technitium-dns
+          dashboard_url: https://grafana.205hlab.com/d/hlab-net-technitium-dns
         labels:
           severity: warning
           category: dns
@@ -158,7 +158,7 @@ groups:
           summary: Traefik backend {{ $labels.service }} sustained > 10% HTTP 5xx rate
           description: Backend service {{ $labels.service }} is returning {{ printf "%.1f" $values.A.Value }}% HTTP 5xx errors (> 0.5 req/s over 10m). Pivot to Loki Security & Ingress logs and Tempo traces.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
+          dashboard_url: https://grafana.205hlab.com/d/hlab-net-traefik
         labels:
           severity: warning
           category: ingress
@@ -210,7 +210,7 @@ groups:
           summary: Traefik TLS certificate {{ $labels.cn }} expires in < 14 days
           description: Certificate {{ $labels.cn }} has {{ printf "%.1f" $values.A.Value }} days remaining. Verify Cloudflare DNS-01 ACME renewal and CF_DNS_API_TOKEN validity.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/iam-and-ingress-recovery.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-core-traefik
+          dashboard_url: https://grafana.205hlab.com/d/hlab-net-traefik
         labels:
           severity: critical
           category: ingress

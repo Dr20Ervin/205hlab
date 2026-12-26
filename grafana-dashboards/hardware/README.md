@@ -4,7 +4,7 @@
 
 ## Purpose & Scope
 
-This folder holds **USE (Utilization, Saturation, Errors)** metrics dashboards for `205hlab`'s hardware, storage, networking, and power: bare-metal hosts ([`node-exporter-host.json`](./node-exporter-host.json)), OpenZFS (`BinPool`) and S.M.A.R.T. health ([`zfs-storage.json`](./zfs-storage.json)), OpenWrt routing ([`openwrt-router.json`](./openwrt-router.json)), and APC Back-UPS telemetry ([`apc-ups-power.json`](./apc-ups-power.json), [`peanut-nut-ups.json`](./peanut-nut-ups.json)).
+This folder holds **USE (Utilization, Saturation, Errors)** metrics dashboards for `205hlab`'s hardware, storage, and power: bare-metal hosts ([`node-exporter-host.json`](./node-exporter-host.json)), OpenZFS (`BinPool`) and S.M.A.R.T. health ([`zfs-storage.json`](./zfs-storage.json)), and APC Back-UPS telemetry ([`apc-ups-power.json`](./apc-ups-power.json), [`peanut-nut-ups.json`](./peanut-nut-ups.json)).
 
 ### Hardware & Power Collector Boundaries
 
@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 - **Metrics to Host Logs:** Jump to [`Logs (Loki)`](../logs/) via the top-bar `Host LGTM` (`svc:host`) dropdown to correlate ZFS `zed`, `nut/upsmon`, `docker`, `ssh`, and kernel `journald` events.
-- **Peer Dashboards:** Use `Hardware Peers` / `Power Peers` to switch between host CPU/disk I/O, OpenZFS ARC stats, OpenWrt WAN/LAN traffic, and UPS battery metrics.
+- **Peer Dashboards:** Use `Hardware Peers` / `Power Peers` to switch between host CPU/disk I/O, OpenZFS ARC stats, and UPS battery metrics.
 
 ## Dashboard Inventory
 
@@ -34,7 +34,6 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | [**Linux Host — System Resources**](./node-exporter-host.json) | `hlab-hw-node-exporter` | Mimir (`prometheus`) | CPU load/iowait, 32 GB DDR3 usage, SSD IOPS, TCP sockets, HAOS node stats | `metrics`, `hardware`, `compute`, `community-tuned`, `production`, `svc:host` |
 | [**OpenZFS — Pools & ARC Storage**](./zfs-storage.json) | `hlab-hw-zfs` | Mimir (`prometheus`) | `BinPool` vdev health, ARC hit ratio, L2ARC, dataset compression, S.M.A.R.T. wear/temp | `metrics`, `hardware`, `storage`, `community-tuned`, `production`, `svc:host` |
-| [**OpenWrt — Edge Router & Wi-Fi**](./openwrt-router.json) | `hlab-hw-openwrt` | Mimir (`prometheus`) | AX6S CPU/RAM, per-VLAN throughput, NAT conntrack table, Wi-Fi station stats | `metrics`, `hardware`, `network`, `community-tuned`, `production` |
 | [**APC UPS — Power & Battery**](./apc-ups-power.json) | `hlab-hw-apc-ups` | Mimir (`prometheus`) | Battery charge %, AC input voltage, UPS load, runtime remaining (HAOS source) | `metrics`, `hardware`, `power`, `custom`, `production` |
 | [**PeaNUT — NUT UPS Telemetry**](./peanut-nut-ups.json) | `hlab-hw-peanut-ups` | Mimir (`prometheus`) | Direct NUT `upsd` load watts, input/output voltage, nominal power, kWh cost | `metrics`, `hardware`, `power`, `community-tuned`, `production` |
 
@@ -43,7 +42,7 @@ flowchart LR
 | Variable | Type | Visibility | Contract / Expected Label |
 | :--- | :--- | :--- | :--- |
 | `$DS_PROMETHEUS` / `$ds_prometheus` / `$datasource` | `datasource` (`prometheus`) | Hidden (`hideVariable`) | Resolves dynamically to Mimir 3.2 without hardcoded UIDs |
-| `$instance` / `$job` / `$node` | `query` | Visible | Distinguishes `205hlab-ubuntu` (`node-exporter`), HAOS (`haos_node-exporter`), and OpenWrt |
+| `$instance` / `$job` / `$node` | `query` | Visible | Distinguishes `205hlab-ubuntu` (`node-exporter`) and HAOS (`haos_node-exporter`) |
 | `$zpool` / `$dataset` / `$disk` | `query` | Visible | Filters `BinPool` ZFS datasets and `/dev/sda`–`/dev/sdd` S.M.A.R.T. metrics |
 | `$device` | `query` | Visible | Selects `apc-950va` in [`peanut-nut-ups.json`](./peanut-nut-ups.json) |
 
@@ -53,7 +52,6 @@ flowchart LR
 | :--- | :--- | :--- |
 | [`node-exporter-host.json`](./node-exporter-host.json) | Node Exporter Full (ID `1860`) | Renamed for kebab-case consistency, collapsed deep rows for Mimir, added `svc:host` links |
 | [`zfs-storage.json`](./zfs-storage.json) | ZFS / Overview (ID `24987`) | Paired `zfs-exporter` + `smartctl-exporter`, wired `svc:host` LGTM navigation |
-| [`openwrt-router.json`](./openwrt-router.json) | Community OpenWrt Exporter | Tuned for Redmi AX6S VLAN interfaces & conntrack metrics (`openwrt.mngt.205hlab.com:9100`) |
 | [`apc-ups-power.json`](./apc-ups-power.json) | Custom Homelab (`205hlab`) | Built for HAOS NUT entity series (`hass` scrape job) |
 | [`peanut-nut-ups.json`](./peanut-nut-ups.json) | `zephyr325/Grafana-for-PeaNUT` | Stripped spaces/legacy UID, hidden `$DS_PROMETHEUS`, set `Crosshair` tooltip sync |
 

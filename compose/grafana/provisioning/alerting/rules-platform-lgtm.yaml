@@ -157,7 +157,7 @@ groups:
           summary: OpenWrt edge router is unreachable
           description: Alloy scrape target job={{ $labels.job }} instance={{ $labels.instance }} returned up=0 (or stopped reporting) for 2 minutes. Verify router status and management VLAN connectivity.
           runbook_url: https://github.com/Dr20Ervin/205hlab/blob/main/docs/runbooks/dns-failover-and-sync.md
-          dashboard_url: https://grafana.205hlab.com/d/hlab-hw-openwrt
+          dashboard_url: https://grafana.205hlab.com/d/hlab-net-openwrt
         labels:
           severity: critical
           category: network

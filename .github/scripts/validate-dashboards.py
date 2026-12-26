@@ -32,6 +32,7 @@ DASHBOARD_FILENAME_RE = re.compile(r"^[a-z0-9-]+\.json$")
 
 FOLDER_UID_PREFIXES = {
     "core": "hlab-core-",
+    "network": "hlab-net-",
     "hardware": "hlab-hw-",
     "saas": "hlab-saas-",
     "logs": "hlab-logs-",
@@ -71,6 +72,7 @@ FOLDER_ALLOWED_SIGNALS = {
     "logs": {"logs"},
     "traces": {"traces"},
     "core": {"metrics", "lgtm"},
+    "network": {"metrics", "lgtm"},
     "hardware": {"metrics", "lgtm"},
     "saas": {"metrics", "lgtm"},
 }
