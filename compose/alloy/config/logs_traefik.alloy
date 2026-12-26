@@ -37,5 +37,11 @@ loki.process "traefik_access" {
 		}
 	}
 
+	// Redact sensitive query-string tokens (e.g., Technitium API token=...) before shipping to Loki
+	stage.replace {
+		expression = "(?i)(?:\\?|&|\\\\u0026)(?:token|api_key|apikey|access_token|secret)=([^&\"\\\\\\s]+)"
+		replace    = "[REDACTED]"
+	}
+
 	forward_to = [loki.write.default.receiver]
 }
