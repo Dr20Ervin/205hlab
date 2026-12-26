@@ -41,9 +41,13 @@ services:
       - VIKUNJA_MAILER_USERNAME=${SMTP_USER:-}
       - VIKUNJA_MAILER_PASSWORD=${SMTP_PASSWORD:-}
       - VIKUNJA_MAILER_FROMEMAIL=noreply-vikunja@${FQDN:?FQDN Not defined}
+      - VIKUNJA_METRICS_ENABLED=true
+      - VIKUNJA_METRICS_USERNAME=${VIKUNJA_METRICS_USERNAME:?VIKUNJA_METRICS_USERNAME Not defined}
+      - VIKUNJA_METRICS_PASSWORD=${VIKUNJA_METRICS_PASSWORD:?VIKUNJA_METRICS_PASSWORD Not defined}
     networks:
       - traefik_network
       - postgres_network
+      - monitoring_network
     volumes:
       - vikunja_data:/app/vikunja/files
       - ${VIKUNJA_CONFIG_DIR:?VIKUNJA_CONFIG_DIR Not defined}:/etc/vikunja:ro
@@ -69,6 +73,8 @@ networks:
   traefik_network:
     external: true
   postgres_network:
+    external: true
+  monitoring_network:
     external: true
 
 volumes:

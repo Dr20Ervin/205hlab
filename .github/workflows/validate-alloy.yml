@@ -66,6 +66,8 @@ jobs:
             -e UPTIME_KUMA_API_KEY=ci-dummy-uptime-kuma-key \
             -e AUX_KUMA_IP=127.0.0.1:3001 \
             -e AUX_KUMA_API_KEY=ci-dummy-aux-kuma-key \
+            -e VIKUNJA_METRICS_USERNAME=ci-dummy-vikunja-user \
+            -e VIKUNJA_METRICS_PASSWORD=ci-dummy-vikunja-password \
             -v "${{ github.workspace }}/compose/alloy/config:/etc/alloy/alloy.d:ro" \
             "${{ steps.alloy-image.outputs.image }}" \
             validate /etc/alloy/alloy.d/
