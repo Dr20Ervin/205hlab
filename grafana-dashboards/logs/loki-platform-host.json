@@ -599,6 +599,42 @@
         ],
         "title": "Ubuntu Host Journald (SSH / Sudo / Docker / ZFS / NUT / Kernel)",
         "type": "logs"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "${DS_LOKI}"
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 24,
+          "x": 0,
+          "y": 27
+        },
+        "id": 11,
+        "options": {
+          "dedupStrategy": "none",
+          "enableLogDetails": true,
+          "prettifyLogMessage": false,
+          "showCommonLabels": false,
+          "showLabels": true,
+          "showTime": true,
+          "sortOrder": "Descending",
+          "wrapLogMessage": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "loki",
+              "uid": "${DS_LOKI}"
+            },
+            "expr": "{job=\"docker\", service!~\"postgres|databasus.*|rustfs|traefik|crowdsec|server|worker\", service=~\"$service\", level=~\"$level\"} |~ \"$search\"",
+            "queryType": "range",
+            "refId": "A"
+          }
+        ],
+        "title": "SaaS & App Warnings / Errors",
+        "type": "logs"
       }
     ],
     "refresh": "30s",
