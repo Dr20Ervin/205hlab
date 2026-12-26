@@ -50,14 +50,14 @@ loki.process "docker_logs" {
 	// Strip ANSI color escape codes (e.g., Uptime Kuma, Node.js/Rust apps) before severity regex parsing
 	stage.decolorize {}
 
-	// Extract raw severity token from JSON, logfmt, PostgreSQL, bracketed, line-start, pipe-delimited (Loguru), or dotted (Laravel/Monolog) prefixes
+	// Extract raw severity token from JSON, logfmt, PostgreSQL, bracketed, line-start, pipe-delimited (Loguru), dotted (Laravel/Monolog), or ISO-8601 space-delimited (Gluetun) prefixes
 	stage.regex {
-		expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARN|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DBG|DEBUG|INF|INFO|NOTE|WRN|WARN|WARNING|ERR|ERROR|FTL|FATAL|CRIT|CRITICAL)\\]|^(?P<l5>DEBUG|INFO|WARN|WARNING|ERROR|CRITICAL):|\\|\\s*(?P<l6>DEBUG|INFO|WARNING|WARN|ERROR|CRITICAL)\\s*\\||\\b(?:production|local|staging)\\.(?P<l7>DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY):)"
+		expression = "(?i)(?:\"(?:level|lvl|severity)\"\\s*:\\s*\"(?P<l1>[a-z]+)\"|\\b(?:level|lvl)=(?P<l2>[a-z]+)\\b|^\\d{4}-\\d{2}-\\d{2}[^\\n]*?\\b(?P<l3>LOG|INFO|NOTICE|WARN|WARNING|ERROR|FATAL|PANIC):|\\[(?P<l4>DBG|DEBUG|INF|INFO|NOTE|WRN|WARN|WARNING|ERR|ERROR|FTL|FATAL|CRIT|CRITICAL)\\]|^(?P<l5>DEBUG|INFO|WARN|WARNING|ERROR|CRITICAL):|\\|\\s*(?P<l6>DEBUG|INFO|WARNING|WARN|ERROR|CRITICAL)\\s*\\||\\b(?:production|local|staging)\\.(?P<l7>DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY):|^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}\\S*\\s+(?P<l8>DEBUG|INFO|WARN|WARNING|ERROR|FATAL)\\b)"
 	}
 
 	stage.template {
 		source   = "level"
-		template = "{{ $l := lower (printf \"%s%s%s%s%s%s%s\" .l1 .l2 .l3 .l4 .l5 .l6 .l7) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"emergency\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"wrn\") (eq $l \"warning\") }}warn{{ else if or (eq $l \"debug\") (eq $l \"dbg\") }}debug{{ else if or (eq $l \"info\") (eq $l \"inf\") (eq $l \"log\") (eq $l \"notice\") (eq $l \"note\") }}info{{ else }}unknown{{ end }}"
+		template = "{{ $l := lower (printf \"%s%s%s%s%s%s%s%s\" .l1 .l2 .l3 .l4 .l5 .l6 .l7 .l8) }}{{ if or (eq $l \"error\") (eq $l \"err\") (eq $l \"ftl\") (eq $l \"fatal\") (eq $l \"panic\") (eq $l \"crit\") (eq $l \"critical\") (eq $l \"emerg\") (eq $l \"emergency\") (eq $l \"alert\") }}error{{ else if or (eq $l \"warn\") (eq $l \"wrn\") (eq $l \"warning\") }}warn{{ else if or (eq $l \"debug\") (eq $l \"dbg\") }}debug{{ else if or (eq $l \"info\") (eq $l \"inf\") (eq $l \"log\") (eq $l \"notice\") (eq $l \"note\") }}info{{ else }}unknown{{ end }}"
 	}
 
 	stage.labels {
