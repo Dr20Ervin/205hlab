@@ -2,14 +2,14 @@
 
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
 [![Grafana](https://img.shields.io/badge/Grafana-13.4-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
-[![Dashboards](https://img.shields.io/badge/Dashboards-18%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
+[![Dashboards](https://img.shields.io/badge/Dashboards-19%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
 [![Folders](https://img.shields.io/badge/Grafana%20Folders-5%20Managed-blue?style=for-the-badge)](#grafana-folder-organization--master-inventory)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory houses the version-controlled JSON manifests of the **18 production Grafana dashboards** powering the observability stack for `205hlab`.
+This directory houses the version-controlled JSON manifests of the **19 production Grafana dashboards** powering the observability stack for `205hlab`.
 
 Dashboards are synced automatically into Grafana 13 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1` manifests with `_folder.json` and native inline folder `README.md` docs). Every dashboard enforces lowercase kebab-case filenames, deterministic `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), a bounded 4-dimension tag taxonomy (`metrics`/`logs`/`traces`, domain layer, provenance/maturity, and opt-in `svc:*` correlation), and cross-pillar **LGTM** navigation links—automatically enforced in CI via [`validate-dashboards.yml`](../.github/workflows/validate-dashboards.yml) and [`validate-dashboards.py`](../.github/scripts/validate-dashboards.py).
 
@@ -22,6 +22,7 @@ flowchart TD
     subgraph DataSources["Telemetry Sources & Exporters"]
         NodeExp["node-exporter (:9100)\nHost CPU, RAM, Network"]
         cAdv["cadvisor (:8080)\nContainer Cgroups & Limits"]
+        Dockhand["dockhand (:3000)\nEnvironments, Containers, CVEs"]
         ZFS["zfs_exporter\nOpenZFS Pools & ARC Cache"]
         Smart["smartctl-exporter (:9633)\nDrive S.M.A.R.T. Health"]
         PGExp["postgres-exporter (:9187)\nDatabase Queries & Buffers"]
@@ -43,7 +44,7 @@ flowchart TD
 
     subgraph Visualization["Grafana Visualization Engine (:3000)"]
         subgraph F1["📁 Core Platform (hlab-folder-core)"]
-            CoreD["Traefik — Edge Ingress · Authentik — Identity & Access · CrowdSec — Intrusion Prevention\nTechnitium — DNS Resolution · PostgreSQL — Database Performance\ncAdvisor — Container Resources · Speedtest Tracker — WAN Telemetry"]
+            CoreD["Traefik — Edge Ingress · Authentik — Identity & Access · CrowdSec — Intrusion Prevention\nTechnitium — DNS Resolution · PostgreSQL — Database Performance\ncAdvisor — Container Resources · Dockhand — GitOps & Container Management · Speedtest Tracker — WAN Telemetry"]
         end
         subgraph F2["📁 Hardware & Infrastructure (hlab-folder-hardware)"]
             HardD["Linux Host — System Resources · OpenZFS — Pools & ARC Storage\nOpenWrt — Edge Router & Wi-Fi · APC UPS — Power & Battery · PeaNUT — NUT UPS Telemetry"]
@@ -90,6 +91,7 @@ In Grafana 13 Git Sync, dashboards are organized into five standardized folders,
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Technitium — DNS Resolution** | [`core/technitium-dns.json`](core/technitium-dns.json)<br>`hlab-core-technitium-dns` | Community (Tuned) | `technitium-exporter` (`:9105`) | `metrics`, `network`, `security`, `community-tuned`, `production` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Traefik — Edge Ingress** | [`core/traefik-ingress.json`](core/traefik-ingress.json)<br>`hlab-core-traefik` | Official (ID `17346`) | Traefik v3 (`:9090`) | `metrics`, `edge`, `network`, `community-tuned`, `production`, `svc:traefik` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **cAdvisor — Container Resources** | [`core/cadvisor-containers.json`](core/cadvisor-containers.json)<br>`hlab-core-cadvisor` | Community (ID `19724`) | `cadvisor` (`:8080`) | `metrics`, `compute`, `community-tuned`, `production` |
+| [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Dockhand — GitOps & Container Management** | [`core/dockhand-dashboard.json`](core/dockhand-dashboard.json)<br>`hlab-core-dockhand` | Community (`BastienWolf`) | `dockhand` (`:3000`) | `metrics`, `compute`, `community-tuned`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **APC UPS — Power & Battery** | [`hardware/apc-ups-power.json`](hardware/apc-ups-power.json)<br>`hlab-hw-apc-ups` | Custom (Homelab) | Home Assistant (`hass` job) | `metrics`, `hardware`, `power`, `custom`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **Linux Host — System Resources** | [`hardware/node-exporter-host.json`](hardware/node-exporter-host.json)<br>`hlab-hw-node-exporter` | Community (ID `1860`) | `node-exporter` (`:9100`) | `metrics`, `hardware`, `compute`, `community-tuned`, `production`, `svc:host` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **OpenWrt — Edge Router & Wi-Fi** | [`hardware/openwrt-router.json`](hardware/openwrt-router.json)<br>`hlab-hw-openwrt` | Community (Tuned) | OpenWrt router (`:9100`) | `metrics`, `hardware`, `network`, `community-tuned`, `production` |
@@ -108,7 +110,7 @@ In Grafana 13 Git Sync, dashboards are organized into five standardized folders,
 
 Per-folder operational standards, variable contracts, upstream provenance, and backend guardrails live in each folder's native Grafana 13.4 `README.md`:
 
-- [**`core/README.md` — `Core Platform`**](core/README.md): **Authentik**, **CrowdSec**, **PostgreSQL 18**, **Speedtest Tracker**, **Technitium DNS**, **Traefik**, and **cAdvisor** (RED + Saturation & USE).
+- [**`core/README.md` — `Core Platform`**](core/README.md): **Authentik**, **CrowdSec**, **PostgreSQL 18**, **Speedtest Tracker**, **Technitium DNS**, **Traefik**, **cAdvisor**, and **Dockhand** (RED + Saturation & USE).
 - [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **OpenWrt**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
 - [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **RustFS S3** (OTLP → Mimir) and **qui / qBittorrent**.
 - [**`logs/README.md` — `Logs (Loki)`**](logs/README.md): **Security & Ingress Logs** (`trace_id` Derived Field) and **Platform & Host Logs** (`now-1h` LogQL guardrails).
