@@ -2,14 +2,14 @@
 
 [![CI: Validate Dashboards](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-dashboards.yml)
 [![Grafana](https://img.shields.io/badge/Grafana-13.4-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
-[![Dashboards](https://img.shields.io/badge/Dashboards-19%20Production-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
-[![Folders](https://img.shields.io/badge/Grafana%20Folders-6%20Managed-blue?style=for-the-badge)](#folder-layout--dashboard-inventory)
+[![Dashboards](https://img.shields.io/badge/Dashboards-23%20Managed-orange?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/grafana-dashboards)
+[![Folders](https://img.shields.io/badge/Grafana%20Folders-7%20Managed-blue?style=for-the-badge)](#folder-layout--dashboard-inventory)
 [![Metrics](https://img.shields.io/badge/Data%20Source-Grafana%20Mimir%203.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/mimir/)
 [![Logs](https://img.shields.io/badge/Logs-Grafana%20Loki%203.7-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/loki/)
 [![Traces](https://img.shields.io/badge/Traces-Grafana%20Tempo%203.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../compose/tempo/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../compose/authentik/)
 
-This directory contains the 19 Grafana dashboards for `205hlab`, stored as JSON manifests and synced into Grafana 13.4 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1`).
+This directory contains the 23 Grafana dashboards for `205hlab`, stored as JSON manifests and synced into Grafana 13.4 via **Git Sync** (`dashboard.grafana.app/v1`, `dashboard.grafana.app/v2`, and `folder.grafana.app/v1`).
 
 Each folder has a `_folder.json` manifest and a `README.md` that Grafana renders inline. CI ([`validate-dashboards.yml`](../.github/workflows/validate-dashboards.yml) / [`validate-dashboards.py`](../.github/scripts/validate-dashboards.py)) checks lowercase kebab-case filenames, `hlab-*` UIDs (`metadata.name`), shared crosshairs (`Crosshair` / `graphTooltip: 1`), approved tags (`metrics`/`logs`/`traces`, domain, source, maturity, and optional `svc:*`), and LGTM navigation links.
 
@@ -50,7 +50,10 @@ flowchart TD
             CoreD["PostgreSQL — Database Performance · RustFS — S3 Object Storage\ncAdvisor — Container Resources · Dockhand — GitOps & Container Management"]
         end
         subgraph F2["📁 Hardware & Infrastructure (hlab-folder-hardware)"]
-            HardD["Linux Host — System Resources · OpenZFS — Pools & ARC Storage\nAPC UPS — Power & Battery · PeaNUT — NUT UPS Telemetry"]
+            HardD["Linux Host — System Resources · OpenZFS — Pools & ARC Storage\nPeaNUT — NUT UPS Telemetry"]
+        end
+        subgraph F6["📁 Home Assistant (hlab-folder-hass)"]
+            HassD["Energy & Power · Climate & Environment · Device & Fleet Health\nOccupancy & Activity · APC UPS — Power & Battery (draft)"]
         end
         subgraph F3["📁 Self-Hosted Services (hlab-folder-saas)"]
             SaasD["qui — qBittorrent Transfer & Yield"]
@@ -75,6 +78,7 @@ flowchart TD
     Visualization --> F0
     Visualization --> F1
     Visualization --> F2
+    Visualization --> F6
     Visualization --> F3
     Visualization --> F4
     Visualization --> F5
@@ -84,7 +88,7 @@ flowchart TD
 
 ## Folder Layout & Dashboard Inventory
 
-Dashboards are grouped into six Grafana 13.4 Git Sync folders, each with an immutable `_folder.json` and an inline `README.md`: [**`network/`**](network/README.md), [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
+Dashboards are grouped into seven Grafana 13.4 Git Sync folders, each with an immutable `_folder.json` and an inline `README.md`: [**`network/`**](network/README.md), [**`core/`**](core/README.md), [**`hardware/`**](hardware/README.md), [**`home-assistant/`**](home-assistant/README.md), [**`saas/`**](saas/README.md), [**`logs/`**](logs/README.md), and [**`traces/`**](traces/README.md).
 
 | Folder (UI Title · `metadata.name`) | Standardized UI Title (`spec.title`) | File Path & `metadata.name` | Provenance | Telemetry Source | Bounded Tags |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -98,10 +102,14 @@ Dashboards are grouped into six Grafana 13.4 Git Sync folders, each with an immu
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **RustFS — S3 Object Storage** | [`core/rustfs-object-storage.json`](core/rustfs-object-storage.json)<br>`hlab-core-rustfs` | Community (ID `25751`) | RustFS OTLP → Mimir | `metrics`, `storage`, `community-tuned`, `production` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **cAdvisor — Container Resources** | [`core/cadvisor-containers.json`](core/cadvisor-containers.json)<br>`hlab-core-cadvisor` | Community (ID `19724`) | `cadvisor` (`:8080`) | `metrics`, `compute`, `community-tuned`, `production` |
 | [**`Core Platform`**](core/README.md)<br>`hlab-folder-core` | **Dockhand — GitOps & Container Management** | [`core/dockhand-dashboard.json`](core/dockhand-dashboard.json)<br>`hlab-core-dockhand` | Community (`BastienWolf`) | `dockhand` (`:3000`) | `metrics`, `compute`, `community-tuned`, `production` |
-| [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **APC UPS — Power & Battery** | [`hardware/apc-ups-power.json`](hardware/apc-ups-power.json)<br>`hlab-hw-apc-ups` | Custom (Homelab) | Home Assistant (`hass` job) | `metrics`, `hardware`, `power`, `custom`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **Linux Host — System Resources** | [`hardware/node-exporter-host.json`](hardware/node-exporter-host.json)<br>`hlab-hw-node-exporter` | Community (ID `1860`) | `node-exporter` (`:9100`) | `metrics`, `hardware`, `compute`, `community-tuned`, `production`, `svc:host` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **PeaNUT — NUT UPS Telemetry** | [`hardware/peanut-nut-ups.json`](hardware/peanut-nut-ups.json)<br>`hlab-hw-peanut-ups` | Community (`Grafana-for-PeaNUT`) | `peanut:8080/api/v1/metrics` | `metrics`, `hardware`, `power`, `community-tuned`, `production` |
 | [**`Hardware & Infrastructure`**](hardware/README.md)<br>`hlab-folder-hardware` | **OpenZFS — Pools & ARC Storage** | [`hardware/zfs-storage.json`](hardware/zfs-storage.json)<br>`hlab-hw-zfs` | Community (ID `24987`) | `zfs_exporter` + `smartctl` + `node` | `metrics`, `hardware`, `storage`, `community-tuned`, `production`, `svc:host` |
+| [**`Home Assistant`**](home-assistant/README.md)<br>`hlab-folder-hass` | **APC UPS — Power & Battery** | [`home-assistant/apc-ups-power.json`](home-assistant/apc-ups-power.json)<br>`hlab-hass-apc-ups` | Custom (Homelab) | Home Assistant (`hass` job) | `metrics`, `smarthome`, `power`, `custom`, `draft` |
+| [**`Home Assistant`**](home-assistant/README.md)<br>`hlab-folder-hass` | **Home Assistant — Energy & Power** | [`home-assistant/energy-power.json`](home-assistant/energy-power.json)<br>`hlab-hass-energy-power` | Custom (Universal) | Home Assistant (`hass` job) | `metrics`, `smarthome`, `power`, `custom`, `draft` |
+| [**`Home Assistant`**](home-assistant/README.md)<br>`hlab-folder-hass` | **Home Assistant — Climate & Environment** | [`home-assistant/climate-environment.json`](home-assistant/climate-environment.json)<br>`hlab-hass-climate-env` | Custom (Universal) | Home Assistant (`hass` job) | `metrics`, `smarthome`, `custom`, `draft` |
+| [**`Home Assistant`**](home-assistant/README.md)<br>`hlab-folder-hass` | **Home Assistant — Device & Fleet Health** | [`home-assistant/fleet-health.json`](home-assistant/fleet-health.json)<br>`hlab-hass-fleet-health` | Custom (Universal) | Home Assistant (`hass` job) | `metrics`, `smarthome`, `hardware`, `custom`, `draft` |
+| [**`Home Assistant`**](home-assistant/README.md)<br>`hlab-folder-hass` | **Home Assistant — Occupancy & Activity** | [`home-assistant/activity-occupancy.json`](home-assistant/activity-occupancy.json)<br>`hlab-hass-activity` | Custom (Universal) | Home Assistant (`hass` job) | `metrics`, `smarthome`, `security`, `custom`, `draft` |
 | [**`Self-Hosted Services`**](saas/README.md)<br>`hlab-folder-saas` | **qui — qBittorrent Transfer & Yield** | [`saas/qui-qbittorrent.json`](saas/qui-qbittorrent.json)<br>`hlab-saas-qui` | Community (ID `25141`) | `qui:9074/metrics` | `metrics`, `saas`, `community-tuned`, `production` |
 | [**`Logs (Loki)`**](logs/README.md)<br>`hlab-folder-logs` | **Loki — Security & Ingress Logs** | [`logs/loki-security-ingress.json`](logs/loki-security-ingress.json)<br>`hlab-logs-security-ingress` | Custom (Homelab) | Grafana Loki 3.7 | `logs`, `security`, `edge`, `custom`, `production`, `svc:traefik`, `svc:authentik` |
 | [**`Logs (Loki)`**](logs/README.md)<br>`hlab-folder-logs` | **Loki — Platform & Host Logs** | [`logs/loki-platform-host.json`](logs/loki-platform-host.json)<br>`hlab-logs-platform-host` | Custom (Homelab) | Grafana Loki 3.7 | `logs`, `hardware`, `compute`, `custom`, `production`, `svc:host` |
@@ -116,7 +124,8 @@ Per-folder notes, variables, upstream sources, and backend guardrails live in ea
 
 - [**`network/README.md` — `Network & Security`**](network/README.md): **Traefik**, **Authentik**, **CrowdSec**, **Technitium DNS**, **OpenWrt**, and **Speedtest Tracker** (RED + Saturation & USE).
 - [**`core/README.md` — `Core Platform`**](core/README.md): **PostgreSQL 18**, **RustFS S3** (OTLP → Mimir), **cAdvisor**, and **Dockhand** (USE methodology).
-- [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, **APC UPS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
+- [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
+- [**`home-assistant/README.md` — `Home Assistant`**](home-assistant/README.md): **Energy & Power**, **Climate & Environment**, **Device & Fleet Health**, **Occupancy & Activity**, and experimental **APC UPS** (universal auto-discovery, `draft` maturity).
 - [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **qui / qBittorrent**.
 - [**`logs/README.md` — `Logs (Loki)`**](logs/README.md): **Security & Ingress Logs** (`trace_id` Derived Field) and **Platform & Host Logs** (`now-1h` LogQL guardrails).
 - [**`traces/README.md` — `Traces (Tempo)`**](traces/README.md): **Traefik** and **Authentik** Distributed Traces (`metrics_generator` disabled, Alloy tail-sampling, span-only TraceQL).
@@ -128,7 +137,7 @@ Per-folder notes, variables, upstream sources, and backend guardrails live in ea
 Dashboards and folder docs deploy via **Grafana 13.4 Git Sync** (`Administration → General → Provisioning`). For manual import during offline recovery:
 
 1. Log into Grafana at `https://grafana.205hlab.com`.
-2. Ensure the six folders exist (`Network & Security`, `Core Platform`, `Hardware & Infrastructure`, `Self-Hosted Services`, `Logs (Loki)`, `Traces (Tempo)`).
+2. Ensure the seven folders exist (`Network & Security`, `Core Platform`, `Hardware & Infrastructure`, `Home Assistant`, `Self-Hosted Services`, `Logs (Loki)`, `Traces (Tempo)`).
 3. Click **New** > **Import** and upload the desired `.json` manifest (or extract its `.spec` if importing outside Git Sync), selecting **Prometheus (Mimir)** (`http://mimir:9009/prometheus`), **Loki** (`http://loki:3100`), or **Tempo** (`http://tempo:3200`).
 
 ---
