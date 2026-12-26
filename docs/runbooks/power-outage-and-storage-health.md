@@ -14,7 +14,7 @@ flowchart TD
     Grid["Utility AC Grid Power"] --> UPS["APC Back-UPS XS 950U\n(Battery Backup & Surge Protection)"]
     UPS -->|"USB HID Telemetry"| HAOS["ASUS X540SA (HAOS Appliance)\n+ Internal Laptop Battery Buffer\n• Zigbee Coordinator (SONOFF)\n• technitium-aux DNS Replica\n• NUT Server (apc-950va)"]
     UPS -.->|"Protected AC / Surge Domain"| Main["Fujitsu ESPRIMO P710 (Ubuntu Server LTS)\n• 240 GB OS SSD + 480 GB /srv SSD\n• 2x 4 TB Hitachi OpenZFS Mirror (BinPool)\n• NUT Client (upsmon)"]
-    HAOS -->|"Prometheus Metrics"| Grafana["Grafana: APC UPS — Power & Battery\ngrafana-dashboards/hardware/apc-ups-power.json"]
+    HAOS -->|"Prometheus Metrics"| Grafana["Grafana: APC UPS — Power & Battery\ngrafana-dashboards/home-assistant/apc-ups-power.json"]
     Main -->|"zfs_exporter & smartctl-exporter"| GrafanaZFS["Grafana: OpenZFS — Pools & ARC Storage\ngrafana-dashboards/hardware/zfs-storage.json"]
 ```
 
@@ -27,7 +27,7 @@ flowchart TD
 ## 🔌 Procedure 1: Grid Power Event Response & Automated NUT Graceful Shutdown
 
 ### 1. Real-Time UPS Telemetry (PeaNUT & Grafana)
-- Open **PeaNUT** (`https://nut.internal.205hlab.com`, [`compose/peanut/`](../../compose/peanut/)) for direct real-time `upsd` telemetry, raw `upsc` variable inspection, and instant UPS tests (`instcmds`), or Grafana **Hardware & Infrastructure -> APC UPS — Power & Battery** ([`apc-ups-power.json`](../../grafana-dashboards/hardware/apc-ups-power.json)) / **PeaNUT — NUT UPS Telemetry** ([`peanut-nut-ups.json`](../../grafana-dashboards/hardware/peanut-nut-ups.json)) for long-term historical trends:
+- Open **PeaNUT** (`https://nut.internal.205hlab.com`, [`compose/peanut/`](../../compose/peanut/)) for direct real-time `upsd` telemetry, raw `upsc` variable inspection, and instant UPS tests (`instcmds`), or Grafana **Home Assistant -> APC UPS — Power & Battery** ([`apc-ups-power.json`](../../grafana-dashboards/home-assistant/apc-ups-power.json)) / **Hardware & Infrastructure -> PeaNUT — NUT UPS Telemetry** ([`peanut-nut-ups.json`](../../grafana-dashboards/hardware/peanut-nut-ups.json)) for long-term historical trends:
   - Input line voltage (`V`)
   - UPS battery charge percentage (`%`) & estimated runtime remaining (`seconds` / `minutes`)
   - Real-time power load percentage (`%`)
@@ -160,4 +160,4 @@ docker exec -it postgres psql -U "$POSTGRES_USER" -d postgres -c \
 - [ ] `zpool status -v BinPool` reports **`ONLINE`** with `0` Read/Write/Checksum errors across both 4 TB Hitachi HDDs (and post-outage `zpool scrub BinPool` clean).
 - [ ] S.M.A.R.T. attributes healthy across all 4 SATA drives (`smartctl-exporter`).
 - [ ] PostgreSQL 18 `pg_stat_database` reports `checksum_failures = 0` across all tenant databases.
-- [ ] APC UPS battery recharging normally in [`grafana-dashboards/hardware/apc-ups-power.json`](../../grafana-dashboards/hardware/apc-ups-power.json).
+- [ ] APC UPS battery recharging normally in [`grafana-dashboards/home-assistant/apc-ups-power.json`](../../grafana-dashboards/home-assistant/apc-ups-power.json).

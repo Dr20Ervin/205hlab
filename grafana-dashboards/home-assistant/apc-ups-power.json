@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "hlab-hw-apc-ups"
+    "name": "hlab-hass-apc-ups"
   },
   "spec": {
     "annotations": [
@@ -2522,6 +2522,20 @@
         "includeVars": false,
         "keepTime": true,
         "tags": [
+          "smarthome"
+        ],
+        "targetBlank": false,
+        "title": "Home Assistant Peers",
+        "tooltip": "Switch to peer Home Assistant dashboards",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
+        "asDropdown": true,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
           "hardware"
         ],
         "targetBlank": false,
@@ -2547,10 +2561,10 @@
     "preload": false,
     "tags": [
       "metrics",
-      "hardware",
+      "smarthome",
       "power",
       "custom",
-      "production"
+      "draft"
     ],
     "timeSettings": {
       "timezone": "browser",
