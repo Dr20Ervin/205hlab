@@ -36,6 +36,7 @@ flowchart LR
 | [**RustFS — S3 Object Storage**](./rustfs-object-storage.json) | `hlab-core-rustfs` | Mimir (`prometheus`) | S3 capacity, bucket/object counts, API throughput, request latency (OTLP → Mimir) | `metrics`, `storage`, `community-tuned`, `production` |
 | [**cAdvisor — Container Resources**](./cadvisor-containers.json) | `hlab-core-cadvisor` | Mimir (`prometheus`) | CPU throttling, RSS/working set %, OOM/restarts, container blkio/net | `metrics`, `compute`, `community-tuned`, `production` |
 | [**Dockhand — GitOps & Container Management**](./dockhand-dashboard.json) | `hlab-core-dockhand` | Mimir (`prometheus`) | Online envs, container states/health, updates, Trivy vulnerabilities, Hawser agents, Node.js runtime | `metrics`, `compute`, `community-tuned`, `production` |
+| [**LGTM — Observability Pipeline**](./lgtm-observability.json) | `hlab-core-lgtm` | Mimir (`prometheus`) | Alloy/Mimir/Loki/Tempo/Grafana health, ingestion rates, drops/429s, RSS & CPU | `metrics`, `compute`, `custom`, `draft` |
 
 ## Dashboard Variables
 
