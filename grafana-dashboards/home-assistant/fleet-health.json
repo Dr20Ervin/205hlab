@@ -1471,8 +1471,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1507,8 +1506,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1543,8 +1541,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1579,8 +1576,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       }
     ]

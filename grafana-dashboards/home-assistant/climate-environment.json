@@ -1457,7 +1457,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_sensor_temperature_celsius{job=\"$job\", instance=\"$instance\"}, entity)",
+          "definition": "label_values(hass_sensor_temperature_celsius{job=\"$job\", instance=\"$instance\", entity!~\".*(processor|cpu|dew_point|frost_point|heat_index|humidex|simmer|outdoor).*\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Temperature Entities",
@@ -1472,7 +1472,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_sensor_temperature_celsius{job=\"$job\", instance=\"$instance\"}, entity)",
+              "query": "label_values(hass_sensor_temperature_celsius{job=\"$job\", instance=\"$instance\", entity!~\".*(processor|cpu|dew_point|frost_point|heat_index|humidex|simmer|outdoor).*\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
@@ -1481,8 +1481,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1493,7 +1492,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_sensor_humidity_percent{job=\"$job\", instance=\"$instance\"}, entity)",
+          "definition": "label_values(hass_sensor_humidity_percent{job=\"$job\", instance=\"$instance\", entity!~\".*mold.*\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Humidity Entities",
@@ -1508,7 +1507,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_sensor_humidity_percent{job=\"$job\", instance=\"$instance\"}, entity)",
+              "query": "label_values(hass_sensor_humidity_percent{job=\"$job\", instance=\"$instance\", entity!~\".*mold.*\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
@@ -1517,8 +1516,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1623,8 +1621,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1659,8 +1656,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       }
     ]

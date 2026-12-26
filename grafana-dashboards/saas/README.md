@@ -4,7 +4,7 @@
 
 ## Purpose & Scope
 
-This folder holds metrics dashboards for household self-hosted applications (currently **qui / qBittorrent**: [`qui-qbittorrent.json`](./qui-qbittorrent.json)). Core infrastructure storage (`RustFS S3`) lives in [`core/`](../core/).
+This folder holds metrics dashboards for self-hosted applications: **qui / qBittorrent** ([`qui-qbittorrent.json`](./qui-qbittorrent.json)), **Vikunja** ([`vikunja-tasks.json`](./vikunja-tasks.json)), and **Gotenberg 9** ([`gotenberg-pdf.json`](./gotenberg-pdf.json)). Core infrastructure storage (`RustFS S3`) lives in [`core/`](../core/).
 
 ### Backend & Exporter Notes
 
@@ -26,6 +26,8 @@ flowchart LR
 | Dashboard | UID (`metadata.name`) | Datasource | Key Metrics | Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | [**qui — qBittorrent Transfer & Yield**](./qui-qbittorrent.json) | `hlab-saas-qui` | Mimir (`prometheus`) | Active/seeding torrent counts, download/upload rates, ratio, session yield | `metrics`, `saas`, `community-tuned`, `production` |
+| [**Vikunja — Tasks & Runtime**](./vikunja-tasks.json) | `hlab-saas-vikunja` | Mimir (`prometheus`) | Tasks, projects, users, active users, files/attachments, Go runtime | `metrics`, `saas`, `custom`, `draft` |
+| [**Gotenberg — PDF Conversion**](./gotenberg-pdf.json) | `hlab-saas-gotenberg` | Mimir (`prometheus`) | Chromium/LibreOffice conversions, errors, queue depth, p95 duration, restarts | `metrics`, `saas`, `custom`, `draft` |
 
 ## Dashboard Variables
 

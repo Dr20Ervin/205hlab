@@ -1287,7 +1287,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(door|window|contact).*\"}, entity)",
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(door|window|contact).*\", entity!~\".*battery.*\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Contact Entities",
@@ -1302,7 +1302,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(door|window|contact).*\"}, entity)",
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(door|window|contact).*\", entity!~\".*battery.*\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
@@ -1311,8 +1311,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1323,7 +1322,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\"}, entity)",
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\", entity!~\".*battery.*\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Motion / Occupancy Entities",
@@ -1338,7 +1337,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\"}, entity)",
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\", entity!~\".*battery.*\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
@@ -1347,8 +1346,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1383,8 +1381,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       },
       {
@@ -1419,8 +1416,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "skipUrlSync": false,
-          "sort": "alphabeticalAsc",
-          "allValue": ".*"
+          "sort": "alphabeticalAsc"
         }
       }
     ]
