@@ -49,7 +49,7 @@ services:
     volumes:
       - timescale_data:/home/postgres/pgdata/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tracearr_app"]
+      test: ["CMD-SHELL", "pg_isready -U ${TRACEARR_DB_USER:-tracearr_app} -d ${TRACEARR_DB_NAME:-tracearr-main}"]
       interval: 10s
       timeout: 5s
       retries: 5
