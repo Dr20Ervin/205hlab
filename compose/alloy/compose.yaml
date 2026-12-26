@@ -19,6 +19,9 @@ services:
       - HASS_API_TOKEN=${HASS_API_TOKEN:?HASS_API_TOKEN Not defined}
       - HAOS_EXPORTER_USER=${HAOS_EXPORTER_USER:?HAOS_EXPORTER_USER Not defined}
       - HAOS_EXPORTER_PASSWORD=${HAOS_EXPORTER_PASSWORD:?HAOS_EXPORTER_PASSWORD Not defined}
+      - UPTIME_KUMA_API_KEY=${UPTIME_KUMA_API_KEY:?UPTIME_KUMA_API_KEY Not defined}
+      - AUX_KUMA_IP=${AUX_KUMA_IP:?AUX_KUMA_IP Not defined}
+      - AUX_KUMA_API_KEY=${AUX_KUMA_API_KEY:?AUX_KUMA_API_KEY Not defined}
     deploy:
       resources:
         limits:

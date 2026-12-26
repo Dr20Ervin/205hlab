@@ -63,6 +63,9 @@ jobs:
             -e HASS_API_TOKEN=ci-dummy-hass-token \
             -e HAOS_EXPORTER_USER=ci-dummy-user \
             -e HAOS_EXPORTER_PASSWORD=ci-dummy-password \
+            -e UPTIME_KUMA_API_KEY=ci-dummy-uptime-kuma-key \
+            -e AUX_KUMA_IP=127.0.0.1:3001 \
+            -e AUX_KUMA_API_KEY=ci-dummy-aux-kuma-key \
             -v "${{ github.workspace }}/compose/alloy/config:/etc/alloy/alloy.d:ro" \
             "${{ steps.alloy-image.outputs.image }}" \
             validate /etc/alloy/alloy.d/

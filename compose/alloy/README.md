@@ -98,7 +98,7 @@ Ensure [`compose/loki`](../loki/README.md), [`compose/mimir`](../mimir/README.md
 - `TZ=UTC`
 - `ALLOY_CONFIG_DIR=/srv/config/alloy`
 - `TRAEFIK_LOGS_DIR=/srv/logs/traefik`
-- `DOCKHAND_API_KEY`, `HASS_API_TOKEN`, `HAOS_EXPORTER_USER`, `HAOS_EXPORTER_PASSWORD` *(encrypted in Dockhand vault)*
+- `DOCKHAND_API_KEY`, `HASS_API_TOKEN`, `HAOS_EXPORTER_USER`, `HAOS_EXPORTER_PASSWORD`, `UPTIME_KUMA_API_KEY`, `AUX_KUMA_IP`, `AUX_KUMA_API_KEY` *(encrypted in Dockhand vault)*
 
 ### Step 4 — Verify Readiness & Component Graph
 
@@ -148,4 +148,7 @@ topk(10, sum by (RouterName) (rate({job="traefik"} | json [15m])))
 | `DOCKHAND_API_KEY` | Bearer token for scraping `dockhand:3000/metrics` | *(Dockhand vault secret)* |
 | `HASS_API_TOKEN` | Long-lived Bearer token for Home Assistant `/api/prometheus` | *(Dockhand vault secret)* |
 | `HAOS_EXPORTER_USER` | Basic-auth username for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
+| `UPTIME_KUMA_API_KEY` | API key (Basic-auth password, empty username) for `uptime-kuma:3001/metrics` | *(Dockhand vault secret)* |
+| `AUX_KUMA_IP` | Host and port (`host:port`) for auxiliary HAOS Uptime Kuma | `x540sa.mngt.205hlab.com:3001` |
+| `AUX_KUMA_API_KEY` | API key (Basic-auth password, empty username) for auxiliary Uptime Kuma `/metrics` | *(Dockhand vault secret)* |
 | `HAOS_EXPORTER_PASSWORD` | Basic-auth password for `x540sa.mngt.205hlab.com:9100` | *(Dockhand vault secret)* |
