@@ -46,9 +46,11 @@ services:
       - dockhand.tags=saas:grape:container, wan:red:globe
 
   metakavita:
-    image: ghcr.io/raukorim-bot/metakavita:latest
+    image: ghcr.io/raukorim-bot/metakavita:1.7.4
     restart: unless-stopped
     container_name: metakavita
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       kavita:
         condition: service_healthy
