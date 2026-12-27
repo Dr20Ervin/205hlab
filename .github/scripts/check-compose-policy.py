@@ -34,6 +34,7 @@ ALLOW_LATEST_IMAGE: dict[tuple[str, str], str] = {
     ("jelly", "jellyfin"): "Tracked baseline: rolling :latest tag",
     ("jelly", "seerr"): "Tracked baseline: rolling :latest tag",
     ("kavita", "kavita"): "Tracked baseline: rolling :latest tag",
+    ("kavita", "metakavita"): "Intentional exception: non-critical companion using rolling :latest tag",
     ("mealie", "mealie"): "Tracked baseline: rolling :latest tag",
     ("network-mon", "speedtest-tracker"): "Tracked baseline: rolling :latest tag",
     ("network-mon", "openspeedtest"): "Tracked baseline: rolling :latest tag",
