@@ -46,7 +46,7 @@ services:
       - dockhand.tags=saas:grape:container, wan:red:globe
 
   metakavita:
-    image: ghcr.io/raukorim-bot/metakavita:1.7.4
+    image: ghcr.io/raukorim-bot/metakavita:latest
     restart: unless-stopped
     container_name: metakavita
     security_opt:
