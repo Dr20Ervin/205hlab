@@ -233,7 +233,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "100 * hass_sensor_power_w{job=\"$job\", instance=\"$instance\", entity=\"$baseline_power\"} / clamp_min(hass_sensor_power_w{job=\"$job\", instance=\"$instance\", entity=\"$total_power\"}, 0.001)",
+                        "expr": "100 * sum(hass_sensor_power_w{job=\"$job\", instance=\"$instance\", entity=\"$baseline_power\"}) / clamp_min(sum(hass_sensor_power_w{job=\"$job\", instance=\"$instance\", entity=\"$total_power\"}), 0.001)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -325,7 +325,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(increase(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity=~\"$energy_entity\"}[24h])) * $kwh_cost",
+                        "expr": "increase(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity=\"$total_energy\"}[24h]) * $kwh_cost",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -341,7 +341,7 @@
               "transformations": []
             }
           },
-          "description": "Estimated 24h electricity cost across selected energy sensors using Cost per kWh.",
+          "description": "Estimated 24h electricity cost for the selected Total Energy sensor using Cost per kWh.",
           "id": 4,
           "links": [],
           "title": "Est. 24h Energy Cost ($currency)",
@@ -775,7 +775,8 @@
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{friendly_name}}",
-                        "range": true
+                        "range": true,
+                        "interval": "1h"
                       },
                       "version": "v0"
                     },
@@ -1368,7 +1369,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\"}, entity)",
+          "definition": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity!~\".*_(daily|weekly|monthly)\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Energy Entities",
@@ -1383,7 +1384,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\"}, entity)",
+              "query": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity!~\".*_(daily|weekly|monthly)\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
@@ -1454,6 +1455,41 @@
             "spec": {
               "qryType": 1,
               "query": "label_values(hass_sensor_power_w{job=\"$job\", instance=\"$instance\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity!~\".*_(daily|weekly|monthly)\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Total Energy Sensor",
+          "multi": false,
+          "name": "total_energy",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_sensor_energy_kwh{job=\"$job\", instance=\"$instance\", entity!~\".*_(daily|weekly|monthly)\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"

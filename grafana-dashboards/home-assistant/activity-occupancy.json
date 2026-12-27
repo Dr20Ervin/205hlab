@@ -336,7 +336,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "palette-classic"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -353,18 +353,27 @@
                   "mappings": [
                     {
                       "options": {
-                        "0": {
+                        "from": 0,
+                        "result": {
                           "color": "green",
                           "index": 0,
                           "text": "Closed"
                         },
-                        "1": {
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
                           "color": "orange",
                           "index": 1,
                           "text": "Open"
-                        }
+                        },
+                        "to": 1
                       },
-                      "type": "value"
+                      "type": "range"
                     }
                   ],
                   "thresholds": {
@@ -450,7 +459,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "palette-classic"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -467,18 +476,27 @@
                   "mappings": [
                     {
                       "options": {
-                        "0": {
+                        "from": 0,
+                        "result": {
                           "color": "dark-blue",
                           "index": 0,
                           "text": "Clear"
                         },
-                        "1": {
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
                           "color": "purple",
                           "index": 1,
                           "text": "Detected"
-                        }
+                        },
+                        "to": 1
                       },
-                      "type": "value"
+                      "type": "range"
                     }
                   ],
                   "thresholds": {
@@ -731,7 +749,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "hass_light_state{job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"}",
+                        "expr": "({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"} > bool 0)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "Light: {{friendly_name}}",
@@ -781,7 +799,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "palette-classic"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -798,18 +816,27 @@
                   "mappings": [
                     {
                       "options": {
-                        "0": {
+                        "from": 0,
+                        "result": {
                           "color": "dark-blue",
                           "index": 0,
                           "text": "Off"
                         },
-                        "1": {
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
                           "color": "yellow",
                           "index": 1,
                           "text": "On"
-                        }
+                        },
+                        "to": 1
                       },
-                      "type": "value"
+                      "type": "range"
                     }
                   ],
                   "thresholds": {
@@ -868,15 +895,38 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sort_desc(avg_over_time(hass_light_state{job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"}[$__range]) * 100)",
+                        "expr": "sort_desc(avg_over_time(clamp_max({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"}, 1)[$__range:1m]) * 100)",
                         "format": "time_series",
                         "instant": true,
-                        "legendFormat": "{{friendly_name}}",
+                        "legendFormat": "Light: {{friendly_name}}",
                         "range": false
                       },
                       "version": "v0"
                     },
                     "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(avg_over_time(hass_switch_state{job=\"$job\", instance=\"$instance\", entity=~\"$switch_entity\"}[$__range]) * 100)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Switch: {{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
                   }
                 }
               ],
@@ -884,10 +934,10 @@
               "transformations": []
             }
           },
-          "description": "Percentage of the selected time range each light remained on.",
+          "description": "Percentage of the selected time range each light or switch remained on.",
           "id": 9,
           "links": [],
-          "title": "Light On-Time % (Selected Range)",
+          "title": "Lights & Switches On-Time % (Selected Range)",
           "vizConfig": {
             "group": "bargauge",
             "kind": "VizConfig",
@@ -1357,7 +1407,7 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_light_state{job=\"$job\", instance=\"$instance\"}, entity)",
+          "definition": "label_values({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Light Entities",
@@ -1372,7 +1422,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_light_state{job=\"$job\", instance=\"$instance\"}, entity)",
+              "query": "label_values({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"

@@ -2606,7 +2606,7 @@
             "version": "v0",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_fan_is_oscillating,instance)",
+              "query": "label_values(hass_entity_available,instance)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "labels": {
@@ -2616,7 +2616,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "sort": "alphabeticalDesc",
-          "definition": "label_values(hass_fan_is_oscillating,instance)",
+          "definition": "label_values(hass_entity_available,instance)",
           "options": [],
           "multi": false,
           "includeAll": false,

@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "query": {
             "datasource": {
               "name": "-- Grafana --"
@@ -78,17 +78,17 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "blue",
-                        "value": 0
+                        "value": 0,
+                        "color": "blue"
                       }
                     ]
                   },
-                  "unit": "short"
+                  "unit": "short",
+                  "decimals": 0
                 },
                 "overrides": []
               },
@@ -108,126 +108,6 @@
                 "showPercentChange": false,
                 "textMode": "auto",
                 "wideLayout": true
-              }
-            },
-            "version": "13.4.0"
-          }
-        }
-      },
-      "panel-10": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "{__name__=~\"hass_sensor_.*\", job=\"$job\", instance=\"$instance\", entity=~\".*system_monitor.*\"}",
-                        "format": "time_series",
-                        "instant": false,
-                        "legendFormat": "{{friendly_name}} ({{__name__}})",
-                        "range": true
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "All system_monitor metrics exported by Home Assistant OS.",
-          "id": 10,
-          "links": [],
-          "title": "HAOS System Monitor Metrics",
-          "vizConfig": {
-            "group": "timeseries",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 5,
-                    "gradientMode": "opacity",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1.5,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "auto",
-                    "showValues": false,
-                    "spanNulls": true,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  "unit": "none"
-                },
-                "overrides": []
-              },
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
               }
             },
             "version": "13.0.1"
@@ -282,25 +162,25 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "value": 0,
+                        "color": "green"
                       },
                       {
-                        "color": "orange",
-                        "value": 1
+                        "value": 1,
+                        "color": "orange"
                       },
                       {
-                        "color": "red",
-                        "value": 5
+                        "value": 5,
+                        "color": "red"
                       }
                     ]
                   },
-                  "unit": "short"
+                  "unit": "short",
+                  "decimals": 0
                 },
                 "overrides": []
               },
@@ -322,7 +202,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -374,25 +254,25 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
-                        "value": 0
+                        "value": 0,
+                        "color": "red"
                       },
                       {
-                        "color": "orange",
-                        "value": 20
+                        "value": 20,
+                        "color": "orange"
                       },
                       {
-                        "color": "green",
-                        "value": 40
+                        "value": 40,
+                        "color": "green"
                       }
                     ]
                   },
-                  "unit": "percent"
+                  "unit": "percent",
+                  "decimals": 0
                 },
                 "overrides": []
               },
@@ -414,7 +294,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -466,25 +346,25 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "decimals": 1,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "value": 0,
+                        "color": "green"
                       },
                       {
-                        "color": "orange",
-                        "value": 65
+                        "value": 65,
+                        "color": "orange"
                       },
                       {
-                        "color": "red",
-                        "value": 80
+                        "value": 80,
+                        "color": "red"
                       }
                     ]
                   },
-                  "unit": "celsius"
+                  "unit": "celsius",
+                  "decimals": 1
                 },
                 "overrides": []
               },
@@ -506,7 +386,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -558,26 +438,26 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "max": 100,
-                  "min": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
-                        "value": 0
+                        "value": 0,
+                        "color": "red"
                       },
                       {
-                        "color": "orange",
-                        "value": 20
+                        "value": 20,
+                        "color": "orange"
                       },
                       {
-                        "color": "green",
-                        "value": 40
+                        "value": 40,
+                        "color": "green"
                       }
                     ]
                   },
-                  "unit": "percent"
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
@@ -603,11 +483,10 @@
                 },
                 "showUnfilled": true,
                 "sizing": "auto",
-                "textMode": "auto",
                 "valueMode": "color"
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -697,8 +576,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "value": 0,
+                        "color": "green"
                       }
                     ]
                   },
@@ -727,7 +606,7 @@
                 }
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -817,12 +696,12 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
-                        "value": 0
+                        "value": 0,
+                        "color": "red"
                       },
                       {
-                        "color": "green",
-                        "value": 2850
+                        "value": 2850,
+                        "color": "green"
                       }
                     ]
                   },
@@ -851,7 +730,7 @@
                 }
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -893,7 +772,7 @@
           "description": "Timeline of connectivity, restart-required, low-battery, and problem binary sensors.",
           "id": 8,
           "links": [],
-          "title": "Bridge, Connectivity \u0026 Problem Status",
+          "title": "Bridge, Connectivity & Problem Status",
           "vizConfig": {
             "group": "state-timeline",
             "kind": "VizConfig",
@@ -901,7 +780,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "palette-classic"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -918,30 +797,39 @@
                   "mappings": [
                     {
                       "options": {
-                        "0": {
+                        "from": 0,
+                        "result": {
                           "color": "dark-blue",
                           "index": 0,
                           "text": "Off / Down"
                         },
-                        "1": {
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
                           "color": "orange",
                           "index": 1,
                           "text": "On / Active"
-                        }
+                        },
+                        "to": 1
                       },
-                      "type": "value"
+                      "type": "range"
                     }
                   ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-blue",
-                        "value": 0
+                        "value": 0,
+                        "color": "dark-blue"
                       },
                       {
-                        "color": "orange",
-                        "value": 1
+                        "value": 1,
+                        "color": "orange"
                       }
                     ]
                   }
@@ -965,7 +853,7 @@
                 }
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
           }
         }
       },
@@ -1055,16 +943,16 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
-                        "value": 0
+                        "value": -100,
+                        "color": "red"
                       },
                       {
-                        "color": "orange",
-                        "value": -75
+                        "value": -75,
+                        "color": "orange"
                       },
                       {
-                        "color": "green",
-                        "value": -65
+                        "value": -65,
+                        "color": "green"
                       }
                     ]
                   },
@@ -1093,7 +981,247 @@
                 }
               }
             },
-            "version": "13.4.0"
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "{__name__=~\"hass_sensor_(battery|unit)_percent\", job=\"$job\", instance=\"$instance\", entity=~\".*system_monitor.*\"}",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Percentage-based system_monitor metrics (CPU, memory, disk, battery) exported by Home Assistant OS.",
+          "id": 10,
+          "links": [],
+          "title": "HAOS Utilization & Battery (%)",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 5,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1.5,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "{__name__=~\"hass_sensor_data_rate_.*\", job=\"$job\", instance=\"$instance\", entity=~\".*system_monitor.*\"}",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Network throughput metrics exported by system_monitor on Home Assistant OS.",
+          "id": 11,
+          "links": [],
+          "title": "HAOS Network Throughput (Mbit/s)",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 5,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1.5,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "unit": "Mbits"
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            "version": "13.0.1"
           }
         }
       }
@@ -1218,7 +1346,7 @@
                   ]
                 }
               },
-              "title": "Battery Fleet \u0026 Coin-Cell Voltage"
+              "title": "Battery Fleet & Coin-Cell Voltage"
             }
           },
           {
@@ -1236,7 +1364,7 @@
                           "kind": "ElementReference",
                           "name": "panel-8"
                         },
-                        "height": 22,
+                        "height": 9,
                         "width": 14,
                         "x": 0,
                         "y": 0
@@ -1258,7 +1386,7 @@
                   ]
                 }
               },
-              "title": "Connectivity, Signal \u0026 Bridge Status"
+              "title": "Connectivity, Signal & Bridge Status"
             }
           },
           {
@@ -1277,8 +1405,21 @@
                           "name": "panel-10"
                         },
                         "height": 9,
-                        "width": 24,
+                        "width": 12,
                         "x": 0,
+                        "y": 0
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
+                        },
+                        "height": 9,
+                        "width": 12,
+                        "x": 12,
                         "y": 0
                       }
                     }
@@ -1348,7 +1489,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Home Assistant — Device \u0026 Fleet Health",
+    "title": "Home Assistant — Device & Fleet Health",
     "variables": [
       {
         "kind": "DatasourceVariable",
@@ -1443,7 +1584,6 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "allValue": ".*",
           "allowCustomValue": true,
           "current": {
             "text": "All",
@@ -1479,7 +1619,6 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "allValue": ".*",
           "allowCustomValue": true,
           "current": {
             "text": "All",
@@ -1515,7 +1654,6 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "allValue": ".*",
           "allowCustomValue": true,
           "current": {
             "text": "All",
@@ -1551,7 +1689,6 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "allValue": ".*",
           "allowCustomValue": true,
           "current": {
             "text": "All",
