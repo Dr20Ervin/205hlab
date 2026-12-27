@@ -504,10 +504,16 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "group": "merge",
+                  "group": "reduce",
                   "kind": "Transformation",
                   "spec": {
-                    "options": {}
+                    "options": {
+                      "includeTimeField": false,
+                      "mode": "reduceFields",
+                      "reducers": [
+                        "lastNotNull"
+                      ]
+                    }
                   }
                 }
               ]
@@ -524,10 +530,10 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "continuous-BlYlRd"
+                    "mode": "thresholds"
                   },
                   "decimals": 1,
-                  "max": 60,
+                  "max": 100,
                   "min": 0,
                   "thresholds": {
                     "mode": "absolute",
@@ -537,20 +543,40 @@
                         "color": "#1E3A8A"
                       },
                       {
+                        "value": 2,
+                        "color": "#1D4ED8"
+                      },
+                      {
+                        "value": 5,
+                        "color": "#0284C7"
+                      },
+                      {
                         "value": 10,
-                        "color": "#0EA5E9"
+                        "color": "#06B6D4"
                       },
                       {
-                        "value": 30,
-                        "color": "#FACC15"
+                        "value": 18,
+                        "color": "#22C55E"
                       },
                       {
-                        "value": 60,
+                        "value": 25,
+                        "color": "#84CC16"
+                      },
+                      {
+                        "value": 35,
+                        "color": "#EAB308"
+                      },
+                      {
+                        "value": 45,
                         "color": "#F97316"
                       },
                       {
-                        "value": 80,
-                        "color": "#DC2626"
+                        "value": 55,
+                        "color": "#EF4444"
+                      },
+                      {
+                        "value": 70,
+                        "color": "#B91C1C"
                       }
                     ]
                   },
@@ -1814,7 +1840,7 @@
               "transformations": []
             }
           },
-          "description": "Percentage of the selected time range each room reported presence (thermal Blue → Yellow → Red spectrum).",
+          "description": "Percentage of the selected time range each room reported presence (thermal Blue → Cyan → Green → Yellow → Orange → Red spectrum).",
           "id": 11,
           "links": [],
           "title": "Room Occupancy % (Selected Range)",
@@ -1825,7 +1851,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "continuous-BlYlRd"
+                    "mode": "thresholds"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1835,25 +1861,46 @@
                         "color": "#1E3A8A"
                       },
                       {
+                        "value": 2,
+                        "color": "#1D4ED8"
+                      },
+                      {
+                        "value": 5,
+                        "color": "#0284C7"
+                      },
+                      {
                         "value": 10,
-                        "color": "#0EA5E9"
+                        "color": "#06B6D4"
                       },
                       {
-                        "value": 30,
-                        "color": "#FACC15"
+                        "value": 18,
+                        "color": "#22C55E"
                       },
                       {
-                        "value": 60,
+                        "value": 25,
+                        "color": "#84CC16"
+                      },
+                      {
+                        "value": 35,
+                        "color": "#EAB308"
+                      },
+                      {
+                        "value": 45,
                         "color": "#F97316"
                       },
                       {
-                        "value": 80,
-                        "color": "#DC2626"
+                        "value": 55,
+                        "color": "#EF4444"
+                      },
+                      {
+                        "value": 70,
+                        "color": "#B91C1C"
                       }
                     ]
                   },
                   "unit": "percent",
-                  "min": 0
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
