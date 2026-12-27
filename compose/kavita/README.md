@@ -5,11 +5,13 @@
 [![Storage](https://img.shields.io/badge/Storage-OpenZFS%20Pool-005C8A?style=for-the-badge)](https://openzfs.github.io/openzfs-docs/)
 [![Reverse Proxy](https://img.shields.io/badge/Ingress-Traefik%20v3-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)
 
-> **Ingress URL:** `https://kavita.205hlab.com`  
-> **Upstream Project:** [Kareadita/Kavita](https://github.com/Kareadita/Kavita)  
+> **Ingress URL:** `https://kavita.205hlab.com` (MetaKavita internal UI: `https://metakavita.internal.205hlab.com`)
+> **Upstream Project:** [Kareadita/Kavita](https://github.com/Kareadita/Kavita) · [MetaKavita](https://github.com/raukorim-bot/MetaKavita)
 > **Category:** Media & Reading
 
 Kavita is a fast, responsive self-hosted digital library and reader designed for manga, comics, books (EPUB/PDF), and magazines. It provides a browser-based reading experience, OPDS feed support for external e-readers (such as Tachiyomi, Mihon, and Moon+ Reader), progress tracking, and collection management. In this homelab, Kavita serves curated media directly from read-only OpenZFS datasets and integrates natively with Authentik OpenID Connect (OIDC).
+
+MetaKavita runs alongside Kavita as an internal metadata management WebGUI (protected behind Authentik ForwardAuth on `internal.205hlab.com`) that scrapes manga/comic/book metadata (including AniList characters, writers/staff, genres, tags, and covers) and pushes it to Kavita over the internal Docker network.
 
 ---
 
@@ -25,10 +27,14 @@ Kavita is a fast, responsive self-hosted digital library and reader designed for
 [ Kavita Server (:5000) ]
    ├── OIDC Authority ──► Authentik Server (https://authentik.205hlab.com)
    ├── Configuration State ──► Named Volume: kavita_config (/config)
-   └── Media Libraries (Read-Only)
-        ├── eBooks ──► ${MEDIA_DIR}/books/ebooks (/data/ebooks:ro)
-        ├── Comics ──► ${MEDIA_DIR}/books/comics (/data/comics:ro)
-        └── Manga  ──► ${MEDIA_DIR}/books/manga  (/data/manga:ro)
+   ├── Media Libraries (Read-Only)
+   │    ├── eBooks ──► ${MEDIA_DIR}/books/ebooks (/data/ebooks:ro)
+   │    ├── Comics ──► ${MEDIA_DIR}/books/comics (/data/comics:ro)
+   │    └── Manga  ──► ${MEDIA_DIR}/books/manga  (/data/manga:ro)
+   └── Metadata Companion ──► [ MetaKavita (:5010) ]
+        ├── Internal API ──► http://kavita:5000
+        ├── Scrapers ──► AniList (default #1), MangaBaka, Kitsu
+        └── State & Cache ──► Named Volume: metakavita_data (/app/data)
 ```
 
 - **Networks:**
@@ -74,6 +80,13 @@ Once Kavita is deployed:
    - **Require Verified Emails:** Disable
 4. Save and restart Kavita.
 
+### 4. MetaKavita DNS & Authentik Proxy Provider (ForwardAuth)
+MetaKavita does not have native OIDC and is exposed as an internal management WebGUI behind `authentik@docker`:
+1. **Technitium DNS (`internal.205hlab.com`):** Add a record for `metakavita.internal.205hlab.com` pointing to your Traefik host.
+2. **Authentik (`https://authentik.205hlab.com`):** Create a **Proxy Provider** (`Forward auth (single application)`) with:
+   - **External Host:** `https://metakavita.internal.205hlab.com`
+3. Bind the provider to a MetaKavita application and assign your authorized group/users (and ensure the Authentik embedded outpost includes it).
+
 ---
 
 ## Environment Configuration
@@ -84,6 +97,12 @@ Once Kavita is deployed:
 | `TZ` | Container timezone | `UTC` |
 | `PUID` / `PGID` | Non-root permissions mapping | `1000` / `1000` |
 | `MEDIA_DIR` | Host base path for media storage | `/srv/media` (or ZFS pool mount) |
+| `KAVITA_API_KEY` | Optional Kavita API key for MetaKavita (can also be set in the MetaKavita Web UI) | `` (empty) |
+| `METAKAVITA_UI_LANG` | MetaKavita Web UI language | `en` |
+| `METAKAVITA_TARGET_LANG` | Target metadata language for MetaKavita | `EN` |
+| `METAKAVITA_PROVIDER_1` | Primary manga metadata provider | `ANILIST` |
+| `METAKAVITA_PROVIDER_2` | Secondary manga metadata provider | `MANGABAKA` |
+| `METAKAVITA_PROVIDER_3` | Tertiary manga metadata provider | `KITSU` |
 
 ---
 
@@ -111,17 +130,26 @@ Once Kavita is deployed:
    - Complete initial admin registration.
    - Go to **Server Settings** > **OpenID Connect** and paste the Authentik credentials.
    - Go to **Libraries** and add library paths: `/data/ebooks`, `/data/comics`, and `/data/manga`.
+   - Generate a Kavita API key under **User Settings** > **3rd Party Clients** for MetaKavita.
+
+4. **Configure MetaKavita**:
+   - Navigate to `https://metakavita.internal.205hlab.com` (via Authentik ForwardAuth) and create the initial admin account.
+   - Paste your Kavita API key if you did not set `KAVITA_API_KEY` in `.env` (Kavita URL is preconfigured as `http://kavita:5000`).
+   - Verify **AniList** is set as `PROVIDER_1` (default via `METAKAVITA_PROVIDER_1=ANILIST`) and enable **Auto-Sync** (`auto` mode, `scan` or `interval` trigger) so newly added manga automatically scrapes characters, writers/staff, genres, tags, and covers.
 
 ---
 
 ## Backup & Data Persistence
 
 - **Metadata & Progress**: Book metadata, bookmarks, reading progress, and local SQLite data are stored in named volume `kavita_config` (`/config`).
+- **MetaKavita Data**: Config, cache database, logs, and custom scrapers are stored in named volume `metakavita_data` (`/app/data`).
 - **Media Files**: Actual EPUB, CBZ, CBR, and PDF files reside safely on the host's OpenZFS pool (`${MEDIA_DIR}/books/`).
 
 ---
 
 ## Healthcheck & Monitoring
 
-- **Container Health**: Built-in HTTP health probe querying `http://localhost:5000/api/Health` every 30s.
-- **Ingress Telemetry**: Traefik metrics track request counts and response latency on port `:5000`.
+- **Container Health**:
+  - Kavita: HTTP probe querying `http://localhost:5000/api/Health` every 30s.
+  - MetaKavita: Python `http.client` probe querying `http://127.0.0.1:5010/healthz` every 30s.
+- **Ingress Telemetry**: Traefik metrics track request counts and response latency on ports `:5000` (Kavita) and `:5010` (MetaKavita).

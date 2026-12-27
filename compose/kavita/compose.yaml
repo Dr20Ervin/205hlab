@@ -45,6 +45,61 @@ services:
       - dockhand.url=[Kavita](https://kavita.${FQDN:?FQDN Not defined})
       - dockhand.tags=saas:grape:container, wan:red:globe
 
+  metakavita:
+    image: ghcr.io/raukorim-bot/metakavita:latest
+    restart: unless-stopped
+    container_name: metakavita
+    depends_on:
+      kavita:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-UTC}
+      - TRUSTED_PROXY_COUNT=1
+      - KAVITA_URL=http://kavita:5000
+      - KAVITA_EXTERNAL_URL=https://kavita.${FQDN:?FQDN Not defined}
+      - KAVITA_API_KEY=${KAVITA_API_KEY:-}
+      - UI_LANG=${METAKAVITA_UI_LANG:-en}
+      - TARGET_LANG=${METAKAVITA_TARGET_LANG:-EN}
+      - PROVIDER_1=${METAKAVITA_PROVIDER_1:-ANILIST}
+      - PROVIDER_2=${METAKAVITA_PROVIDER_2:-MANGABAKA}
+      - PROVIDER_3=${METAKAVITA_PROVIDER_3:-KITSU}
+    networks:
+      - traefik_network
+    volumes:
+      - metakavita_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client,sys; c=http.client.HTTPConnection('127.0.0.1',5010,timeout=4); c.request('GET','/healthz'); sys.exit(0 if c.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+    # Loki logging
+      - loki.enable=warn
+    # Traefik labels
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.services.metakavita_web.loadBalancer.server.port=5010
+      - traefik.http.routers.metakavita_http.service=metakavita_web
+      - traefik.http.routers.metakavita_http.rule=Host(`metakavita.internal.${FQDN}`)
+      - traefik.http.routers.metakavita_http.entrypoints=web
+      - traefik.http.routers.metakavita_https.service=metakavita_web
+      - traefik.http.routers.metakavita_https.rule=Host(`metakavita.internal.${FQDN}`)
+      - traefik.http.routers.metakavita_https.entrypoints=websecure
+      - traefik.http.routers.metakavita_https.tls=true
+      - traefik.http.routers.metakavita_https.tls.certresolver=cloudflare
+      - traefik.http.routers.metakavita_https.middlewares=authentik@docker
+    # Dockhand labels (remove if not using Dockhand)
+      - dockhand.url=[MetaKavita](https://metakavita.internal.${FQDN:?FQDN Not defined})
+      - dockhand.tags=saas:grape:container, internal:amber:home
+
 networks:
   traefik_network:
     external: true
@@ -52,4 +107,7 @@ networks:
 volumes:
   kavita_config:
     name: kavita_config
+    driver: local
+  metakavita_data:
+    name: metakavita_data
     driver: local
