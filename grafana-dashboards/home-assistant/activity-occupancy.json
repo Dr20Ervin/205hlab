@@ -13,7 +13,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations & Alerts",
+          "name": "Annotations \u0026 Alerts",
           "query": {
             "datasource": {
               "name": "-- Grafana --"
@@ -27,7 +27,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Universal Home Assistant activity telemetry: 5-room Canvas occupancy heatmap, room presence & motion timelines, door/window cycles, and optional lights/switches on-time (Mimir 3.2).",
+    "description": "Universal Home Assistant activity telemetry: 5-room Canvas occupancy heatmap, room presence \u0026 motion timelines, door/window cycles, and optional lights/switches on-time (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -78,21 +78,21 @@
                   "color": {
                     "mode": "thresholds"
                   },
+                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "green"
+                        "color": "green",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "orange"
+                        "color": "orange",
+                        "value": 1
                       }
                     ]
                   },
-                  "unit": "short",
-                  "decimals": 0
+                  "unit": "short"
                 },
                 "overrides": []
               },
@@ -112,6 +112,500 @@
                 "showPercentChange": false,
                 "textMode": "auto",
                 "wideLayout": true
+              }
+            },
+            "version": "13.4.0"
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(round(changes(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$motion_entity\"}[24h]) / 2))",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Daily trigger count per motion sensor (motion sensors only).",
+          "id": 10,
+          "links": [],
+          "title": "24h Motion Triggers",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": 0
+                      },
+                      {
+                        "color": "purple",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.4.0"
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$presence_entity\"}[$__range]) * 100)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Percentage of the selected time range each room reported presence (thermal Blue → Cyan → Green → Yellow → Orange → Red spectrum).",
+          "id": 11,
+          "links": [],
+          "title": "Room Occupancy % (Selected Range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "max": 100,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#1E3A8A",
+                        "value": 0
+                      },
+                      {
+                        "color": "#1D4ED8",
+                        "value": 2
+                      },
+                      {
+                        "color": "#0284C7",
+                        "value": 5
+                      },
+                      {
+                        "color": "#06B6D4",
+                        "value": 10
+                      },
+                      {
+                        "color": "#22C55E",
+                        "value": 18
+                      },
+                      {
+                        "color": "#84CC16",
+                        "value": 25
+                      },
+                      {
+                        "color": "#EAB308",
+                        "value": 35
+                      },
+                      {
+                        "color": "#F97316",
+                        "value": 45
+                      },
+                      {
+                        "color": "#EF4444",
+                        "value": 55
+                      },
+                      {
+                        "color": "#B91C1C",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.4.0"
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"} \u003e bool 0)",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "Light: {{friendly_name}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "hass_switch_state{job=\"$job\", instance=\"$instance\", entity=~\"$switch_entity\"}",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "Switch: {{friendly_name}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "On/off timeline for selected lights and switches.",
+          "id": 12,
+          "links": [],
+          "title": "Lights \u0026 Switches State Timeline",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": true
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "from": 0,
+                        "result": {
+                          "color": "dark-blue",
+                          "index": 0,
+                          "text": "Off"
+                        },
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
+                          "color": "yellow",
+                          "index": 1,
+                          "text": "On"
+                        },
+                        "to": 1
+                      },
+                      "type": "range"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-blue",
+                        "value": 0
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "mergeValues": true,
+                "rowHeight": 0.9,
+                "showValue": "auto",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(avg_over_time(clamp_max({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"}, 1)[$__range:1m]) * 100)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Light: {{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(avg_over_time(hass_switch_state{job=\"$job\", instance=\"$instance\", entity=~\"$switch_entity\"}[$__range]) * 100)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Switch: {{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Percentage of the selected time range each light or switch remained on.",
+          "id": 13,
+          "links": [],
+          "title": "Lights \u0026 Switches On-Time % (Selected Range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "max": 100,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": 0
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 40
+                      },
+                      {
+                        "color": "orange",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
               }
             },
             "version": "13.0.1"
@@ -166,21 +660,21 @@
                   "color": {
                     "mode": "thresholds"
                   },
+                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "blue"
+                        "color": "blue",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "green"
+                        "color": "green",
+                        "value": 1
                       }
                     ]
                   },
-                  "unit": "short",
-                  "decimals": 0
+                  "unit": "short"
                 },
                 "overrides": []
               },
@@ -202,7 +696,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -254,21 +748,21 @@
                   "color": {
                     "mode": "thresholds"
                   },
+                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "blue"
+                        "color": "blue",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "purple"
+                        "color": "purple",
+                        "value": 1
                       }
                     ]
                   },
-                  "unit": "short",
-                  "decimals": 0
+                  "unit": "short"
                 },
                 "overrides": []
               },
@@ -290,7 +784,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -342,17 +836,17 @@
                   "color": {
                     "mode": "thresholds"
                   },
+                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "blue"
+                        "color": "blue",
+                        "value": 0
                       }
                     ]
                   },
-                  "unit": "short",
-                  "decimals": 0
+                  "unit": "short"
                 },
                 "overrides": []
               },
@@ -374,7 +868,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -539,44 +1033,44 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "#1E3A8A"
+                        "color": "#1E3A8A",
+                        "value": 0
                       },
                       {
-                        "value": 2,
-                        "color": "#1D4ED8"
+                        "color": "#1D4ED8",
+                        "value": 2
                       },
                       {
-                        "value": 5,
-                        "color": "#0284C7"
+                        "color": "#0284C7",
+                        "value": 5
                       },
                       {
-                        "value": 10,
-                        "color": "#06B6D4"
+                        "color": "#06B6D4",
+                        "value": 10
                       },
                       {
-                        "value": 18,
-                        "color": "#22C55E"
+                        "color": "#22C55E",
+                        "value": 18
                       },
                       {
-                        "value": 25,
-                        "color": "#84CC16"
+                        "color": "#84CC16",
+                        "value": 25
                       },
                       {
-                        "value": 35,
-                        "color": "#EAB308"
+                        "color": "#EAB308",
+                        "value": 35
                       },
                       {
-                        "value": 45,
-                        "color": "#F97316"
+                        "color": "#F97316",
+                        "value": 45
                       },
                       {
-                        "value": 55,
-                        "color": "#EF4444"
+                        "color": "#EF4444",
+                        "value": 55
                       },
                       {
-                        "value": 70,
-                        "color": "#B91C1C"
+                        "color": "#B91C1C",
+                        "value": 70
                       }
                     ]
                   },
@@ -1235,10 +1729,15 @@
                   },
                   "type": "frame"
                 },
-                "showAdvancedTypes": false
+                "showAdvancedTypes": false,
+                "tooltip": {
+                  "disableForOneClick": false,
+                  "mode": "single"
+                },
+                "zoomToContent": false
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.1"
           }
         }
       },
@@ -1332,12 +1831,12 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "dark-blue"
+                        "color": "dark-blue",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "green"
+                        "color": "green",
+                        "value": 1
                       }
                     ]
                   }
@@ -1361,7 +1860,7 @@
                 }
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -1403,7 +1902,7 @@
           "description": "Open/closed state history for selected door and window contact sensors.",
           "id": 7,
           "links": [],
-          "title": "Door & Window Contact Timeline",
+          "title": "Door \u0026 Window Contact Timeline",
           "vizConfig": {
             "group": "state-timeline",
             "kind": "VizConfig",
@@ -1455,12 +1954,12 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "green"
+                        "color": "green",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "orange"
+                        "color": "orange",
+                        "value": 1
                       }
                     ]
                   }
@@ -1484,7 +1983,7 @@
                 }
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -1578,12 +2077,12 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "dark-blue"
+                        "color": "dark-blue",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "purple"
+                        "color": "purple",
+                        "value": 1
                       }
                     ]
                   }
@@ -1607,7 +2106,7 @@
                 }
               }
             },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       },
@@ -1659,248 +2158,25 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 20,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 50,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "unit": "short",
-                  "min": 0
-                },
-                "overrides": []
-              },
-              "options": {
-                "displayMode": "gradient",
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": false
-                },
-                "maxVizHeight": 300,
-                "minVizHeight": 16,
-                "minVizWidth": 8,
-                "namePlacement": "auto",
-                "orientation": "horizontal",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showUnfilled": true,
-                "sizing": "auto",
-                "valueMode": "color"
-              }
-            },
-            "version": "13.0.1"
-          }
-        }
-      },
-      "panel-10": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sort_desc(round(changes(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$motion_entity\"}[24h]) / 2))",
-                        "format": "time_series",
-                        "instant": true,
-                        "legendFormat": "{{friendly_name}}",
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "Daily trigger count per motion sensor (motion sensors only).",
-          "id": 10,
-          "links": [],
-          "title": "24h Motion Triggers",
-          "vizConfig": {
-            "group": "bargauge",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "blue"
-                      },
-                      {
-                        "value": 50,
-                        "color": "purple"
-                      }
-                    ]
-                  },
-                  "unit": "short",
-                  "min": 0
-                },
-                "overrides": []
-              },
-              "options": {
-                "displayMode": "gradient",
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": false
-                },
-                "maxVizHeight": 300,
-                "minVizHeight": 16,
-                "minVizWidth": 8,
-                "namePlacement": "auto",
-                "orientation": "horizontal",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showUnfilled": true,
-                "sizing": "auto",
-                "valueMode": "color"
-              }
-            },
-            "version": "13.0.1"
-          }
-        }
-      },
-      "panel-11": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sort_desc(avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$presence_entity\"}[$__range]) * 100)",
-                        "format": "time_series",
-                        "instant": true,
-                        "legendFormat": "{{friendly_name}}",
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "Percentage of the selected time range each room reported presence (thermal Blue → Cyan → Green → Yellow → Orange → Red spectrum).",
-          "id": 11,
-          "links": [],
-          "title": "Room Occupancy % (Selected Range)",
-          "vizConfig": {
-            "group": "bargauge",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "#1E3A8A"
-                      },
-                      {
-                        "value": 2,
-                        "color": "#1D4ED8"
-                      },
-                      {
-                        "value": 5,
-                        "color": "#0284C7"
-                      },
-                      {
-                        "value": 10,
-                        "color": "#06B6D4"
-                      },
-                      {
-                        "value": 18,
-                        "color": "#22C55E"
-                      },
-                      {
-                        "value": 25,
-                        "color": "#84CC16"
-                      },
-                      {
-                        "value": 35,
-                        "color": "#EAB308"
-                      },
-                      {
-                        "value": 45,
-                        "color": "#F97316"
-                      },
-                      {
-                        "value": 55,
-                        "color": "#EF4444"
-                      },
-                      {
-                        "value": 70,
-                        "color": "#B91C1C"
-                      }
-                    ]
-                  },
-                  "unit": "percent",
                   "min": 0,
-                  "max": 100
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 20
+                      },
+                      {
+                        "color": "red",
+                        "value": 50
+                      }
+                    ]
+                  },
+                  "unit": "short"
                 },
                 "overrides": []
               },
@@ -1926,279 +2202,11 @@
                 },
                 "showUnfilled": true,
                 "sizing": "auto",
+                "textMode": "auto",
                 "valueMode": "color"
               }
             },
-            "version": "13.0.1"
-          }
-        }
-      },
-      "panel-12": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"} > bool 0)",
-                        "format": "time_series",
-                        "instant": false,
-                        "legendFormat": "Light: {{friendly_name}}",
-                        "range": true
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "hass_switch_state{job=\"$job\", instance=\"$instance\", entity=~\"$switch_entity\"}",
-                        "format": "time_series",
-                        "instant": false,
-                        "legendFormat": "Switch: {{friendly_name}}",
-                        "range": true
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "B"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "On/off timeline for selected lights and switches.",
-          "id": 12,
-          "links": [],
-          "title": "Lights & Switches State Timeline",
-          "vizConfig": {
-            "group": "state-timeline",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisPlacement": "auto",
-                    "fillOpacity": 80,
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineWidth": 0,
-                    "spanNulls": true
-                  },
-                  "mappings": [
-                    {
-                      "options": {
-                        "from": 0,
-                        "result": {
-                          "color": "dark-blue",
-                          "index": 0,
-                          "text": "Off"
-                        },
-                        "to": 0.5
-                      },
-                      "type": "range"
-                    },
-                    {
-                      "options": {
-                        "from": 0.5,
-                        "result": {
-                          "color": "yellow",
-                          "index": 1,
-                          "text": "On"
-                        },
-                        "to": 1
-                      },
-                      "type": "range"
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "dark-blue"
-                      },
-                      {
-                        "value": 1,
-                        "color": "yellow"
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "alignValue": "left",
-                "legend": {
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "mergeValues": true,
-                "rowHeight": 0.9,
-                "showValue": "auto",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              }
-            },
-            "version": "13.0.1"
-          }
-        }
-      },
-      "panel-13": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sort_desc(avg_over_time(clamp_max({__name__=~\"hass_light_(state|brightness_percent)\", job=\"$job\", instance=\"$instance\", entity=~\"$light_entity\"}, 1)[$__range:1m]) * 100)",
-                        "format": "time_series",
-                        "instant": true,
-                        "legendFormat": "Light: {{friendly_name}}",
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${DS_PROMETHEUS}"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sort_desc(avg_over_time(hass_switch_state{job=\"$job\", instance=\"$instance\", entity=~\"$switch_entity\"}[$__range]) * 100)",
-                        "format": "time_series",
-                        "instant": true,
-                        "legendFormat": "Switch: {{friendly_name}}",
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "B"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "Percentage of the selected time range each light or switch remained on.",
-          "id": 13,
-          "links": [],
-          "title": "Lights & Switches On-Time % (Selected Range)",
-          "vizConfig": {
-            "group": "bargauge",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "blue"
-                      },
-                      {
-                        "value": 40,
-                        "color": "yellow"
-                      },
-                      {
-                        "value": 80,
-                        "color": "orange"
-                      }
-                    ]
-                  },
-                  "unit": "percent",
-                  "min": 0,
-                  "max": 100
-                },
-                "overrides": []
-              },
-              "options": {
-                "displayMode": "gradient",
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": false
-                },
-                "maxVizHeight": 300,
-                "minVizHeight": 16,
-                "minVizWidth": 8,
-                "namePlacement": "auto",
-                "orientation": "horizontal",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showUnfilled": true,
-                "sizing": "auto",
-                "valueMode": "color"
-              }
-            },
-            "version": "13.0.1"
+            "version": "13.4.0"
           }
         }
       }
@@ -2289,7 +2297,7 @@
                           "name": "panel-5"
                         },
                         "height": 15,
-                        "width": 10,
+                        "width": 6,
                         "x": 0,
                         "y": 0
                       }
@@ -2302,8 +2310,8 @@
                           "name": "panel-6"
                         },
                         "height": 15,
-                        "width": 14,
-                        "x": 10,
+                        "width": 18,
+                        "x": 6,
                         "y": 0
                       }
                     }
@@ -2350,7 +2358,7 @@
                   ]
                 }
               },
-              "title": "Doors, Windows & Motion Timeline"
+              "title": "Doors, Windows \u0026 Motion Timeline"
             }
           },
           {
@@ -2443,7 +2451,7 @@
                   ]
                 }
               },
-              "title": "Lights & Switches On-Time (Optional)"
+              "title": "Lights \u0026 Switches On-Time (Optional)"
             }
           }
         ]
@@ -2506,7 +2514,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Home Assistant — Occupancy & Activity",
+    "title": "Home Assistant — Occupancy \u0026 Activity",
     "variables": [
       {
         "kind": "DatasourceVariable",
