@@ -624,7 +624,7 @@
                         "size": 16,
                         "text": {
                           "field": "Bedroom",
-                          "fixed": "0%"
+                          "mode": "field"
                         },
                         "valign": "middle"
                       },
@@ -698,7 +698,7 @@
                         "size": 16,
                         "text": {
                           "field": "Living Room",
-                          "fixed": "0%"
+                          "mode": "field"
                         },
                         "valign": "middle"
                       },
@@ -772,7 +772,7 @@
                         "size": 16,
                         "text": {
                           "field": "Hallway",
-                          "fixed": "0%"
+                          "mode": "field"
                         },
                         "valign": "middle"
                       },
@@ -846,7 +846,7 @@
                         "size": 16,
                         "text": {
                           "field": "Bathroom",
-                          "fixed": "0%"
+                          "mode": "field"
                         },
                         "valign": "middle"
                       },
@@ -920,7 +920,7 @@
                         "size": 16,
                         "text": {
                           "field": "Kitchen",
-                          "fixed": "0%"
+                          "mode": "field"
                         },
                         "valign": "middle"
                       },
