@@ -36,7 +36,7 @@ flowchart LR
 | [**Home Assistant — Energy & Power**](./energy-power.json) | `hlab-hass-energy-power` | Mimir (`prometheus`) | Total/baseline power (`W`), device breakdown, hourly/24h energy (`kWh`), estimated cost | `metrics`, `smarthome`, `power`, `custom`, `draft` |
 | [**Home Assistant — Climate & Environment**](./climate-environment.json) | `hlab-hass-climate-env` | Mimir (`prometheus`) | Indoor/outdoor temperature (`°C`), humidity (`%`), mold risk, ΔT, optional soil moisture | `metrics`, `smarthome`, `custom`, `draft` |
 | [**Home Assistant — Device & Fleet Health**](./fleet-health.json) | `hlab-hass-fleet-health` | Mimir (`prometheus`) | Entity availability, battery `%` & coin-cell `mV`, connectivity timelines, RSSI (`dBm`), optional `system_monitor` | `metrics`, `smarthome`, `hardware`, `custom`, `draft` |
-| [**Home Assistant — Occupancy & Activity**](./activity-occupancy.json) | `hlab-hass-activity` | Mimir (`prometheus`) | Door/window contacts, motion/occupancy timelines, 24h cycle counts, optional lights/switches on-time | `metrics`, `smarthome`, `security`, `custom`, `draft` |
+| [**Home Assistant — Occupancy & Activity**](./activity-occupancy.json) | `hlab-hass-activity` | Mimir (`prometheus`) | 5-room Canvas occupancy heatmap, room presence & motion timelines, door/window cycles, optional lights/switches on-time | `metrics`, `smarthome`, `security`, `custom`, `draft` |
 | [**APC UPS — Power & Battery**](./apc-ups-power.json) | `hlab-hass-apc-ups` | Mimir (`prometheus`) | Battery charge %, AC input voltage, UPS load, runtime remaining (HAOS source, experimental) | `metrics`, `smarthome`, `power`, `custom`, `draft` |
 
 ## Dashboard Variables
@@ -45,8 +45,8 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | `$DS_PROMETHEUS` | `datasource` (`prometheus`) | Hidden (`hideVariable`) | Resolves dynamically to Mimir 3.2 without hardcoded UIDs |
 | `$job`, `$instance` | `query` | Visible | Auto-discovers Home Assistant scrape jobs/instances via `hass_entity_available` |
-| `*_entity` (e.g. `$power_entity`, `$temp_entity`, `$battery_entity`, `$health_binary_entity`, `$contact_entity`) | `query` (multi-select, `All`) | Visible | Universal auto-discovery filters matching `hass_sensor_*`, `hass_binary_sensor_state`, `hass_light_state`, `hass_switch_state` |
-| `$total_power`, `$baseline_power`, `$outdoor_temp`, `$mold_entity` | `query` (single-select) | Visible | Role dropdowns allowing any HA instance to pick key comparison entities without editing JSON |
+| `*_entity` (e.g. `$power_entity`, `$temp_entity`, `$battery_entity`, `$health_binary_entity`, `$contact_entity`, `$presence_entity`) | `query` (multi-select, `All`) | Visible | Universal auto-discovery filters matching `hass_sensor_*`, `hass_binary_sensor_state`, `hass_light_*`, `hass_switch_state` |
+| `$total_power`, `$baseline_power`, `$total_energy`, `$outdoor_temp`, `$mold_entity`, `$room_*_entity` | `query` (single-select) | Visible | Role dropdowns allowing any HA instance to pick key comparison and Canvas floorplan room sensors without editing JSON |
 | `$kwh_cost`, `$currency` | `textbox` / `custom` | Visible | Tariff inputs for estimated energy cost panels in [`energy-power.json`](./energy-power.json) |
 
 ## Operational Runbooks & ADRs

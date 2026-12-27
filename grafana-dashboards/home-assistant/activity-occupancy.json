@@ -27,7 +27,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "Universal Home Assistant activity telemetry: door/window contact timelines, motion/occupancy patterns, 24h cycle counts, and optional lights/switches on-time (Mimir 3.2).",
+    "description": "Universal Home Assistant activity telemetry: 5-room Canvas occupancy heatmap, room presence & motion timelines, door/window cycles, and optional lights/switches on-time (Mimir 3.2).",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -137,7 +137,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$motion_entity\"}) or vector(0)",
+                        "expr": "sum(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$presence_entity\"}) or vector(0)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -153,10 +153,10 @@
               "transformations": []
             }
           },
-          "description": "Number of selected motion/occupancy sensors currently triggered.",
+          "description": "Number of rooms currently reporting presence.",
           "id": 2,
           "links": [],
-          "title": "Active Motion / Occupancy Zones",
+          "title": "Occupied Rooms Now",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -225,7 +225,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "round(sum(changes(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$contact_entity\"}[24h])) / 2) or vector(0)",
+                        "expr": "sum(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$motion_entity\"}) or vector(0)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -241,10 +241,10 @@
               "transformations": []
             }
           },
-          "description": "Approximate open/close cycles across all selected contacts over the past 24 hours.",
+          "description": "Number of selected motion sensors currently triggered.",
           "id": 3,
           "links": [],
-          "title": "Total 24h Contact Cycles",
+          "title": "Active Motion Sensors",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -260,6 +260,10 @@
                       {
                         "value": 0,
                         "color": "blue"
+                      },
+                      {
+                        "value": 1,
+                        "color": "purple"
                       }
                     ]
                   },
@@ -309,6 +313,1051 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
+                        "expr": "round(sum(changes(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$contact_entity\"}[24h])) / 2) or vector(0)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Approximate open/close cycles across all selected contacts over the past 24 hours.",
+          "id": 4,
+          "links": [],
+          "title": "Total 24h Contact Cycles",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "blue"
+                      }
+                    ]
+                  },
+                  "unit": "short",
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=\"$room_bedroom_entity\"}[$__range]) * 100",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Bedroom",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=\"$room_living_entity\"}[$__range]) * 100",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Living Room",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=\"$room_hall_entity\"}[$__range]) * 100",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Hallway",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "C"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=\"$room_bathroom_entity\"}[$__range]) * 100",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Bathroom",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "D"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=\"$room_kitchen_entity\"}[$__range]) * 100",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Kitchen",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "E"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Abstract 5-room thermal occupancy heatmap (continuous Blue → Yellow → Red) over the selected time range. Auto-scales from 0% cold blue to the most-occupied room in red.",
+          "id": 5,
+          "links": [],
+          "title": "Floorplan Occupancy Heatmap (%)",
+          "vizConfig": {
+            "group": "canvas",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "continuous-BlYlRd"
+                  },
+                  "decimals": 1,
+                  "max": 60,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "#1E3A8A"
+                      },
+                      {
+                        "value": 10,
+                        "color": "#0EA5E9"
+                      },
+                      {
+                        "value": 30,
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": 60,
+                        "color": "#F97316"
+                      },
+                      {
+                        "value": 80,
+                        "color": "#DC2626"
+                      }
+                    ]
+                  },
+                  "unit": "percent"
+                },
+                "overrides": []
+              },
+              "options": {
+                "inlineEditing": false,
+                "panZoom": false,
+                "root": {
+                  "background": {
+                    "color": {
+                      "fixed": "#0D1117"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "elements": [
+                    {
+                      "background": {
+                        "color": {
+                          "field": "Bedroom",
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "#30363D"
+                        },
+                        "width": 2
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 16,
+                        "text": {
+                          "field": "Bedroom",
+                          "fixed": "0%"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-bedroom-value",
+                      "placement": {
+                        "height": 152,
+                        "left": 30,
+                        "top": 12,
+                        "width": 218
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 13,
+                        "text": {
+                          "fixed": "Bedroom"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-bedroom-label",
+                      "placement": {
+                        "height": 24,
+                        "left": 30,
+                        "top": 20,
+                        "width": 218
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "field": "Living Room",
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "#30363D"
+                        },
+                        "width": 2
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 16,
+                        "text": {
+                          "field": "Living Room",
+                          "fixed": "0%"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-living-room-value",
+                      "placement": {
+                        "height": 178,
+                        "left": 30,
+                        "top": 162,
+                        "width": 251
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 13,
+                        "text": {
+                          "fixed": "Living Room"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-living-room-label",
+                      "placement": {
+                        "height": 24,
+                        "left": 30,
+                        "top": 170,
+                        "width": 251
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "field": "Hallway",
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "#30363D"
+                        },
+                        "width": 2
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 16,
+                        "text": {
+                          "field": "Hallway",
+                          "fixed": "0%"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-hallway-value",
+                      "placement": {
+                        "height": 112,
+                        "left": 30,
+                        "top": 338,
+                        "width": 73
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 13,
+                        "text": {
+                          "fixed": "Hallway"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-hallway-label",
+                      "placement": {
+                        "height": 24,
+                        "left": 30,
+                        "top": 346,
+                        "width": 73
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "field": "Bathroom",
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "#30363D"
+                        },
+                        "width": 2
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 16,
+                        "text": {
+                          "field": "Bathroom",
+                          "fixed": "0%"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-bathroom-value",
+                      "placement": {
+                        "height": 112,
+                        "left": 101,
+                        "top": 338,
+                        "width": 79
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 13,
+                        "text": {
+                          "fixed": "Bathroom"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-bathroom-label",
+                      "placement": {
+                        "height": 24,
+                        "left": 101,
+                        "top": 346,
+                        "width": 79
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "field": "Kitchen",
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "#30363D"
+                        },
+                        "width": 2
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 16,
+                        "text": {
+                          "field": "Kitchen",
+                          "fixed": "0%"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-kitchen-value",
+                      "placement": {
+                        "height": 112,
+                        "left": 178,
+                        "top": 338,
+                        "width": 103
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "#FFFFFF"
+                        },
+                        "size": 13,
+                        "text": {
+                          "fixed": "Kitchen"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "room-kitchen-label",
+                      "placement": {
+                        "height": 24,
+                        "left": 178,
+                        "top": 346,
+                        "width": 103
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "left",
+                        "color": {
+                          "fixed": "#9CA3AF"
+                        },
+                        "size": 11,
+                        "text": {
+                          "fixed": "0% Cold"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-cold",
+                      "placement": {
+                        "height": 18,
+                        "left": 30,
+                        "top": 458,
+                        "width": 56
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#1E3A8A"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "size": 1,
+                        "text": {
+                          "fixed": ""
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-swatch-0",
+                      "placement": {
+                        "height": 12,
+                        "left": 88,
+                        "top": 461,
+                        "width": 24
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#0EA5E9"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "size": 1,
+                        "text": {
+                          "fixed": ""
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-swatch-1",
+                      "placement": {
+                        "height": 12,
+                        "left": 112,
+                        "top": 461,
+                        "width": 24
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#FACC15"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "size": 1,
+                        "text": {
+                          "fixed": ""
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-swatch-2",
+                      "placement": {
+                        "height": 12,
+                        "left": 136,
+                        "top": 461,
+                        "width": 24
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#F97316"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "size": 1,
+                        "text": {
+                          "fixed": ""
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-swatch-3",
+                      "placement": {
+                        "height": 12,
+                        "left": 160,
+                        "top": 461,
+                        "width": 24
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#DC2626"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "size": 1,
+                        "text": {
+                          "fixed": ""
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-swatch-4",
+                      "placement": {
+                        "height": 12,
+                        "left": 184,
+                        "top": 461,
+                        "width": 24
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "transparent"
+                        },
+                        "width": 0
+                      },
+                      "config": {
+                        "align": "left",
+                        "color": {
+                          "fixed": "#9CA3AF"
+                        },
+                        "size": 11,
+                        "text": {
+                          "fixed": "Hot (Peak)"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "legend-hot",
+                      "placement": {
+                        "height": 18,
+                        "left": 214,
+                        "top": 458,
+                        "width": 72
+                      },
+                      "type": "text"
+                    }
+                  ],
+                  "name": "Element 1710000000000",
+                  "placement": {
+                    "height": 100,
+                    "left": 0,
+                    "top": 0,
+                    "width": 100
+                  },
+                  "type": "frame"
+                },
+                "showAdvancedTypes": false
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$presence_entity\"}",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Clear/occupied timeline across all selected room presence template sensors.",
+          "id": 6,
+          "links": [],
+          "title": "Room Presence State Timeline",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": true
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "from": 0,
+                        "result": {
+                          "color": "dark-blue",
+                          "index": 0,
+                          "text": "Clear"
+                        },
+                        "to": 0.5
+                      },
+                      "type": "range"
+                    },
+                    {
+                      "options": {
+                        "from": 0.5,
+                        "result": {
+                          "color": "green",
+                          "index": 1,
+                          "text": "Occupied"
+                        },
+                        "to": 1
+                      },
+                      "type": "range"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "dark-blue"
+                      },
+                      {
+                        "value": 1,
+                        "color": "green"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "mergeValues": true,
+                "rowHeight": 0.9,
+                "showValue": "auto",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
                         "expr": "hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$contact_entity\"}",
                         "format": "time_series",
                         "instant": false,
@@ -326,7 +1375,7 @@
             }
           },
           "description": "Open/closed state history for selected door and window contact sensors.",
-          "id": 4,
+          "id": 7,
           "links": [],
           "title": "Door & Window Contact Timeline",
           "vizConfig": {
@@ -413,7 +1462,7 @@
           }
         }
       },
-      "panel-5": {
+      "panel-8": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -448,10 +1497,10 @@
               "transformations": []
             }
           },
-          "description": "Clear/detected state history for selected motion and occupancy sensors.",
-          "id": 5,
+          "description": "Clear/motion state history for selected motion sensors.",
+          "id": 8,
           "links": [],
-          "title": "Motion & Occupancy Timeline",
+          "title": "Motion Sensor Timeline",
           "vizConfig": {
             "group": "state-timeline",
             "kind": "VizConfig",
@@ -492,7 +1541,7 @@
                         "result": {
                           "color": "purple",
                           "index": 1,
-                          "text": "Detected"
+                          "text": "Motion"
                         },
                         "to": 1
                       },
@@ -536,7 +1585,7 @@
           }
         }
       },
-      "panel-6": {
+      "panel-9": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -572,7 +1621,7 @@
             }
           },
           "description": "Daily open/close cycle count per contact sensor.",
-          "id": 6,
+          "id": 9,
           "links": [],
           "title": "24h Contact Open/Close Cycles",
           "vizConfig": {
@@ -635,7 +1684,7 @@
           }
         }
       },
-      "panel-7": {
+      "panel-10": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -670,10 +1719,10 @@
               "transformations": []
             }
           },
-          "description": "Daily trigger count per motion or occupancy sensor.",
-          "id": 7,
+          "description": "Daily trigger count per motion sensor (motion sensors only).",
+          "id": 10,
           "links": [],
-          "title": "24h Motion / Occupancy Triggers",
+          "title": "24h Motion Triggers",
           "vizConfig": {
             "group": "bargauge",
             "kind": "VizConfig",
@@ -730,7 +1779,114 @@
           }
         }
       },
-      "panel-8": {
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${DS_PROMETHEUS}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(avg_over_time(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\"$presence_entity\"}[$__range]) * 100)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{friendly_name}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Percentage of the selected time range each room reported presence (thermal Blue → Yellow → Red spectrum).",
+          "id": 11,
+          "links": [],
+          "title": "Room Occupancy % (Selected Range)",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "continuous-BlYlRd"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "#1E3A8A"
+                      },
+                      {
+                        "value": 10,
+                        "color": "#0EA5E9"
+                      },
+                      {
+                        "value": 30,
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": 60,
+                        "color": "#F97316"
+                      },
+                      {
+                        "value": 80,
+                        "color": "#DC2626"
+                      }
+                    ]
+                  },
+                  "unit": "percent",
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.0.1"
+          }
+        }
+      },
+      "panel-12": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -789,7 +1945,7 @@
             }
           },
           "description": "On/off timeline for selected lights and switches.",
-          "id": 8,
+          "id": 12,
           "links": [],
           "title": "Lights & Switches State Timeline",
           "vizConfig": {
@@ -876,7 +2032,7 @@
           }
         }
       },
-      "panel-9": {
+      "panel-13": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -935,7 +2091,7 @@
             }
           },
           "description": "Percentage of the selected time range each light or switch remained on.",
-          "id": 9,
+          "id": 13,
           "links": [],
           "title": "Lights & Switches On-Time % (Selected Range)",
           "vizConfig": {
@@ -1020,7 +2176,7 @@
                           "name": "panel-1"
                         },
                         "height": 4,
-                        "width": 8,
+                        "width": 6,
                         "x": 0,
                         "y": 0
                       }
@@ -1033,8 +2189,8 @@
                           "name": "panel-2"
                         },
                         "height": 4,
-                        "width": 8,
-                        "x": 8,
+                        "width": 6,
+                        "x": 6,
                         "y": 0
                       }
                     },
@@ -1046,8 +2202,21 @@
                           "name": "panel-3"
                         },
                         "height": 4,
-                        "width": 8,
-                        "x": 16,
+                        "width": 6,
+                        "x": 12,
+                        "y": 0
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4"
+                        },
+                        "height": 4,
+                        "width": 6,
+                        "x": 18,
                         "y": 0
                       }
                     }
@@ -1070,10 +2239,10 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-4"
+                          "name": "panel-5"
                         },
-                        "height": 9,
-                        "width": 12,
+                        "height": 15,
+                        "width": 10,
                         "x": 0,
                         "y": 0
                       }
@@ -1083,18 +2252,18 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-5"
+                          "name": "panel-6"
                         },
-                        "height": 9,
-                        "width": 12,
-                        "x": 12,
+                        "height": 15,
+                        "width": 14,
+                        "x": 10,
                         "y": 0
                       }
                     }
                   ]
                 }
               },
-              "title": "Doors, Windows & Occupancy Timeline"
+              "title": "Room Occupancy Heatmap"
             }
           },
           {
@@ -1110,9 +2279,9 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-6"
+                          "name": "panel-7"
                         },
-                        "height": 8,
+                        "height": 9,
                         "width": 12,
                         "x": 0,
                         "y": 0
@@ -1123,11 +2292,64 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-7"
+                          "name": "panel-8"
                         },
-                        "height": 8,
+                        "height": 9,
                         "width": 12,
                         "x": 12,
+                        "y": 0
+                      }
+                    }
+                  ]
+                }
+              },
+              "title": "Doors, Windows & Motion Timeline"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-9"
+                        },
+                        "height": 8,
+                        "width": 8,
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-10"
+                        },
+                        "height": 8,
+                        "width": 8,
+                        "x": 8,
+                        "y": 0
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
+                        },
+                        "height": 8,
+                        "width": 8,
+                        "x": 16,
                         "y": 0
                       }
                     }
@@ -1150,7 +2372,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-8"
+                          "name": "panel-12"
                         },
                         "height": 9,
                         "width": 15,
@@ -1163,7 +2385,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-9"
+                          "name": "panel-13"
                         },
                         "height": 9,
                         "width": 9,
@@ -1372,10 +2594,10 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\", entity!~\".*battery.*\"}, entity)",
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*motion.*\", entity!~\".*battery.*\"}, entity)",
           "hide": "dontHide",
           "includeAll": true,
-          "label": "Motion / Occupancy Entities",
+          "label": "Motion Entities",
           "multi": true,
           "name": "motion_entity",
           "options": [],
@@ -1387,7 +2609,217 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*(motion|occupancy|presence).*\", entity!~\".*battery.*\"}, entity)",
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*motion.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": true,
+          "label": "Room Presence Entities",
+          "multi": true,
+          "name": "presence_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Bedroom Presence",
+          "multi": false,
+          "name": "room_bedroom_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Living Room Presence",
+          "multi": false,
+          "name": "room_living_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Hallway Presence",
+          "multi": false,
+          "name": "room_hall_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Bathroom Presence",
+          "multi": false,
+          "name": "room_bathroom_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": true,
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "definition": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
+          "hide": "dontHide",
+          "includeAll": false,
+          "label": "Kitchen Presence",
+          "multi": false,
+          "name": "room_kitchen_entity",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${DS_PROMETHEUS}"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(hass_binary_sensor_state{job=\"$job\", instance=\"$instance\", entity=~\".*presence.*\", entity!~\".*battery.*\"}, entity)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"
