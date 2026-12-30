@@ -1,7 +1,7 @@
 ---
 services:
   gluetun-search:
-    image: ghcr.io/qdm12/gluetun:v3.41.3
+    image: ghcr.io/qdm12/gluetun:v3.41.4
     restart: unless-stopped
     container_name: gluetun-search
     cap_add:

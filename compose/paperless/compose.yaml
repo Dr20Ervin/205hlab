@@ -25,7 +25,7 @@ services:
       - dockhand.order=2
 
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:9.16.0
+    image: docker.io/gotenberg/gotenberg:9.19.1
     restart: unless-stopped
     container_name: paperless-gotenberg
     command:
