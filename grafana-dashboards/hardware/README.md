@@ -4,13 +4,13 @@
 
 ## Purpose & Scope
 
-This folder holds **USE (Utilization, Saturation, Errors)** metrics dashboards for `205hlab`'s hardware, storage, and power: bare-metal hosts ([`node-exporter-host.json`](./node-exporter-host.json)), OpenZFS (`BinPool`) and S.M.A.R.T. health ([`zfs-storage.json`](./zfs-storage.json)), and APC Back-UPS telemetry ([`apc-ups-power.json`](./apc-ups-power.json), [`peanut-nut-ups.json`](./peanut-nut-ups.json)).
+This folder holds **USE (Utilization, Saturation, Errors)** metrics dashboards for `205hlab`'s hardware, storage, and power: bare-metal hosts ([`node-exporter-host.json`](./node-exporter-host.json)), OpenZFS (`BinPool`) and S.M.A.R.T. health ([`zfs-storage.json`](./zfs-storage.json)), and direct NUT `upsd` telemetry ([`peanut-nut-ups.json`](./peanut-nut-ups.json)).
 
 ### Hardware & Power Collector Boundaries
 
-- **`apc-ups-power.json` vs. `peanut-nut-ups.json`:** Both monitor the physical `apc-950va` (APC Back-UPS XS 950U) attached to the **ASUS X540SA (HAOS)** node through separate sources:
-  - [`apc-ups-power.json`](./apc-ups-power.json) reads Home Assistant OS Prometheus entities (`hass` job) to line up power outages with smart-home events.
+- **`peanut-nut-ups.json` vs. Home Assistant `apc-ups-power.json`:** Both monitor the physical `apc-950va` (APC Back-UPS XS 950U) attached to the **ASUS X540SA (HAOS)** node through separate sources:
   - [`peanut-nut-ups.json`](./peanut-nut-ups.json) reads direct **NUT `upsd` exporter** metrics from `compose/peanut` (`:8080/api/v1/metrics`, `peanut` job) including wattage, runtime, and utility cost estimation.
+  - The experimental Home Assistant OS (`hass` job) UPS dashboard moved to [`../home-assistant/apc-ups-power.json`](../home-assistant/apc-ups-power.json).
 - **OpenZFS & Disk Health (`zfs-storage.json`):** Consumes `zfs-exporter` (`:9134`), `node-exporter` (`:9100`), and `smartctl-exporter` (`:9633`) metrics (which replaced retired Scrutiny).
 - **Mimir `429` Query Protection (`node-exporter-host.json`):** Node Exporter Full (ID `1860`) ships with heavy diagnostic sections **collapsed by default** so Grafana defers non-essential panel queries until expanded, preventing fan-out spikes against Mimir `query_scheduler`.
 
@@ -20,7 +20,8 @@ This folder holds **USE (Utilization, Saturation, Errors)** metrics dashboards f
 flowchart LR
     HostM["Linux Host — System Resources<br/>(./node-exporter-host.json)"] -->|svc:host| HostLogs["Loki — Platform & Host Logs<br/>(../logs/)"]
     ZFSM["OpenZFS — Pools & ARC Storage<br/>(./zfs-storage.json)"] -->|svc:host| HostLogs
-    HostM -->|Power Peers| UPSM["APC UPS & PeaNUT<br/>(./apc-ups-power.json)"]
+    HostM -->|Power Peers| UPSM["PeaNUT — NUT UPS<br/>(./peanut-nut-ups.json)"]
+    UPSM -.->|HAOS Source| HAUPS["Home Assistant — APC UPS<br/>(../home-assistant/apc-ups-power.json)"]
 ```
 
 - **Metrics to Host Logs:** Jump to [`Logs (Loki)`](../logs/) via the top-bar `Host LGTM` (`svc:host`) dropdown to correlate ZFS `zed`, `nut/upsmon`, `docker`, `ssh`, and kernel `journald` events.
@@ -34,7 +35,6 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | [**Linux Host — System Resources**](./node-exporter-host.json) | `hlab-hw-node-exporter` | Mimir (`prometheus`) | CPU load/iowait, 32 GB DDR3 usage, SSD IOPS, TCP sockets, HAOS node stats | `metrics`, `hardware`, `compute`, `community-tuned`, `production`, `svc:host` |
 | [**OpenZFS — Pools & ARC Storage**](./zfs-storage.json) | `hlab-hw-zfs` | Mimir (`prometheus`) | `BinPool` vdev health, ARC hit ratio, L2ARC, dataset compression, S.M.A.R.T. wear/temp | `metrics`, `hardware`, `storage`, `community-tuned`, `production`, `svc:host` |
-| [**APC UPS — Power & Battery**](./apc-ups-power.json) | `hlab-hw-apc-ups` | Mimir (`prometheus`) | Battery charge %, AC input voltage, UPS load, runtime remaining (HAOS source) | `metrics`, `hardware`, `power`, `custom`, `production` |
 | [**PeaNUT — NUT UPS Telemetry**](./peanut-nut-ups.json) | `hlab-hw-peanut-ups` | Mimir (`prometheus`) | Direct NUT `upsd` load watts, input/output voltage, nominal power, kWh cost | `metrics`, `hardware`, `power`, `community-tuned`, `production` |
 
 ## Dashboard Variables
@@ -52,7 +52,6 @@ flowchart LR
 | :--- | :--- | :--- |
 | [`node-exporter-host.json`](./node-exporter-host.json) | Node Exporter Full (ID `1860`) | Renamed for kebab-case consistency, collapsed deep rows for Mimir, added `svc:host` links |
 | [`zfs-storage.json`](./zfs-storage.json) | ZFS / Overview (ID `24987`) | Paired `zfs-exporter` + `smartctl-exporter`, wired `svc:host` LGTM navigation |
-| [`apc-ups-power.json`](./apc-ups-power.json) | Custom Homelab (`205hlab`) | Built for HAOS NUT entity series (`hass` scrape job) |
 | [`peanut-nut-ups.json`](./peanut-nut-ups.json) | `zephyr325/Grafana-for-PeaNUT` | Stripped spaces/legacy UID, hidden `$DS_PROMETHEUS`, set `Crosshair` tooltip sync |
 
 ## Operational Runbooks & ADRs

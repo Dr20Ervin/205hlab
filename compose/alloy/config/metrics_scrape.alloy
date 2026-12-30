@@ -16,6 +16,8 @@ prometheus.scrape "infra_standard" {
 		{"__address__" = "localhost:12345", "job" = "alloy"},
 		{"__address__" = "mimir:9009", "job" = "mimir"},
 		{"__address__" = "tempo:3200", "job" = "tempo"},
+		{"__address__" = "grafana:3000", "job" = "grafana"},
+		{"__address__" = "paperless-gotenberg:9464", "job" = "gotenberg"},
 	]
 	scrape_interval = "30s"
 	scrape_timeout  = "10s"
@@ -91,6 +93,18 @@ prometheus.scrape "uptime_kuma_aux" {
 	basic_auth {
 		username = ""
 		password = sys.env("AUX_KUMA_API_KEY")
+	}
+	forward_to = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.scrape "vikunja" {
+	targets         = [{"__address__" = "vikunja:3456", "job" = "vikunja"}]
+	metrics_path    = "/api/v1/metrics"
+	scrape_interval = "30s"
+
+	basic_auth {
+		username = sys.env("VIKUNJA_METRICS_USERNAME")
+		password = sys.env("VIKUNJA_METRICS_PASSWORD")
 	}
 	forward_to = [prometheus.remote_write.mimir.receiver]
 }

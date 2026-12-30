@@ -34,6 +34,7 @@ FOLDER_UID_PREFIXES = {
     "core": "hlab-core-",
     "network": "hlab-net-",
     "hardware": "hlab-hw-",
+    "home-assistant": "hlab-hass-",
     "saas": "hlab-saas-",
     "logs": "hlab-logs-",
     "traces": "hlab-traces-",
@@ -59,6 +60,7 @@ DOMAIN_TAGS = {
     "storage",
     "hardware",
     "power",
+    "smarthome",
     "saas",
 }
 ORIGIN_TAGS = {"custom", "community-tuned", "upstream-unmodified"}
@@ -74,6 +76,7 @@ FOLDER_ALLOWED_SIGNALS = {
     "core": {"metrics", "lgtm"},
     "network": {"metrics", "lgtm"},
     "hardware": {"metrics", "lgtm"},
+    "home-assistant": {"metrics", "lgtm"},
     "saas": {"metrics", "lgtm"},
 }
 

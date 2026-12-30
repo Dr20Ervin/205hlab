@@ -35,6 +35,7 @@ flowchart LR
 | [**Technitium — DNS Resolution**](./technitium-dns.json) | `hlab-net-technitium-dns` | Mimir (`prometheus`) | QPS, cache hit %, blocklist yield, `SERVFAIL`/`REFUSED` rates | `metrics`, `network`, `security`, `community-tuned`, `production` |
 | [**OpenWrt — Edge Router & Wi-Fi**](./openwrt-router.json) | `hlab-net-openwrt` | Mimir (`prometheus`) | AX6S CPU/RAM, per-VLAN throughput, NAT conntrack table, Wi-Fi station stats | `metrics`, `hardware`, `network`, `community-tuned`, `production` |
 | [**Speedtest Tracker — WAN Telemetry**](./speedtest-wan.json) | `hlab-net-speedtest` | Mimir (`prometheus`) | 3-hour scheduled ISP download/upload Mbps, ping latency, jitter | `metrics`, `network`, `community-tuned`, `production` |
+| [**Uptime Kuma — Synthetic Monitoring**](./uptime-kuma.json) | `hlab-net-uptime-kuma` | Mimir (`prometheus`) | Dual-node (`primary` + `aux`) monitor status, latency, TLS cert expiry | `metrics`, `network`, `custom`, `draft` |
 
 ## Dashboard Variables
 
@@ -43,6 +44,7 @@ flowchart LR
 | `$DS_PROMETHEUS` / `$datasource` | `datasource` (`prometheus`) | Hidden (`hideVariable` / `2`) | Resolves dynamically to Mimir 3.2 without hardcoded UIDs |
 | `$instance` / `$server` / `$node` | `query` | Visible | Matches Alloy scrape labels (`authentik`, `crowdsec`, `technitium`, `openwrt`) |
 | `$service` / `$entrypoint` | `query` | Visible | Matches Traefik service & entrypoint labels shared with ingress logs |
+| `$node` / `$monitor` | `query` | Visible | Filters Uptime Kuma instances (`primary` / `aux`) and monitors in [`uptime-kuma.json`](./uptime-kuma.json) |
 
 ## Upstream Provenance & Customizations
 
