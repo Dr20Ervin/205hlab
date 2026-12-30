@@ -30,14 +30,14 @@ This directory holds the **34 production Docker Compose stacks** running on the 
 | **[`prom-exporters`](prom-exporters/)** | Telemetry Scrapers | *(Internal Scrape Targets)* | Internal Scrape Network | Host `/proc`, `/sys`, `/dev/zfs`, S.M.A.R.T. | [Runbook](prom-exporters/README.md) |
 | **[`loki`](loki/)** | Centralized Log TSDB | `http://loki:3100` *(Internal)* | `monitoring_network` Only | SSD `loki-data` (14d), RAM `tmpfs` WAL | [Runbook](loki/README.md) |
 | **[`tempo`](tempo/)** | Distributed Trace Store | `http://tempo:3200` *(Internal)* | `monitoring_network` Only | SSD `tempo-data` (7d / `168h`), Zero Kafka | [Runbook](tempo/README.md) |
-| **[`alloy`](alloy/)** | Unified LGTM Collector | `https://alloy.internal.205hlab.com` | Method 2 (ForwardAuth) | `alloy-data` Checkpoints, Logs + 21 Metric Jobs + OTel Traces | [Runbook](alloy/README.md) |
+| **[`alloy`](alloy/)** | Unified LGTM Collector | `https://alloy.internal.205hlab.com` | Method 2 (ForwardAuth) | `alloy-data` Checkpoints, Logs + 26 Metric Targets + OTel Traces | [Runbook](alloy/README.md) |
 | **[`grafana`](grafana/)** | Observability UI | `https://grafana.205hlab.com` | Method 1 (Native OIDC) | Git-Synced Dashboards, SQLite | [Runbook](grafana/README.md) |
 | **[`paperless`](paperless/)** | Document OCR Archive | `https://paperless.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Valkey 9, Tika, Gotenberg | [Runbook](paperless/README.md) |
 | **[`mealie`](mealie/)** | Recipe & Meal Planner | `https://mealie.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Named Volume | [Runbook](mealie/README.md) |
 | **[`freshrss`](freshrss/)** | Release Sentinel / RSS | `https://freshrss.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Dynamic OPML Feeds | [Runbook](freshrss/README.md) |
 | **[`reactive-resume`](reactive-resume/)** | Career Builder | `https://resume.205hlab.com` | Method 1 (Native OIDC) | PostgreSQL 18, Valkey 9 Queue | [Runbook](reactive-resume/README.md) |
 | **[`jelly`](jelly/)** | Media Streaming & Seerr | `https://jellyfin.205hlab.com` | Method 1 (SSO) / Method 2 | Intel HD 4000 VAAPI, ZFS Media Pools | [Runbook](jelly/README.md) |
-| **[`kavita`](kavita/)** | Digital Reading Library | `https://kavita.205hlab.com` | Method 1 (Native OIDC) | Read-only Book/Manga ZFS Mounts | [Runbook](kavita/README.md) |
+| **[`kavita`](kavita/)** | Digital Reading Library | `https://kavita.205hlab.com` | Method 1 (Native OIDC) | Read-only Book/Manga ZFS Mounts, MetaKavita Metadata Companion | [Runbook](kavita/README.md) |
 | **[`servarr`](servarr/)** | Media Automation Suite | `https://*.205hlab.com` (sonarr, radarr...) | Method 1 (Profilarr) / Method 2 | PostgreSQL 18 (`*-main`), SQLite | [Runbook](servarr/README.md) |
 | **[`downloaderr`](downloaderr/)** | Acquisition Engine | `https://qui.205hlab.com`, `metube...` | Method 1 (qui) / Method 2 | PostgreSQL 18, AirVPN WireGuard | [Runbook](downloaderr/README.md) |
 | **[`tracearr`](tracearr/)** | Stream Analytics | `https://tracearr.205hlab.com` | Method 2 (ForwardAuth) | TimescaleDB Hypertables, Valkey 9 | [Runbook](tracearr/README.md) |
@@ -62,7 +62,7 @@ The stacks operate in a layered topology where foundational services (Ingress, D
 flowchart TD
     subgraph Layer0["Tier 0: Edge Ingress & Network Hardening"]
         Traefik["traefik (v3.8.3)\nEdge Proxy & ACME TLS"]
-        TraefikManager["traefik-manager (1.16.2)\nTraefik Web UI & Log Analytics"]
+        TraefikManager["traefik-manager (1.17.3)\nTraefik Web UI & Log Analytics"]
         CrowdSec["crowdsec (v1.8.3)\nBehavioral IPS & LAPI"]
         Technitium["technitium (15.6.2)\nSplit-Horizon Authoritative DNS"]
         TraefikManager -->|Internal API :8081| Traefik
@@ -70,11 +70,11 @@ flowchart TD
     end
 
     subgraph Layer1["Tier 1: Identity & Centralized State"]
-        Authentik["authentik (2026.11.0)\nCentralized OIDC & ForwardAuth"]
-        Postgres["postgres (18.3)\nCentralized DB with Checksums"]
-        Databasus["databasus (v3.80.0)\nBackups & databasus-verifier Agent"]
-        RustFS["rustfs (1.0.7)\nCentralized S3 Object Storage (BinPool)"]
-        Vaultwarden["vaultwarden (1.37.5)\nInternal Password & API Vault"]
+        Authentik["authentik (2026.11.1)\nCentralized OIDC & ForwardAuth"]
+        Postgres["postgres (18.7)\nCentralized DB with Checksums"]
+        Databasus["databasus (v3.87.0)\nBackups & databasus-verifier Agent"]
+        RustFS["rustfs (1.1.0)\nCentralized S3 Object Storage (BinPool)"]
+        Vaultwarden["vaultwarden (1.38.0)\nInternal Password & API Vault"]
         Timescale["tracearr-timescaledb\nTimescaleDB HA Cluster"]
         Postgres -.->|Daily Backups| Databasus
         Databasus -.->|S3 Backups| RustFS
@@ -87,11 +87,11 @@ flowchart TD
         Exporters["prom-exporters\n(Node, cAdvisor, ZFS, S.M.A.R.T.)"]
         Loki["loki (3.7.11)\nSSD TSDB + RAM tmpfs WAL"]
         Tempo["tempo (3.1.2)\nSSD Trace Store (7d, No Kafka)"]
-        Alloy["alloy (v1.23.0)\nLogs + 21 Metric Scrapes + OTel Traces"]
-        Grafana["grafana (13.4.0)\nTelemetry Dashboards"]
+        Alloy["alloy (v1.23.0)\nLogs + 26 Metric Targets + OTel Traces"]
+        Grafana["grafana (13.4.1)\nTelemetry Dashboards"]
         UptimeKuma["uptime-kuma (v2)\nMariaDB & Ingress Sentinel"]
         Umami["umami (v3)\nPrivacy Analytics & Collector"]
-        PeaNUT["peanut (6.2.0)\nReal-Time NUT UPS UI"]
+        PeaNUT["peanut (6.5.0)\nReal-Time NUT UPS UI"]
         Exporters -->|Scrape| Alloy
         UptimeKuma -.->|Metrics| Alloy
         PeaNUT -.->|Metrics| Alloy

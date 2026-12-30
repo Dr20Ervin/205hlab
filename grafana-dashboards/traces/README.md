@@ -1,6 +1,6 @@
 # Traces (Tempo) Dashboards (`traces/`)
 
-> **Folder UID:** `hlab-folder-traces` · **Primary Backend:** Grafana Tempo 3.1.1 (`7d` / `168h` local SSD, **no Kafka**) · **Collector:** Grafana Alloy v1.22
+> **Folder UID:** `hlab-folder-traces` · **Primary Backend:** Grafana Tempo 3.1.2 (`7d` / `168h` local SSD, **no Kafka**) · **Collector:** Grafana Alloy v1.23
 
 > [!IMPORTANT]
 > **Tempo `metrics_generator` Intentionally Disabled & Tail-Sampled Ingestion:**  
@@ -12,7 +12,7 @@
 
 ## Purpose & Scope
 
-This folder holds trace and short-term log dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.2** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.0**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
+This folder holds trace and short-term log dashboards for edge ingress ([`tempo-traefik-traces.json`](./tempo-traefik-traces.json)) and identity/database calls ([`tempo-authentik-traces.json`](./tempo-authentik-traces.json)). **Traefik v3.8.3** exports OTLP gRPC (`alloy:4317`, `sampleRate=1.0`) and propagates W3C `traceparent` headers into **Authentik 2026.11.1**, which exports child Django/ASGI/PostgreSQL 18 spans over OTLP HTTP (`alloy:4318`, `sample_rate=1.0`, `SEND_PII=false`).
 
 ### Datasource Correlation Config (`tracesToLogsV2` ↔ Derived Field)
 

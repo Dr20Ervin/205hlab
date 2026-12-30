@@ -1,6 +1,6 @@
 # Self-Hosted Services Dashboards (`saas/`)
 
-> **Folder UID:** `hlab-folder-saas` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.22
+> **Folder UID:** `hlab-folder-saas` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.23
 
 ## Purpose & Scope
 

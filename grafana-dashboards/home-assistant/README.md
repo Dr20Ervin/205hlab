@@ -1,6 +1,6 @@
 # Home Assistant Dashboards (`home-assistant/`)
 
-> **Folder UID:** `hlab-folder-hass` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.22
+> **Folder UID:** `hlab-folder-hass` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.23
 
 ## Purpose & Scope
 

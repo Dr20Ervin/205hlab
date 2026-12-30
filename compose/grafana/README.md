@@ -1,6 +1,6 @@
 # Grafana — Metrics Visualization & Observability Platform
 
-[![Grafana](https://img.shields.io/badge/Grafana-13.4.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
+[![Grafana](https://img.shields.io/badge/Grafana-13.4.1-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com)
 [![CI: Validate Alerts](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-alerts.yml)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Telemetry](https://img.shields.io/badge/Metrics-Grafana%20Mimir-F46800?style=for-the-badge&logo=grafana&logoColor=white)](../mimir/README.md)

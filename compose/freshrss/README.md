@@ -1,6 +1,6 @@
 # FreshRSS — RSS Feed Aggregator & Sync Engine
 
-[![FreshRSS](https://img.shields.io/badge/FreshRSS-1.30.4-0062FF?style=for-the-badge&logo=rss&logoColor=white)](https://freshrss.org/)
+[![FreshRSS](https://img.shields.io/badge/FreshRSS-1.31.1-0062FF?style=for-the-badge&logo=rss&logoColor=white)](https://freshrss.org/)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Reverse Proxy](https://img.shields.io/badge/Ingress-Traefik%20v3-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://traefik.io)

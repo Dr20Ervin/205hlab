@@ -1,6 +1,6 @@
 # PostgreSQL 18 — Centralized Relational Data Tier & Admin Tools
 
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.3-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.7-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Adminer](https://img.shields.io/badge/Adminer-Web%20UI-43536A?style=for-the-badge&logo=adminer&logoColor=white)](https://www.adminer.org/)
 [![Checksums](https://img.shields.io/badge/Data%20Integrity---data--checksums-success?style=for-the-badge)](https://www.postgresql.org/docs/current/app-initdb.html)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20ForwardAuth-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
@@ -132,7 +132,7 @@ Each application maintains an isolated database and restricted user. Provisionin
 
 - **Decoupled Automated Backups & Restore Verification (`compose/databasus/`):** Daily scheduled `pg_dump` backups (written to the versioned `databasus-backups` bucket on RustFS S3 on `BinPool/rustfs` over `s3_network`) and automated post-backup restore verification (**`databasus-verifier`**) are managed in the dedicated [`compose/databasus/`](../databasus/) stack (`databasus.internal.205hlab.com`) so backup and verification workflows stay independent of primary `postgres` container uptime.
 - **Step-by-Step Recovery Playbooks:** See [**`docs/runbooks/disaster-recovery.md`**](../../docs/runbooks/disaster-recovery.md) for RPO (`24h`) / RTO (`< 15m` single DB, `< 30m` full cluster) targets, automated verification, manual restore drills, single-app rollbacks, and cold bare-metal recovery.
-- **Physical Data Files:** All tables, indexes, and write-ahead logs (WAL) reside in Docker named volume `postgres_data` (`/var/lib/postgresql/data`).
+- **Physical Data Files:** All tables, indexes, and write-ahead logs (WAL) reside in Docker named volume `postgres_data` (`/var/lib/postgresql`).
 - **Manual Full Cluster Backup:**
   ```bash
   docker exec -t postgres pg_dumpall -U "$POSTGRES_USER" > full_cluster_backup_$(date +%F).sql

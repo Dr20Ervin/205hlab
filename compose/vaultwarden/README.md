@@ -1,12 +1,12 @@
 # Vaultwarden — Internal Homelab Password & API Key Vault
 
-[![Vaultwarden](https://img.shields.io/badge/Vaultwarden-1.37.5-175DDC?style=for-the-badge&logo=bitwarden&logoColor=white)](https://github.com/dani-garcia/vaultwarden)
+[![Vaultwarden](https://img.shields.io/badge/Vaultwarden-1.38.0-175DDC?style=for-the-badge&logo=bitwarden&logoColor=white)](https://github.com/dani-garcia/vaultwarden)
 [![Auth](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](https://goauthentik.io)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](../postgres/)
 [![Access](https://img.shields.io/badge/Access-LAN%20Only%20(*.internal)-2ea44f?style=for-the-badge)](../../docs/adr/ADR-003-split-horizon-technitium-dns.md)
 
 > **Internal Ingress URL (LAN Only):** `https://vault.internal.205hlab.com`  
-> **Container Image:** `ghcr.io/dani-garcia/vaultwarden:1.37.5` *(pinned manual release)*  
+> **Container Image:** `ghcr.io/dani-garcia/vaultwarden:1.38.0` *(pinned manual release)*  
 > **Category:** Security & Secrets Management  
 > **Related Architecture:** [**ADR-001**](../../docs/adr/ADR-001-centralized-postgresql-18.md) (PostgreSQL 18) · [**ADR-002**](../../docs/adr/ADR-002-authentik-unified-iam.md) (Authentik OIDC) · [**ADR-003**](../../docs/adr/ADR-003-split-horizon-technitium-dns.md) (Split-Horizon DNS) · [**ADR-009**](../../docs/adr/ADR-009-centralized-rustfs-s3-object-storage.md) (RustFS S3 Backups)
 
@@ -20,7 +20,7 @@
 flowchart TD
     LAN["LAN Client (Browser / Extension / bw CLI)"] --> Traefik["Traefik v3\nvault.internal.205hlab.com\n(DNS-01 ACME TLS)"]
 
-    Traefik -->|"HTTPS (LAN-Only)"| VW["Vaultwarden (1.37.5)\nPort 80 · 0.5 CPU / 512M RAM"]
+    Traefik -->|"HTTPS (LAN-Only)"| VW["Vaultwarden (1.38.0)\nPort 80 · 0.5 CPU / 512M RAM"]
     VW <-->|"Method 1: Native OIDC\n/identity/connect/oidc-signin"| Authentik["Authentik SSO\n• OIDC Provider (vaultwarden)\n• Custom email_verified Scope"]
 
     VW -->|"postgres_network"| PG[("PostgreSQL 18\nvaultwarden DB\n(vaultwarden_app)")]
@@ -127,7 +127,7 @@ docker exec -i postgres psql -U postgres < compose/vaultwarden/db-init.sql
 2. **Database:** Run `db-init.sql` against `postgres`.
 3. **Secrets:** Run `./setup_secrets.sh` for `POSTGRES_PASSWORD` and generate `VW_ADMIN_TOKEN` with:
    ```bash
-   docker run --rm -it ghcr.io/dani-garcia/vaultwarden:1.37.5 /vaultwarden hash
+   docker run --rm -it ghcr.io/dani-garcia/vaultwarden:1.38.0 /vaultwarden hash
    ```
 4. **Deploy via Dockhand:** Add the `compose/vaultwarden/compose.yaml` stack, inject the encrypted secrets, and deploy.
 5. **Verify OIDC Login:** Open `https://vault.internal.205hlab.com`, enter your verified Authentik email, click **Use single sign-on**, authenticate through Authentik, and set your Master Password. Once confirmed, optionally set `VW_SSO_ONLY=true` in Dockhand.

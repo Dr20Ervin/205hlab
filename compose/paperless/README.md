@@ -24,7 +24,7 @@ Paperless-ngx is a self-hosted document management and archiving system that ind
                                       │
             ┌─────────────────────────┼─────────────────────────┐
             ▼                         ▼                         ▼
-   [ Valkey 9 Broker ]       [ Gotenberg 9.13.0 ]       [ Apache Tika 4.3.0 ]
+   [ Valkey 9 Broker ]       [ Gotenberg 9.19.1 ]       [ Apache Tika 4.3.0 ]
     (Async Task Queue)       (Sandboxed PDF Engine)     (Content Extraction)
             │                         │                         │
             └─────────────────────────┼─────────────────────────┘
@@ -34,7 +34,7 @@ Paperless-ngx is a self-hosted document management and archiving system that ind
 
 - **Core Server (`paperless-server`)**: Runs the Django web application, OCR workers, indexers, and the consuming engine.
 - **Message Broker (`paperless-valkey`)**: Valkey 9 (open-source Redis fork) queues asynchronous OCR tasks, document parsing, and full-text indexing.
-- **Office & PDF Rendering Engine (`paperless-gotenberg`)**: Gotenberg 9.13.0 converts DOCX, XLSX, PPTX, and HTML into standardized PDF/A documents with strict security options (`--chromium-disable-javascript=true`).
+- **Office & PDF Rendering Engine (`paperless-gotenberg`)**: Gotenberg 9.19.1 converts DOCX, XLSX, PPTX, and HTML into standardized PDF/A documents with strict security options (`--chromium-disable-javascript=true`).
 - **Metadata & Text Extraction (`paperless-tika`)**: Apache Tika 4.3.0 parses text and metadata from arbitrary binary formats.
 - **Database Engine**: Central PostgreSQL 18 instance with dedicated schema and database `paperless`.
 

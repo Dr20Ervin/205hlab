@@ -1,16 +1,16 @@
 # Core Platform Dashboards (`core/`)
 
-> **Folder UID:** `hlab-folder-core` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.22 + RustFS Native OTLP
+> **Folder UID:** `hlab-folder-core` · **Primary Backend:** Grafana Mimir 3.2 (`365d` RustFS S3) · **Collector:** Grafana Alloy v1.23 + RustFS Native OTLP
 
 ## Purpose & Scope
 
-This folder holds metrics dashboards for `205hlab`'s core platform data and container runtime services: centralized PostgreSQL 18 ([`postgresql-database.json`](./postgresql-database.json)), **RustFS `1.0.7`** S3 object storage ([`rustfs-object-storage.json`](./rustfs-object-storage.json)), Docker cgroup resources ([`cadvisor-containers.json`](./cadvisor-containers.json)), and Dockhand GitOps & container management ([`dockhand-dashboard.json`](./dockhand-dashboard.json)).
+This folder holds metrics dashboards for `205hlab`'s core platform data and container runtime services: centralized PostgreSQL 18 ([`postgresql-database.json`](./postgresql-database.json)), **RustFS `1.1.0`** S3 object storage ([`rustfs-object-storage.json`](./rustfs-object-storage.json)), Docker cgroup resources ([`cadvisor-containers.json`](./cadvisor-containers.json)), and Dockhand GitOps & container management ([`dockhand-dashboard.json`](./dockhand-dashboard.json)).
 
 Dashboards apply the **USE** framework to resource-bound services (`PostgreSQL 18`, `cAdvisor`, `RustFS`), with shared crosshairs (`Crosshair` / `graphTooltip: 1`), explicit units, and hidden datasource variables.
 
 ### Backend & Exporter Notes
 
-- **RustFS `1.0.7` Native OTLP (`rustfs-object-storage.json`):** RustFS pushes OpenTelemetry metrics directly over `monitoring_network` to Mimir (`http://mimir:9009/otlp`), storing Mimir's own `mimir-blocks` bucket and Databasus/Restic backups on `BinPool/rustfs`. When evaluating drive health alerts, prefer `rustfs_cluster_erasure_set_online_drives_count` over `rustfs_system_drive_health` for full node-down visibility, and verify exact `rustfs_http_server_requests_total` labels on upgrades.
+- **RustFS `1.1.0` Native OTLP (`rustfs-object-storage.json`):** RustFS pushes OpenTelemetry metrics directly over `monitoring_network` to Mimir (`http://mimir:9009/otlp`), storing Mimir's own `mimir-blocks` bucket and Databasus/Restic backups on `BinPool/rustfs`. When evaluating drive health alerts, prefer `rustfs_cluster_erasure_set_online_drives_count` over `rustfs_system_drive_health` for full node-down visibility, and verify exact `rustfs_http_server_requests_total` labels on upgrades.
 
 ## Cross-Signal Navigation
 

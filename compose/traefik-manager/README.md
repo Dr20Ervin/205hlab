@@ -1,6 +1,6 @@
 # Traefik Manager — Reverse Proxy Management UI & Log Analytics
 
-[![Traefik Manager](https://img.shields.io/badge/Traefik%20Manager-v1.16.2-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://github.com/chr0nzz/traefik-manager)
+[![Traefik Manager](https://img.shields.io/badge/Traefik%20Manager-v1.17.3-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)](https://github.com/chr0nzz/traefik-manager)
 [![Authentik](https://img.shields.io/badge/Auth-Authentik%20OIDC-fd4b2d?style=for-the-badge&logo=authentik&logoColor=white)](../authentik/README.md)
 [![Access](https://img.shields.io/badge/Access-LAN%20Only%20(ADR--003)-2ea44f?style=for-the-badge)](../../docs/adr/ADR-003-split-horizon-technitium-dns.md)
 [![Runtime](https://img.shields.io/badge/User-Non--Root%20PUID%2FPGID-blue?style=for-the-badge)](#security-posture--least-privilege)
@@ -8,7 +8,7 @@
 > **Primary Ingress URL:** `https://traefik.internal.205hlab.com` *(LAN-only via Split-Horizon DNS)*
 > **Authentication:** Method 1 — Native Authentik OIDC (`AUTH_ENABLED=false`, `traefik_admins` group)
 > **Category:** Ingress & Management
-> **Pinned Version:** `ghcr.io/chr0nzz/traefik-manager:1.16.2`
+> **Pinned Version:** `ghcr.io/chr0nzz/traefik-manager:1.17.3`
 
 **Traefik Manager** provides a unified management and observability dashboard for the primary `205hlab` Traefik v3 instance—giving you a live Docker router/service inventory, topology Route Map, dynamic YAML route/middleware editor, and interactive JSON access log analytics without exposing the Traefik dashboard or API to the public internet.
 

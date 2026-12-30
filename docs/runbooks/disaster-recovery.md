@@ -26,7 +26,7 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 
 ### 1. Centralized Relational Tier (`RustFS S3` on `BinPool` via Databasus)
 - **Engine & Schedule:** **Databasus** (`databasus.internal.205hlab.com`) coordinates automated **daily** encrypted database dumps across all three database engines:
-  - **PostgreSQL 18 (`postgres_network`):** All tenant databases on `postgres:18.3` (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, `umami`, and the Servarr suite).
+  - **PostgreSQL 18 (`postgres_network`):** All tenant databases on `postgres:18.7` (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `qui`, `reactive-resume`, `speedtest_tracker`, `vikunja`, `umami`, and the Servarr suite).
   - **MariaDB 11.6 (`db_backup`):** `uptime-kuma-db` (`uptime_kuma`).
   - **TimescaleDB PG18 (`db_backup`):** `tracearr-db` (`tracearr-main`).
 - **Primary Storage Target:** Encrypted backups are written over the isolated `s3_network` directly to **RustFS** (`http://rustfs:9000`, versioned `databasus-backups` bucket backed by OpenZFS `BinPool/rustfs`), with 3-month retention.
@@ -34,8 +34,8 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 - **Secondary Replication:** Buckets on `BinPool/rustfs` are staged for scheduled encrypted offsite replication (Backblaze B2 / Cloudflare R2) alongside secondary offline LAN copies.
 
 ### 2. Declarative Infrastructure & Observability (Git & Dashboards)
-- **Compose Stacks:** All 22 production Docker Compose stacks are version-controlled in GitHub (`Dr20Ervin/205hlab`). Any host can reconstruct the full container topography in minutes.
-- **Grafana Dashboards:** All 11 production Grafana dashboards are exported as declarative JSON in [`grafana-dashboards/`](../../grafana-dashboards/README.md) (organized in `205hlab - Core`, `205hlab - Hardware`, and `205hlab - SaaS`). Automated continuous Grafana Git Sync is tracked on the repository roadmap.
+- **Compose Stacks:** All 34 production Docker Compose stacks are version-controlled in GitHub (`Dr20Ervin/205hlab`). Any host can reconstruct the full container topography in minutes.
+- **Grafana Dashboards:** All 27 Grafana dashboards are exported as declarative JSON in [`grafana-dashboards/`](../../grafana-dashboards/README.md) across 7 standardized folders (`network/`, `core/`, `hardware/`, `home-assistant/`, `saas/`, `logs/`, `traces/`) and synced continuously via **Grafana 13.4 Git Sync**.
 - **Secrets Management:** Injected at deploy time from **Dockhand's built-in encrypted vault** (zero plain-text `.env` on disk).
 
 ### 3. Perimeter, Network & Smart Home Appliances (Out-of-Band State)
@@ -144,7 +144,7 @@ Use this procedure when a human operator wants to manually load and browse resto
    ls -lh /mnt/storage/backups/postgres
    ```
 
-2. **Spin up a throwaway PostgreSQL 18.3 container on `postgres_network` (`--rm` removes it automatically on stop):**
+2. **Spin up a throwaway PostgreSQL 18.7 container on `postgres_network` (`--rm` removes it automatically on stop):**
    ```bash
    docker run --rm -d \
      --name pg-manual-drill \
@@ -153,7 +153,7 @@ Use this procedure when a human operator wants to manually load and browse resto
      -e POSTGRES_USER=drill_admin \
      -e POSTGRES_PASSWORD=drill_temp_pass \
      -e POSTGRES_DB=drill_verify \
-     docker.io/library/postgres:18.3
+     docker.io/library/postgres:18.7
    ```
    Wait until healthy (`docker exec pg-manual-drill pg_isready -U drill_admin`).
 

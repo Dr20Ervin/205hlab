@@ -126,11 +126,11 @@ Dashboards are grouped into seven Grafana 13.4 Git Sync folders, each with an im
 
 Per-folder notes, variables, upstream sources, and backend guardrails live in each folder's `README.md` (also shown inline in Grafana 13.4):
 
-- [**`network/README.md` — `Network & Security`**](network/README.md): **Traefik**, **Authentik**, **CrowdSec**, **Technitium DNS**, **OpenWrt**, and **Speedtest Tracker** (RED + Saturation & USE).
-- [**`core/README.md` — `Core Platform`**](core/README.md): **PostgreSQL 18**, **RustFS S3** (OTLP → Mimir), **cAdvisor**, and **Dockhand** (USE methodology).
+- [**`network/README.md` — `Network & Security`**](network/README.md): **Traefik**, **Authentik**, **CrowdSec**, **Technitium DNS**, **OpenWrt**, **Speedtest Tracker**, and **Uptime Kuma** (RED + Saturation & USE).
+- [**`core/README.md` — `Core Platform`**](core/README.md): **PostgreSQL 18**, **RustFS S3** (OTLP → Mimir), **cAdvisor**, **Dockhand**, and **LGTM Observability** (USE methodology).
 - [**`hardware/README.md` — `Hardware & Infrastructure`**](hardware/README.md): **Linux Host**, **OpenZFS**, and **PeaNUT** (USE methodology + Mimir collapsed-row guards).
 - [**`home-assistant/README.md` — `Home Assistant`**](home-assistant/README.md): **Energy & Power**, **Climate & Environment**, **Device & Fleet Health**, **Occupancy & Activity**, and experimental **APC UPS** (universal auto-discovery, `draft` maturity).
-- [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **qui / qBittorrent**.
+- [**`saas/README.md` — `Self-Hosted Services`**](saas/README.md): **qui / qBittorrent**, **Vikunja**, and **Gotenberg**.
 - [**`logs/README.md` — `Logs (Loki)`**](logs/README.md): **Security & Ingress Logs** (`trace_id` Derived Field) and **Platform & Host Logs** (`now-1h` LogQL guardrails).
 - [**`traces/README.md` — `Traces (Tempo)`**](traces/README.md): **Traefik** and **Authentik** Distributed Traces (`metrics_generator` disabled, Alloy tail-sampling, span-only TraceQL).
 

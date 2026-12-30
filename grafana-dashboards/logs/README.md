@@ -1,6 +1,6 @@
 # Logs (Loki) Dashboards (`logs/`)
 
-> **Folder UID:** `hlab-folder-logs` · **Primary Backend:** Grafana Loki 3.7.11 (`14d` local SSD, RAM `tmpfs` WAL) · **Collector:** Grafana Alloy v1.22
+> **Folder UID:** `hlab-folder-logs` · **Primary Backend:** Grafana Loki 3.7.11 (`14d` local SSD, RAM `tmpfs` WAL) · **Collector:** Grafana Alloy v1.23
 
 ## Purpose & Scope
 

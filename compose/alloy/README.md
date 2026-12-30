@@ -13,7 +13,7 @@
 > **Brand Icon:** `https://cdn.jsdelivr.net/gh/Dr20Ervin/205hlab@main/assets/icons/alloy.svg`  
 > **Related Architecture:** [`ADR-010`](../../docs/adr/ADR-010-centralized-loki-alloy-logging.md) · [`ADR-011`](../../docs/adr/ADR-011-long-term-mimir-s3-metrics.md) · [`ADR-012`](../../docs/adr/ADR-012-lightweight-tempo-otel-tracing.md) · [`Grafana Loki`](../loki/README.md) · [`Grafana Mimir`](../mimir/README.md) · [`Grafana Tempo`](../tempo/README.md) · [`Grafana`](../grafana/README.md)
 
-**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`, `traces_tempo.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), scrapes all 21 Prometheus metric targets for [`compose/mimir`](../mimir/README.md), and tail-samples OTLP traces for [`compose/tempo`](../tempo/README.md).
+**Grafana Alloy** is the unified collector for `205hlab`'s Full LGTM stack. It loads split pipeline modules from `/etc/alloy/alloy.d/` (`common.alloy`, `targets.alloy`, `logs_traefik.alloy`, `logs_docker.alloy`, `logs_journald.alloy`, `metrics_targets.alloy`, `metrics_scrape.alloy`, `traces_tempo.alloy`), enforces a strict 5-label low-cardinality log budget for [`compose/loki`](../loki/README.md), scrapes all 26 Prometheus metric targets for [`compose/mimir`](../mimir/README.md), and tail-samples OTLP traces for [`compose/tempo`](../tempo/README.md).
 
 ---
 
@@ -40,7 +40,7 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                       Prometheus Metric Scrapes                         │
 ├─────────────────────────────────────────────────────────────────────────┤
-│ • metrics_scrape.alloy ──► 21 targets (Node, cAdvisor, ZFS, PG18,       │
+│ • metrics_scrape.alloy ──► 26 targets (Node, cAdvisor, ZFS, PG18,       │
 │                            Traefik, CrowdSec, Authentik, Dockhand,      │
 │                            HAOS/HASS, OpenWrt, Loki, Alloy, Mimir,      │
 │                            Tempo) • Secrets injected via sys.env()      │
@@ -56,7 +56,7 @@
 │                    OpenTelemetry Traces (Tail-Sampled)                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ • traces_tempo.alloy   ──► OTLP gRPC (:4317) / HTTP (:4318)             │
-│                            • Traefik v3.8.2 (gRPC :4317, sampleRate=1.0)│
+│                            • Traefik v3.8.3 (gRPC :4317, sampleRate=1.0)│
 │                            • Authentik 2026.11 (HTTP :4318, rate=1.0)   │
 │                            • tail_sampling: 100% ERR / >500ms, 10% OK   │
 └──────────────────────────────────┬──────────────────────────────────────┘
