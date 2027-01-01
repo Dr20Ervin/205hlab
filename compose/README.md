@@ -2,14 +2,14 @@
 
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2.30+-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CI: Validate Compose](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml/badge.svg)](https://github.com/Dr20Ervin/205hlab/actions/workflows/validate-compose.yml)
-[![Stacks](https://img.shields.io/badge/Production%20Stacks-34%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
+[![Stacks](https://img.shields.io/badge/Production%20Stacks-33%20Active-007ACC?style=for-the-badge)](https://github.com/Dr20Ervin/205hlab/tree/main/compose)
 [![Network Isolation](https://img.shields.io/badge/Network-Microsegmented-2ea44f?style=for-the-badge&logo=wireguard&logoColor=white)](#network-topology--microsegmentation)
 [![Resource Limits](https://img.shields.io/badge/Limits-Strict%20CPU%20%26%20RAM-9b51e0?style=for-the-badge)](#production-engineering-standards)
 [![Central Database](https://img.shields.io/badge/Data%20Tier-PostgreSQL%2018%20%26%20TimescaleDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](postgres/)
 [![ADRs](https://img.shields.io/badge/Architecture-ADRs%20001--013-blue?style=for-the-badge)](../docs/adr/README.md)
 [![Runbooks](https://img.shields.io/badge/Operations-6%20Runbooks-238636?style=for-the-badge)](../docs/runbooks/README.md)
 
-This directory holds the **34 production Docker Compose stacks** running on the `205hlab` Ubuntu Server host. Each stack enforces explicit cgroup CPU/RAM limits, container healthchecks, scoped bridge networks, centralized persistence, and Authentik edge authentication.
+This directory holds the **33 production Docker Compose stacks** running on the `205hlab` Ubuntu Server host. Each stack enforces explicit cgroup CPU/RAM limits, container healthchecks, scoped bridge networks, centralized persistence, and Authentik edge authentication.
 
 ---
 
@@ -41,7 +41,6 @@ This directory holds the **34 production Docker Compose stacks** running on the 
 | **[`servarr`](servarr/)** | Media Automation Suite | `https://*.205hlab.com` (sonarr, radarr...) | Method 1 (Profilarr) / Method 2 | PostgreSQL 18 (`*-main`), SQLite | [Runbook](servarr/README.md) |
 | **[`downloaderr`](downloaderr/)** | Acquisition Engine | `https://qui.205hlab.com`, `metube...` | Method 1 (qui) / Method 2 | PostgreSQL 18, AirVPN WireGuard | [Runbook](downloaderr/README.md) |
 | **[`tracearr`](tracearr/)** | Stream Analytics | `https://tracearr.205hlab.com` | Method 2 (ForwardAuth) | TimescaleDB Hypertables, Valkey 9 | [Runbook](tracearr/README.md) |
-| **[`searxng`](searxng/)** | Private Metasearch | `https://search.205hlab.com` | Method 2 (ForwardAuth) | Valkey 9 Cache, AirVPN WireGuard | [Runbook](searxng/README.md) |
 | **[`network-mon`](network-mon/)** | Network Diagnostics | `https://speedtest.205hlab.com` | Method 2 (ForwardAuth) / LAN | PostgreSQL 18, Host Port Binds | [Runbook](network-mon/README.md) |
 | **[`uptime-kuma`](uptime-kuma/)** | Observability & Sentinel | `https://uptime.205hlab.com`<br>`/status/public` (Public Slug) | Method 2 (ForwardAuth) / Public Slug | MariaDB 11.6, Docker Socket, MNGT Port Bind | [Runbook](uptime-kuma/README.md) |
 | **[`umami`](umami/)** | Privacy Analytics | `https://umami.internal.205hlab.com`<br>`https://analytics.205hlab.com` | Method 2 (ForwardAuth) / Stealth Public | PostgreSQL 18 (`umami`), Zero Local Volumes | [Runbook](umami/README.md) |
@@ -116,7 +115,6 @@ flowchart TD
         Resume["reactive-resume (Builder)"]
         Vikunja["vikunja (Tasks & Maintenance)"]
         WebTools["web-tools (IT-Tools, Draw, PDF)"]
-        SearXNG["searxng (Private Search)"]
         ChangeDet["changedetection (Diff Alerts)"]
         NetMon["network-mon (Speedtest, MyIP)"]
         Wyoming["wyoming (Whisper, Piper & openWakeWord)"]
@@ -176,7 +174,7 @@ Every container in this repository follows a strict access hierarchy defined in 
    Preferred for applications with built-in OAuth2 support (e.g. Mealie, Paperless-ngx, FreshRSS, Grafana, Kavita, Reactive Resume, Technitium, and Jellyfin SSO). The application receives standardized claims (`email`, `groups`, `preferred_username`) and handles user profiles and role mapping internally.
 
 2. **Method 2: Traefik ForwardAuth (Proxy Provider)**  
-   Enforced at the reverse proxy layer for applications without native OIDC (e.g. Sonarr, Radarr, Prowlarr, Bazarr, Chaptarr, Adminer, MeTube, BentoPDF, IT-Tools, SearXNG, and Speedtest Tracker). The request is intercepted by Traefik and redirected to Authentik for verification before any packets reach the upstream container.
+   Enforced at the reverse proxy layer for applications without native OIDC (e.g. Sonarr, Radarr, Prowlarr, Bazarr, Chaptarr, Adminer, MeTube, BentoPDF, IT-Tools, and Speedtest Tracker). The request is intercepted by Traefik and redirected to Authentik for verification before any packets reach the upstream container.
 
 ---
 
@@ -192,13 +190,13 @@ Containers never share a single flat Docker bridge network. Instead, external br
 | **`db_backup`** | `bridge` | `false` *(owned by `databasus`)* | Dedicated backup plane automatically created by `databasus` and joined externally by non-centralized database engines (`uptime-kuma-db` MariaDB, `tracearr-db` TimescaleDB). |
 | **`monitoring_network`**| `bridge` | `true` | Telemetry bus. Dedicated for Grafana Alloy metric scraping (`node-exporter`, `cadvisor`, `postgres-exporter`, `technitium-exporter`, `traefik`, `loki`, `mimir`, `tempo`), Alloy-to-Loki log ingestion, Alloy/RustFS-to-Mimir metric shipping, Traefik/Authentik-to-Alloy-to-Tempo OTLP tracing, and Grafana datasource queries. |
 | **`servarr_backend`** | `bridge` | `true` | Automation pipeline. Interconnects Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Bazarr, and the download clients (qBittorrent, qui). |
-| **Stack-Internal** | `bridge` | `false` | Private subnets declared within individual stacks (e.g., `paperless_internal`, `tracearr_internal`, `searxng_internal`, `wyoming_network`) for local worker-to-broker queues. |
+| **Stack-Internal** | `bridge` | `false` | Private subnets declared within individual stacks (e.g., `paperless_internal`, `tracearr_internal`, `wyoming_network`) for local worker-to-broker queues. |
 
 ---
 
 ## Production Engineering Standards
 
-All 34 compose stacks enforce standardized operational rules:
+All 33 compose stacks enforce standardized operational rules:
 
 1. **Strict Resource Constraints**:  
    Every container defines explicit cgroup limits preventing rogue processes or memory leaks from destabilizing the host:
@@ -222,7 +220,7 @@ All 34 compose stacks enforce standardized operational rules:
    - `setup_secrets.sh`: Executable script for generating cryptographically secure test/bootstrap tokens via `openssl rand -hex`.
    - `.env`: Git-ignored local file used exclusively during offline bootstrap or development testing.
 6. **Standardized Dockhand Container Labels**:  
-   All 34 active stacks carry declarative `dockhand.*` labels (safe to remove if not using Dockhand) defining a two-dimensional `dockhand.tags` taxonomy and UI behavior:
+   All 33 active stacks carry declarative `dockhand.*` labels (safe to remove if not using Dockhand) defining a two-dimensional `dockhand.tags` taxonomy and UI behavior:
 
    | Dimension | Tags (`name:color:icon`) |
    | :--- | :--- |

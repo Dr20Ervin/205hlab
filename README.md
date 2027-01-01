@@ -132,7 +132,7 @@ flowchart TD
         end
 
         subgraph ExternalApps["🌐 Productivity & Monitoring — *.205hlab.com"]
-            ExtGroup["Paperless-ngx · Mealie · FreshRSS\nReactive Resume · Vikunja · SearXNG\nGrafana 13 · Speedtest Tracker · Web Tools"]
+            ExtGroup["Paperless-ngx · Mealie · FreshRSS\nReactive Resume · Vikunja\nGrafana 13 · Speedtest Tracker · Web Tools"]
         end
 
         subgraph Media["🎬 Media Stack — *.205hlab.com"]
@@ -191,7 +191,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 
 ---
 
-### Service Overview (34 Compose Stacks)
+### Service Overview (33 Compose Stacks)
 
 > Complete stack definitions, ingress routes, authentication models, environment templates, and per-service documentation live in **[`compose/README.md`](compose/README.md)**.
 
@@ -199,7 +199,7 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :---: | :--- |
 | **Core Platform** | 9 (+ Host Dockhand) | `traefik` (v3.8), `traefik-manager`, `crowdsec`, `authentik`, `technitium`, `postgres` (PG18), `databasus`, `rustfs` (S3), `vaultwarden`, and host `dockhand` (+ HAOS `hawser`). |
 | **Observability & Diagnostics** | 10 | Full Grafana LGTM (`mimir`, `loki`, `tempo`, `alloy`, `grafana` 13.4), `prom-exporters` (6 exporters), `network-mon` (Speedtest, OpenSpeedTest, MyIP), `uptime-kuma` v2, `umami` v3, and `peanut`. |
-| **Household SaaS & Utilities** | 10 | `paperless` (OCR), `mealie`, `freshrss` (Release Sentinel), `reactive-resume`, `vikunja`, `searxng` (VPN), `changedetection`, `web-tools` (4 client-side WASM tools), `wyoming` (voice AI), and `whoami` (`me.205hlab.com`). |
+| **Household SaaS & Utilities** | 9 | `paperless` (OCR), `mealie`, `freshrss` (Release Sentinel), `reactive-resume`, `vikunja`, `changedetection`, `web-tools` (4 client-side WASM tools), `wyoming` (voice AI), and `whoami` (`me.205hlab.com`). |
 | **Media Automation & Delivery** | 5 | `jelly` (Jellyfin VAAPI + Seerr), `kavita`, `servarr` (`*arr` suite + Byparr), `downloaderr` (Gluetun + qBittorrent/qui + MeTube), and `tracearr` (TimescaleDB). |
 
 <details>
@@ -223,10 +223,9 @@ To prevent LAN DNS outages when rebooting the primary Ubuntu server, **Technitiu
 | :--- | :--- | :--- | :--- |
 | [`paperless`](compose/paperless/) | **Paperless-ngx** + **Gotenberg 9** + **Apache Tika** + **Valkey 9** — OCR document archive stored on `BinPool`. | `paperless.205hlab.com` | OIDC |
 | [`mealie`](compose/mealie/) | **Mealie** — Household recipe manager and meal planner backed by PostgreSQL 18. | `mealie.205hlab.com` | OIDC |
-| [`freshrss`](compose/freshrss/) | **FreshRSS 1.31** — News reader + **Release Sentinel** tracking GitHub releases for all 34 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
+| [`freshrss`](compose/freshrss/) | **FreshRSS 1.31** — News reader + **Release Sentinel** tracking GitHub releases for all 33 stacks via versioned OPML ([`rss-feeds/`](compose/freshrss/rss-feeds/)). | `freshrss.205hlab.com` | OIDC |
 | [`reactive-resume`](compose/reactive-resume/) | **Reactive Resume v6** + **Valkey 9** — Self-hosted CV builder backed by PostgreSQL 18. | `resume.205hlab.com` | OIDC |
 | [`vikunja`](compose/vikunja/) | **Vikunja** — Task manager & recurring homelab maintenance reminders (CalDAV sync, PG18 backend). | `vikunja.205hlab.com` | OIDC |
-| [`searxng`](compose/searxng/) | **SearXNG** + **Gluetun (WireGuard/AirVPN)** + **Valkey 9** — Privacy metasearch routing outbound queries over VPN to avoid ISP rate limits. | `search.205hlab.com` | ForwardAuth |
 | [`changedetection`](compose/changedetection/) | **ChangeDetection.io** + **SockpuppetBrowser** (Playwright Chrome) — Web page change & price monitor. | `changedetection.internal.205hlab.com` | LAN-only |
 | [`web-tools`](compose/web-tools/) | **IT-Tools**, **Omni-Tools**, **Draw.io**, **BentoPDF** — Client-side browser/WASM utilities running on read-only root filesystems. | `it-tools` · `omni` · `draw` · `pdf`<br>`(.205hlab.com)` | ForwardAuth |
 | [`wyoming`](compose/wyoming/) | **Wyoming Whisper** (`base-int8` STT on `:10300`) + **Wyoming Piper** (`jarvis-medium` TTS on `:10200`) + **openWakeWord** (`hey_jarvis` on `:10400`) — Local CPU Jarvis voice pipeline offloaded from the HAOS appliance. | `${MNGT_IP}:10300`<br>`${MNGT_IP}:10200`<br>`${MNGT_IP}:10400` | MNGT VLAN TCP Only |
@@ -282,9 +281,9 @@ Security is handled in layers from the Cloudflare edge down to individual contai
 │   ├── DISCUSSION_TEMPLATE/              # GitHub Discussions forms (Q&A, Ideas, General, Show & Tell)
 │   ├── ISSUE_TEMPLATE/ & PR_TEMPLATE     # Issue forms, Discussions chooser config & PR template
 │   └── renovate.json                     # Renovate config (weekly review-gated Docker Compose & GitHub Actions PRs)
-├── archived/                             # Retired stacks preserved for reference (compose/prometheus/, compose/scrutiny/)
+├── archived/                             # Retired stacks preserved for reference (compose/prometheus/, compose/scrutiny/, compose/searxng/)
 ├── assets/                               # Custom SVG/PNG icons & branding for Authentik/dashboards
-├── compose/                              # 34 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
+├── compose/                              # 33 Docker Compose stacks (compose.yaml, example.env, db-init.sql)
 ├── docs/
 │   ├── adr/                              # Architecture Decision Records (ADR-001 .. ADR-013)
 │   └── runbooks/                         # Disaster recovery & operational SOPs
@@ -343,7 +342,7 @@ nano .env && docker compose up -d
 ```
 
 **Dependency Startup Sequence:**
-1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium`, `crowdsec`, & `traefik-manager` → 7. `vaultwarden` → 8. `mimir`, `loki`, `tempo`, & `prom-exporters` → 9. `alloy`, `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `searxng`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
+1. `traefik` → 2. `postgres` → 3. `rustfs` → 4. `databasus` → 5. `authentik` → 6. `technitium`, `crowdsec`, & `traefik-manager` → 7. `vaultwarden` → 8. `mimir`, `loki`, `tempo`, & `prom-exporters` → 9. `alloy`, `grafana`, `uptime-kuma`, `umami`, & `peanut` → 10. Application & Media stacks (`paperless`, `mealie`, `freshrss`, `reactive-resume`, `vikunja`, `changedetection`, `jelly`, `kavita`, `servarr`, `downloaderr`, `tracearr`, `network-mon`, `web-tools`, `wyoming`, `whoami`).
 
 </details>
 

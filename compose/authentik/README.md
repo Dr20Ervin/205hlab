@@ -6,7 +6,7 @@
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 
 > **Identity & Access Management (IAM) Hub** for the `205hlab` production homelab.  
-> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **39 active homelab services**.
+> Authentik acts as the centralized single sign-on (SSO), OAuth2/OIDC identity provider (IdP), and Traefik ForwardAuth security perimeter for **38 active homelab services**.
 > **Architecture Decision Record:** See [**ADR-002: Enforce Unified Zero-Trust IAM with Authentik (Native OIDC & Traefik ForwardAuth)**](../../docs/adr/ADR-002-authentik-unified-iam.md) for the security rationale behind this stack.
 
 ---
@@ -54,7 +54,7 @@ flowchart TD
         Servarr["Sonarr · Radarr · Lidarr · Bazarr · Prowlarr · Chaptarr"]
         WebTools["IT-Tools · Omni-Tools · Draw.io · BentoPDF"]
         NetMon["Speedtest Tracker · MyIP"]
-        InternalOps["Adminer · Alloy · Databasus · PeaNUT · ChangeDetection · SearXNG · Seerr · Tracearr · Uptime Kuma · Umami"]
+        InternalOps["Adminer · Alloy · Databasus · PeaNUT · ChangeDetection · Seerr · Tracearr · Uptime Kuma · Umami"]
     end
 
     Traefik -->|2a. Authenticated Header Injection| ProxyAuth
@@ -63,7 +63,7 @@ flowchart TD
 ```
 
 1. **Tier 1 — Native OAuth2 / OIDC (15 Services)**: For applications with built-in SSO capabilities (e.g. Mealie, Grafana, Paperless-ngx, Kavita, Jellyfin, Vikunja, RustFS Console, Vaultwarden, Traefik Manager). The user authenticates against Authentik directly via OIDC flows, and permissions are mapped using tokens, scopes, and group claims.
-2. **Tier 2 — Traefik ForwardAuth / Proxy Providers (24 Active Services)**: For applications without native OIDC or where uniform pre-authentication is required (e.g. Sonarr, Radarr, IT-Tools, Adminer, Alloy). Traefik intercepts incoming HTTP/S requests and checks session validity with Authentik's embedded outpost before proxying the request to the upstream container.
+2. **Tier 2 — Traefik ForwardAuth / Proxy Providers (23 Active Services)**: For applications without native OIDC or where uniform pre-authentication is required (e.g. Sonarr, Radarr, IT-Tools, Adminer, Alloy). Traefik intercepts incoming HTTP/S requests and checks session validity with Authentik's embedded outpost before proxying the request to the upstream container.
 
 ---
 
@@ -131,14 +131,13 @@ Access to applications, administrative privileges, and internal role mappings ar
 | | `metube_users` | Access to MeTube video/audio downloader |
 | **Utilities & Net** | `it-tools_users` | Access to developer & sysadmin client-side utilities |
 | | `web-tools_users` | Access to Web Tools suite (Omni-Tools, Draw.io, BentoPDF) |
-| | `searxng_users` | Access to SearXNG private metasearch engine |
 | | `speedtest_users` | Access to Speedtest Tracker network performance dashboard |
 | | `myip_users` | Access to MyIP IP & DNS leak detection tool |
 | | `changedetection_admins` | Access to ChangeDetection.io webpage monitoring & alerting |
 
 ---
 
-## Master Integration Matrix (39 Active Services)
+## Master Integration Matrix (38 Active Services)
 
 ### 1. Native OAuth2 / OpenID Connect (OIDC) Applications
 
@@ -186,7 +185,7 @@ These services do not implement native OIDC or are hardened by enforcing zero-tr
 | **Prowlarr** | `prowlarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |
 | **qBittorrent** | *(internal / gluetun)* | ForwardAuth | `qui_users` | [`compose/downloaderr/`](../downloaderr/) |
 | **Radarr** | `radarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |
-| **SearXNG** | `search.205hlab.com` | ForwardAuth | `searxng_users` | [`compose/searxng/`](../searxng/) |
+| **SearXNG** *(Archived)* | `search.205hlab.com` | ForwardAuth | `searxng_users` | [`archived/compose/searxng/`](../../archived/compose/searxng/) |
 | **Seer** | `seer.205hlab.com` | ForwardAuth | `jellyfin-users` | [`compose/jelly/`](../jelly/) |
 | **Sonarr** | `sonarr.205hlab.com` | ForwardAuth | `servarr_users` | [`compose/servarr/`](../servarr/) |
 | **Speedtest Tracker**| `speedtest.205hlab.com` | ForwardAuth | `speedtest_users` | [`compose/network-mon/`](../network-mon/) |

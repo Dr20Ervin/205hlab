@@ -12,7 +12,7 @@
 | Tier | Workload / Component | Backup & Resilience Mechanism | RPO *(Max Data Loss)* | Target RTO *(Recovery Time)* |
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 0: Split-Horizon DNS** | Technitium DNS (`internal.205hlab.com`, LAN DNS) | Real-time RFC Catalog Zone replication to `technitium-aux` on HAOS ([ADR-003](../adr/ADR-003-split-horizon-technitium-dns.md)) | **~0 min** *(AXFR/IXFR)* | **0 min** *(Automatic LAN failover to ASUS X540SA)* |
-| **Tier 1: Compose & Stateless Ingress** | All 22 `compose.yaml` templates, Traefik, SearXNG, Web Tools | GitHub (`Dr20Ervin/205hlab`) + Dockhand Encrypted Vault ([ADR-004](../adr/ADR-004-dockhand-gitops-continuous-deployment.md)) | **0 min** *(Git-tracked)* | **< 10 min** *(Git sync / clone + `docker compose up -d`)* |
+| **Tier 1: Compose & Stateless Ingress** | All 33 `compose.yaml` templates, Traefik, Web Tools | GitHub (`Dr20Ervin/205hlab`) + Dockhand Encrypted Vault ([ADR-004](../adr/ADR-004-dockhand-gitops-continuous-deployment.md)) | **0 min** *(Git-tracked)* | **< 10 min** *(Git sync / clone + `docker compose up -d`)* |
 | **Tier 2: Central Relational Tier** | PostgreSQL 18 (`authentik`, `vaultwarden`, `paperless`, `mealie`, `freshrss`, `*arr`, `qui`, `resume`, `speedtest`, `vikunja`, `umami`) | Automated **daily** scheduled dumps to `BinPool` datasets + **After backup** restore verification via **Databasus** (`databasus-verifier`) | **24 hours** *(Daily schedule)* | **< 15 min** *(Single DB rollback)* / **< 30 min** *(Full PG18 cluster rebuild)* |
 | **Tier 3: Network & Appliance Configs** | OpenWrt router `.tar.gz`, HAOS `.tar`, Technitium `.zip`, Dockhand `/app/data` + master key | Manual LuCI exports, HAOS snapshots, Technitium admin backups, Dockhand volume archives | **Manual cadence** *(Weekly / monthly export)* | **< 15 min** *(Upload / restore archive)* |
 | **Tier 4: File Assets & Non-DB State** | Paperless-ngx source PDFs (`media/`), `*arr` `<ApiKey>` values, Bazarr SQLite config | OpenZFS `BinPool` storage datasets + manual multi-device copies + personal password manager | **Manual cadence** *(Multi-device sync)* | **15–30 min** *(File copy / key paste)* |
@@ -34,7 +34,7 @@ The homelab combines automated database snapshots, Git-tracked infrastructure, a
 - **Secondary Replication:** Buckets on `BinPool/rustfs` are staged for scheduled encrypted offsite replication (Backblaze B2 / Cloudflare R2) alongside secondary offline LAN copies.
 
 ### 2. Declarative Infrastructure & Observability (Git & Dashboards)
-- **Compose Stacks:** All 34 production Docker Compose stacks are version-controlled in GitHub (`Dr20Ervin/205hlab`). Any host can reconstruct the full container topography in minutes.
+- **Compose Stacks:** All 33 production Docker Compose stacks are version-controlled in GitHub (`Dr20Ervin/205hlab`). Any host can reconstruct the full container topography in minutes.
 - **Grafana Dashboards:** All 27 Grafana dashboards are exported as declarative JSON in [`grafana-dashboards/`](../../grafana-dashboards/README.md) across 7 standardized folders (`network/`, `core/`, `hardware/`, `home-assistant/`, `saas/`, `logs/`, `traces/`) and synced continuously via **Grafana 13.4 Git Sync**.
 - **Secrets Management:** Injected at deploy time from **Dockhand's built-in encrypted vault** (zero plain-text `.env` on disk).
 
